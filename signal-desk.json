@@ -1,0 +1,30 @@
+{
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "umar-jamil-distributed-training-concepts-research",
+  "watch_urls": [
+    "https://www.youtube.com/watch?v=XoGvCBRnwLs"
+  ],
+  "include_roots": [
+    "analysis",
+    "raw-material",
+    "research",
+    "intake"
+  ],
+  "ignore_dirs": [
+    ".git",
+    ".github",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "mml",
+    "tools",
+    "labs",
+    "data",
+    "site",
+    "kit",
+    ".pytest_cache"
+  ],
+  "wave_size": 4
+}

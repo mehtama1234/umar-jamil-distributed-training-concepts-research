@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+raw-material/lectures/*.pdf
+node_modules/
+.venv/
