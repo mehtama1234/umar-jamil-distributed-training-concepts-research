@@ -1,0 +1,105 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:07-tensor-parallelism-and-block-matmul",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training",
+  "title": "Tensor Parallelism & Block Matrix Multiplication",
+  "question_and_purpose": "How can two calculators split a giant two-step table multiplication so they only need to combine their totals once at the end instead of after every step?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "split",
+    "columns",
+    "rows",
+    "sum",
+    "step",
+    "wait"
+  ],
+  "layer_1_plain_answer": "Split the first table by columns so each worker builds half of the middle result independently, then split the second table by rows so each worker finishes a partial total. They only wait to sum those partial totals once after the second step. If the link between workers is slow, that single wait per layer still stalls the whole run.",
+  "why_ladder": {
+    "what_changed": "Pairs a column-parallel first linear layer (Shard(0) on weights) with a row-parallel second linear layer (Shard(1) on weights), and keeps norms and residuals sequence-sharded (Shard(1)) via AllGather and ReduceScatter.",
+    "why_it_helps": "Column-parallel outputs already align with the row-parallel input dimension, so intermediate non-linearities (SiLU, attention heads) run locally with zero cross-GPU communication until the final Partial sum.",
+    "why_that_matters": "Minimizes synchronous cross-GPU data movement per transformer block to one AllGather and one ReduceScatter (one AllReduce equivalent) while also eliminating duplicated norm/residual activations.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Two accountants each price half the items on a shopping list (columns) and multiply by their half of the tax rates (rows), only calling each other once at the end to add their two subtotals.",
+    "disproof_test": "If you place Tensor Parallelism across slow inter-node InfiniBand links instead of intra-node NVLink, step latency will spike because every single layer waits on synchronous AllGather and ReduceScatter collectives."
+  },
+  "familiar_situation": {
+    "example": "Two graders splitting a 100-question exam by grading questions 1-50 and 51-100 separately, computing their sub-scores locally, and adding their two subtotals once at the end.",
+    "what_analogy_does_not_preserve": "Graders do not have a sequence-parallel AllGather before grading or a backward pass that flips AllGather and ReduceScatter roles."
+  },
+  "concepts": [
+    {
+      "word": "split",
+      "meaning": "Partition a weight matrix across GPUs along either its output or input dimension."
+    },
+    {
+      "word": "columns",
+      "meaning": "Output channels of the first linear layer, sharded so each GPU computes a distinct slice."
+    },
+    {
+      "word": "rows",
+      "meaning": "Input channels of the second linear layer, sharded to match the column-parallel slices."
+    },
+    {
+      "word": "sum",
+      "meaning": "Combine partial outputs from all TP ranks using ReduceScatter or AllReduce."
+    },
+    {
+      "word": "step",
+      "meaning": "A single Attention or SwiGLU MLP block inside a Transformer layer."
+    },
+    {
+      "word": "wait",
+      "meaning": "The synchronous stall while GPUs exchange partial results over NVLink."
+    }
+  ],
+  "relationships": [
+    "Column-parallel first linear (Shard(0)) followed by row-parallel second linear (Shard(1)) eliminates communication between the two projections.",
+    "Sequence Parallelism (Shard(1) on RMSNorm and residuals) replaces a single AllReduce with an AllGather before projections and a ReduceScatter after, cutting activation memory by TP degree with identical byte volume."
+  ],
+  "mechanism": [
+    "Start with sequence-sharded activations [Shard(1)] through RMSNorm and AllGather to [Replicate()].",
+    "Apply column-parallel projections (Shard(0)) and run local SiLU or local multi-head attention on each rank's heads.",
+    "Apply row-parallel output projection (Shard(1)) to get Partial() outputs, then ReduceScatter back to [Shard(1)] before the residual add."
+  ],
+  "boundary": "Tensor Parallelism requires TP degree to divide num_heads (or num_kv_heads) and intermediate_size, and breaks down across slow inter-node networks because every layer's critical path waits on synchronous collectives.",
+  "precise_terms": [
+    {
+      "term": "Column-Parallel Linear (Shard(0))",
+      "plain_anchor": "split weights by output columns so each worker computes independent middle slices"
+    },
+    {
+      "term": "Row-Parallel Linear (Shard(1))",
+      "plain_anchor": "split weights by input rows so each worker produces a partial total to be summed"
+    },
+    {
+      "term": "Sequence Parallelism",
+      "plain_anchor": "keep norm and residual activations split along tokens so no worker duplicates them"
+    },
+    {
+      "term": "DTensor (Shard / Replicate / Partial)",
+      "plain_anchor": "PyTorch distributed tensor tracking whether each dimension is split, copied, or awaiting a sum"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/minimal_examples/tp_attention.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "tp_attention.py and tp_swiglu.py verify numerical equivalence of DTensor TP+SP against single-rank execution on CPU/gloo; they do not benchmark NVLink vs InfiniBand scaling.",
+    "source_sha256": "bfd0fbf243f7a91573b72ae1bfc56aea4af0fd6b8143deb643d6a04510fe80f5"
+  },
+  "challenge": "Objection: Doesn't Sequence Parallelism add extra communication by doing both an AllGather and a ReduceScatter? Resolution: No—a ring AllReduce already consists of one ReduceScatter plus one AllGather, so total communicated bytes are identical while norm/residual activation memory drops by P.",
+  "transfer": {
+    "scenario": "A team configures TP=16 across two 8-GPU nodes connected by InfiniBand instead of keeping TP=8 inside one node and using DP=2 across nodes.",
+    "question": "What happens to per-layer wait time and why?"
+  },
+  "rubric": {
+    "strong": "Per-layer wait time spikes dramatically because TP places synchronous AllGather and ReduceScatter collectives on the critical path of every Attention and MLP block, forcing them over slow inter-node InfiniBand instead of intra-node NVLink.",
+    "partial": "Says TP=16 has more communication overhead across nodes, without noting that TP collectives sit synchronously inside every layer.",
+    "misconception": "Believes splitting weights across 16 GPUs always reduces step time proportionally regardless of interconnect bandwidth."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

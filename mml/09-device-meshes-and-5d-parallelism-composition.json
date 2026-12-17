@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:09-device-meshes-and-5d-parallelism-composition",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Device Meshes & Multi-Dimensional Parallelism Composition",
+  "question_and_purpose": "How can a team of workers split a huge job along five different directions at once without leaving anyone idle or mismatching their shared notes?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "grid",
+    "slice",
+    "fast",
+    "slow",
+    "match"
+  ],
+  "layer_1_plain_answer": "You arrange all workers on a single grid so each direction uses the right speed of wire. Fast local links carry heavy slice chatter, while slow outer links carry rare summary notes. This works only if every worker count and task size divides cleanly to match the grid.",
+  "why_ladder": {
+    "what_changed": "ParallelDims builds one flat world grid and unflatten-maps it into four synchronized multi-dimensional DeviceMesh views (dataloading, loss, dense, and sparse) with strict divisibility checks.",
+    "why_it_helps": "Each collective operation stays on its own orthogonal axis, placing heavy tensor-slice traffic on fast intra-node links and rare gradient or stage handoffs on slower inter-node links while sharing ranks safely.",
+    "why_that_matters": "Removes the boundary constraint where mismatched group sizes, ragged sequence splits, or cross-node tensor collectives stall or crash multi-GPU runs.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "A factory floor where desks are numbered by aisle, table, and seat so neighbors pass heavy parts across the table while supervisors only walk between aisles once per shift.",
+    "disproof_test": "If placing tensor parallelism across slow inter-node links or using a sequence length not divisible by tp * 2 * cp ran at the same speed without shape or collective errors, topology alignment and divisibility boundaries would not matter."
+  },
+  "familiar_situation": {
+    "example": "A kitchen brigade organizing cooks by station, shift, and dish so two cooks sharing one cutting board talk constantly while the head chef only checks in between courses.",
+    "what_analogy_does_not_preserve": "Cooks can improvise when an odd number of carrots arrives, whereas distributed tensor kernels require exact integer divisibility across every mesh axis."
+  },
+  "concepts": [
+    {
+      "word": "grid",
+      "meaning": "A structured multi-axis layout that assigns every worker a coordinate across several independent splitting rules."
+    },
+    {
+      "word": "slice",
+      "meaning": "A smaller piece of weights, tokens, or layers assigned to one group of workers."
+    },
+    {
+      "word": "fast",
+      "meaning": "Short, high-bandwidth connections inside a single machine that move large slices quickly."
+    },
+    {
+      "word": "slow",
+      "meaning": "Longer network connections between machines that should only carry small or infrequent messages."
+    },
+    {
+      "word": "match",
+      "meaning": "Exact whole-number divisibility so every worker receives equal-sized pieces with no leftover remainder."
+    }
+  ],
+  "relationships": [
+    "Innermost mesh dimensions map to intra-node NVLink because tensor and sequence collectives fire every layer.",
+    "Sparse expert meshes borrow degrees from dp_shard, cp, and tp while preserving dp_shard * cp * tp == efsdp * ep * etp.",
+    "Sequence length must be divisible by tp * 2 * cp so neither sequence parallelism nor load-balanced context parallelism leaves ragged shards."
+  ],
+  "mechanism": [
+    "Validate that dp_replicate * dp_shard * cp * tp * pp equals world_size, n_heads divides by tp, and seq_len divides by tp * 2 * cp.",
+    "Unflatten the 1D world DeviceMesh into dataloading (pp, batch, cp, tp), dense (pp, dp_replicate, fsdp, tp), and sparse (pp, dp_replicate, efsdp, ep, etp) views.",
+    "Apply parallelism in strict order: non-MoE TP/SP on tp_mesh, MoE EP/ETP on sparse meshes, activation checkpointing and compile per block, then FSDP/HSDP on dense and efsdp meshes."
+  ],
+  "boundary": "Breaks whenever world_size, attention head count, or sequence length violates exact divisibility, or when efsdp_degree exceeds local experts without switching FSDP sharding from dim 0 to dim 1.",
+  "precise_terms": [
+    {
+      "term": "DeviceMesh (ParallelDims)",
+      "plain_anchor": "The coordinate grid mapping physical ranks onto orthogonal parallelism axes."
+    },
+    {
+      "term": "5D Parallelism (PP, DP_replicate, DP_shard/FSDP, CP, TP + EP/ETP)",
+      "plain_anchor": "Splitting layers, batches, weights, sequences, and experts simultaneously along five axes."
+    },
+    {
+      "term": "seq_len_divisor (tp * 2 * cp)",
+      "plain_anchor": "The exact match requirement preventing ragged token slices across sequence and context parallel ranks."
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/distributed/parallel_dims.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Does not benchmark physical NVLink vs InfiniBand throughput numbers on a live multi-node cluster; establishes exact mesh construction, borrowing invariants, and divisibility guards.",
+    "source_sha256": "a8b0e849fd9c669ee2640f13d6f2c4407001d953b5bd5c8f5442b55f13ef4764"
+  },
+  "challenge": "Could we just use one flat process group for everything? No: flattened groups cannot isolate high-frequency tensor slices from cross-node data-parallel reductions, nor let sparse MoE layers borrow CP and TP degrees cleanly.",
+  "transfer": {
+    "scenario": "A warehouse team of 16 packers splits orders by aisle (2), shelf (2), and bin (4), with each bin worker needing an even pair of items per box.",
+    "question": "What happens if an order arrives with 10 items instead of a multiple of 16, or if bin partners are placed in separate buildings?"
+  },
+  "rubric": {
+    "strong": "Predicts both failures: 10 items violate the exact divisibility boundary leaving uneven or crashed splits, and placing high-frequency bin partners across buildings forces heavy chatter over slow links.",
+    "partial": "Notices that 10 items do not divide by 16 or that separate buildings are slower, without connecting both to mesh axis ordering and divisibility invariants.",
+    "misconception": "Assumes the system automatically pads arbitrary remainders or that all network links have the same cost regardless of mesh axis order."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

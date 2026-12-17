@@ -1,0 +1,96 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:03-multi-head-latent-attention-and-weight-absorption",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Multi-Head Latent Attention (MLA), Decoupled RoPE & Weight Absorption",
+  "question_and_purpose": "Why does a memory-saving trick that speeds up text generation actually waste memory if you copy it straight into training?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "note",
+    "folder",
+    "merge",
+    "read",
+    "save"
+  ],
+  "layer_1_plain_answer": "When generating text one word at a time, you must read a huge folder of past notes from slow memory on every step. Merging two lookup tables lets you store one tiny summary note per word instead of a full folder per head. That cuts slow memory reads when generating text. During training, however, you must save the full expanded notes for the backward pass, so merging the tables early inflates saved memory instead. You switch to explicit expansion during training and merge only for generation.",
+  "why_ladder": {
+    "what_changed": "Separated MLA into explicit up-projection (forward) for training, weight absorption (absorb_mla_weights + forward_absorbed) for decode, and latent AllGather (Laga) for sequence-parallel training.",
+    "why_it_helps": "Absorbing W_UK into W_Q and W_UV into W_O shrinks cached KV vectors from n_heads * (d_k + d_v) down to a single shared latent (kv_lora_rank + qk_rope_head_dim), cutting HBM cache reads ~32x during decode while Laga avoids saving n_heads * kv_lora_rank activations during training.",
+    "why_that_matters": "Autoregressive decode is limited by moving cached KV bytes from HBM, while distributed training is limited by both interconnect movement and activation memory.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Shipping flat-pack furniture saves truck space on the highway, but if a factory tries to store already-assembled couches on the assembly line, the floor fills up and stalls.",
+    "disproof_test": "Measure peak activation memory during backward pass of forward_absorbed vs explicit forward at DeepSeek-V3 dimensions (n_heads=128, kv_lora_rank=512); if forward_absorbed uses less activation memory than explicit forward, the training memory trap is falsified."
+  },
+  "familiar_situation": {
+    "example": "Keeping a compressed zip file in long-term storage and only unpacking it when needed, versus keeping every unpacked copy open on your desk while editing.",
+    "what_analogy_does_not_preserve": "In MLA, weight absorption is an exact linear-algebra reassociation (Q @ W_UK) @ c_KV rather than decompression, and it requires decoupled RoPE so position rotations do not sit between W_Q and W_UK."
+  },
+  "concepts": [
+    {
+      "word": "note",
+      "meaning": "The compact shared vector stored per past token instead of full per-head keys and values."
+    },
+    {
+      "word": "folder",
+      "meaning": "The full per-head key and value cache that grows with every token."
+    },
+    {
+      "word": "merge",
+      "meaning": "Multiplying two projection matrices together beforehand using associativity."
+    },
+    {
+      "word": "read",
+      "meaning": "Streaming past token data from slow GPU memory during generation."
+    },
+    {
+      "word": "save",
+      "meaning": "Holding intermediate tensors in memory until the backward pass."
+    }
+  ],
+  "relationships": [
+    "Decoupled RoPE isolates position rotation into a separate slice so W_UK can merge directly into W_Q.",
+    "Absorbing weights shrinks KV cache reads during decode, but expands per-head intermediate width from d_head (128) to kv_lora_rank (512) during training."
+  ],
+  "mechanism": [
+    "Project input x into compressed latent c_KV (512) and decoupled k_pe (64) via wkv_a.",
+    "For inference decode, absorb W_UK into W_Q and W_UV into W_O so attention runs directly on the shared 576-wide cache.",
+    "For distributed training (Laga), all-gather the compact latent c_KV (cutting communication 1.98x) and project per-head K, V locally so activations stay in d_head width."
+  ],
+  "boundary": "Weight absorption cannot be applied to the decoupled RoPE slice (qk_rope_head_dim) because position-dependent rotations sit between Q and K, and absorbed attention hurts training memory whenever kv_lora_rank > d_head.",
+  "precise_terms": [
+    {
+      "term": "Multi-Head Latent Attention (MLA)",
+      "plain_anchor": "compressing keys and values into one shared low-rank note per token"
+    },
+    {
+      "term": "Weight Absorption",
+      "plain_anchor": "merging up-projection matrices into W_Q and W_O so decode reads only the compact latent"
+    },
+    {
+      "term": "Laga (Latent All-Gather Attention)",
+      "plain_anchor": "communicating the compact latent across ranks and expanding locally to avoid the 20-34% training memory spike"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/mla-weight-absorption-and-laga-sp.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Local torchfeather code implements explicit and absorbed MLA on a single rank; the 20-34% (9.2 GB) training memory spike and 1.98x communication reduction are reported in Laga (arXiv:2607.17644v1) and verified analytically via tensor shapes.",
+    "source_sha256": "2e267a912e6717c7b87088fd31468c8b0677b80b8244e7115e428b5e5640c360"
+  },
+  "challenge": "An engineer enables forward_absorbed in the training loop expecting a 32x memory drop; instead, OOM occurs because attention intermediates are 4x wider per head (512 vs 128) and must be saved for backward.",
+  "transfer": {
+    "scenario": "A restaurant kitchen pre-mixes 512-ingredient sauces into 128-gram jars for delivery drivers, but for dishwashers it tries to store 512-gram bowls on every prep station.",
+    "question": "Why does the delivery driver go faster while the prep kitchen runs out of counter space?"
+  },
+  "rubric": {
+    "strong": "Explains that delivery (decode) only moves the compact 512-wide shared item, whereas the prep kitchen (training) multiplies that 512 width across every station (head) and must hold it until cleanup (backward).",
+    "partial": "Notes that kitchen counter space ran out without tying it to per-head expansion.",
+    "misconception": "Assumes any trick that shrinks inference KV cache automatically shrinks training activation memory."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

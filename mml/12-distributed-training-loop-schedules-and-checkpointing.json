@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:12-distributed-training-loop-schedules-and-checkpointing",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Distributed Training Loop, Optimizers, LR Schedules & Checkpointing",
+  "question_and_purpose": "How do you run a weeks-long training job across many machines so crashes do not erase progress, pauses do not stall everyone, and step sizes adapt smoothly?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "save",
+    "pause",
+    "step",
+    "crash",
+    "clock"
+  ],
+  "layer_1_plain_answer": "You save snapshots in the background on a separate CPU lane so workers keep computing without a long pause. You also sync cleanup clocks, scale every step by the true global token count, and follow a warmup-stable-decay pace. Progress stays safe only if snapshots capture model, optimizer, and data cursor together.",
+  "why_ladder": {
+    "what_changed": "Trainer coordinates global-valid-token normalization across the loss mesh, mesh-grouped AdamW, Warmup-Stable-Decay (WSD) LR scheduling, synchronized GarbageCollection, and async dcp_async_save over a CPU gloo group.",
+    "why_it_helps": "Offloading checkpoint I/O to a background gloo thread removes synchronous save stalls, synchronized GC prevents random rank pauses, and capturing full Stateful state prevents silent drift after a crash.",
+    "why_that_matters": "Minimizes feedback or delay where checkpoint stalls, uncoordinated GC pauses, or delayed crash recovery waste cluster-hours and corrupt optimization trajectories.",
+    "fundamental_limit": "feedback_or_delay",
+    "simple_picture": "A marathon relay where a support van photographs the runners' exact positions in motion without stopping the race, so if anyone trips, the team restarts from the exact stride.",
+    "disproof_test": "If synchronous checkpointing caused zero step-time spikes, or if resuming without saving optimizer and dataloader state matched continuous training loss, async stateful checkpointing would be unnecessary."
+  },
+  "familiar_situation": {
+    "example": "Auto-saving a large video game in the background while playing so a power outage only loses a few minutes instead of freezing the screen every five minutes.",
+    "what_analogy_does_not_preserve": "A single-player game has one state file, whereas distributed training must atomically coordinate sharded weights, optimizer moments, LR step, and per-rank dataloader cursors across all GPUs."
+  },
+  "concepts": [
+    {
+      "word": "save",
+      "meaning": "Writing model weights, optimizer state, scheduler step, and dataloader position to disk."
+    },
+    {
+      "word": "pause",
+      "meaning": "Lost GPU compute time when ranks wait on disk I/O or uncoordinated Python garbage collection."
+    },
+    {
+      "word": "step",
+      "meaning": "One synchronized weight update normalized by the global count of valid tokens."
+    },
+    {
+      "word": "crash",
+      "meaning": "A node or process failure that forces the cluster to reload from the latest saved snapshot."
+    },
+    {
+      "word": "clock",
+      "meaning": "A shared schedule or periodic trigger that keeps cleanup and learning-rate decay aligned across ranks."
+    }
+  ],
+  "relationships": [
+    "Async DCP checkpointing uses a dedicated CPU gloo process group so GPU training proceeds while shards flush to disk.",
+    "Global-valid-token normalization divides before backward in non-PP mode and divides gradients after pp_schedule.step in PP mode to keep updates identical.",
+    "Mesh-grouped parameter lists prevent fused/foreach AdamW kernels from mixing regular FSDP DTensors with EP expert DTensors."
+  ],
+  "mechanism": [
+    "Accumulate microbatches, all-reduce global_valid_tokens over loss_mesh, and run forward/backward with exact token normalization.",
+    "Clip gradients across pp/ep meshes, step mesh-grouped AdamW optimizers, and advance the Warmup-Stable-Decay LR scheduler.",
+    "Trigger synchronized GarbageCollection every gc_freq steps and launch dcp_async_save on a background gloo lane while a purge thread retains at least keep_latest_k > 1 snapshots."
+  ],
+  "boundary": "Setting keep_latest_k=1 is forbidden because deleting the prior snapshot while a new async save is in flight risks total loss on crash; changing training.steps or warmup_steps on resume breaks LRScheduler state loading.",
+  "precise_terms": [
+    {
+      "term": "Distributed Checkpointing (dcp_async_save)",
+      "plain_anchor": "Background sharded snapshot saving over a CPU gloo group so GPUs keep running."
+    },
+    {
+      "term": "Warmup-Stable-Decay (WSD) Schedule",
+      "plain_anchor": "A three-phase learning-rate clock: ramp up, hold steady for flexible length, then decay."
+    },
+    {
+      "term": "Global Valid Token Normalization",
+      "plain_anchor": "Dividing loss or gradients by the true non-ignored token count summed across all DP and CP ranks."
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/train.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Does not measure multi-node NVMe/Lustre disk bandwidth during live failures; establishes the exact training loop, token normalization, WSD schedule, mesh-grouped optimizer, and async DCP manager.",
+    "source_sha256": "719702547d7fc89815d0b6a617c5ce49475f5ccb9e2c513b84f131d50eaf7fa9"
+  },
+  "challenge": "Why not just save model weights and restart AdamW from scratch after a crash? Resetting AdamW's momentum and variance estimates causes an immediate loss spike and wastes hours of convergence.",
+  "transfer": {
+    "scenario": "A 64-server simulation cluster checkpoints every 1,000 steps synchronously (taking 3 minutes per save) and only keeps the 1 most recent file.",
+    "question": "What two failure/delay risks does this setup create, and how do async saving and keep_latest_k >= 2 fix them?"
+  },
+  "rubric": {
+    "strong": "Identifies both synchronous stall waste (delay) and crash-during-overwrite data loss when keep_latest_k=1; explains that async CPU-lane saving hides I/O latency and keeping >=2 snapshots ensures a valid fallback.",
+    "partial": "Notes that 3-minute saves are slow, without spotting the crash-during-overwrite risk of keeping only 1 checkpoint.",
+    "misconception": "Assumes keeping 1 checkpoint is always safe because the new save finishes before anything can go wrong."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:04-distributed-autograd-and-collectives",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Distributed Autograd, Process Groups & Collectives",
+  "question_and_purpose": "How can dozens of separate chips train one shared model and get the exact same update as a single giant chip?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "split",
+    "share",
+    "sum",
+    "keep",
+    "check"
+  ],
+  "layer_1_plain_answer": "Each chip sees only its own split of the data or layers, so no single chip knows the full update on its own. To learn, each chip must keep its forward answers until the backward pass, then share and sum its partial updates with the other chips. A final check across every group makes sure all chips agree on the same step size and random seeds. That equivalence breaks if even one group is left out of the sum.",
+  "why_ladder": {
+    "what_changed": "Added orthogonal DeviceMesh process groups (ParallelDims) with collective reductions (_dist_reduce), synchronized timeout barriers (set_pg_timeouts), and cross-mesh gradient norm clipping (clip_grad_norm_).",
+    "why_it_helps": "Decomposing AllReduce into ReduceScatter + AllGather and reducing partial norms across pp_mesh and ep_params ensures every rank reconstructs exact global gradients and identical clipping scales without redundant traffic.",
+    "why_that_matters": "Each rank only holds local activations and partial gradients; missing cross-rank information causes divergent weights or wrong global gradient norms.",
+    "fundamental_limit": "information",
+    "simple_picture": "Four accountants each tally one quarter of a company's receipts; they must sum their four subtotals and agree on the total budget before anyone signs a check.",
+    "disproof_test": "Skip the pp_mesh all_reduce inside clip_grad_norm_ across a 2-stage pipeline with unbalanced layer norms; if the resulting parameter updates match single-GPU training, cross-mesh information exchange was unnecessary."
+  },
+  "familiar_situation": {
+    "example": "A team of editors each proofreading different chapters of a book, then pooling their word-count totals and style corrections before printing.",
+    "what_analogy_does_not_preserve": "In distributed training, each rank also has to retain intermediate forward activations in memory for reverse-mode autodiff, and collectives like AllReduce = ReduceScatter + AllGather must overlap with compute."
+  },
+  "concepts": [
+    {
+      "word": "split",
+      "meaning": "Dividing data batches, sequence chunks, or model layers across separate chips."
+    },
+    {
+      "word": "share",
+      "meaning": "Exchanging partial tensors across a group of connected chips."
+    },
+    {
+      "word": "sum",
+      "meaning": "Combining partial gradient contributions from every rank so the total matches single-chip math."
+    },
+    {
+      "word": "keep",
+      "meaning": "Saving forward-pass outputs in memory so the backward pass can compute weight gradients."
+    },
+    {
+      "word": "check",
+      "meaning": "Synchronizing barriers, seeds, and global gradient norms across all mesh axes."
+    }
+  ],
+  "relationships": [
+    "Reverse-mode autodiff requires keeping forward activations X to compute dW = X^T dY, then summing dW across data-parallel ranks.",
+    "Orthogonal DeviceMesh axes route heavy collectives onto fast intra-node links and infrequent checks onto slower inter-node links."
+  ],
+  "mechanism": [
+    "Unflatten the 1D world mesh into orthogonal logical meshes (dataloading, dense, sparse) using fake backends for size-1 axes.",
+    "Execute local forward and backward passes, exchanging missing activations or partial gradients via AllGather, ReduceScatter, AllReduce, or AllToAll.",
+    "Synchronize barriers before changing timeouts and reduce partial gradient norms across pp_mesh and ep/non-ep parameter groups."
+  ],
+  "boundary": "Collectives assume all ranks in a process group reach the same collective in the same order; mismatched control flow or asymmetric timeouts without a barrier cause distributed deadlocks.",
+  "precise_terms": [
+    {
+      "term": "Reverse-Mode Autodiff",
+      "plain_anchor": "computing parameter and input gradients backward using saved forward activations"
+    },
+    {
+      "term": "AllReduce (ReduceScatter + AllGather)",
+      "plain_anchor": "summing partial vectors across P ranks and distributing the result in 2*(P-1)/P*M traffic"
+    },
+    {
+      "term": "DeviceMesh",
+      "plain_anchor": "structured multi-dimensional grid mapping each parallelism axis to hardware process groups"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/distributed/utils.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "utils.py and parallel_dims.py implement exact PyTorch DTensor mesh construction, determinism, timeout barriers, and EP/PP-aware gradient norm clipping, but require a multi-rank runtime to measure actual NVLink vs. InfiniBand latency.",
+    "source_sha256": "2452f3afdec161e1d5b2520c5c94ba774a407033f357e64e693cfb2b1164ab65"
+  },
+  "challenge": "A developer disables the barrier in set_pg_timeouts to save a few milliseconds; fast ranks immediately issue collectives under the shorter timeout and crash while slow ranks are still initializing.",
+  "transfer": {
+    "scenario": "Two bank branches count cash independently at closing time, and each branch caps its own total at $10,000 before reporting to headquarters.",
+    "question": "Why does capping locally give a different answer than summing first and capping the company total, and what step fixes it?"
+  },
+  "rubric": {
+    "strong": "Explains that local clipping/capping loses information about the other branch's magnitude, and a global sum (AllReduce) before scaling restores exact equivalence.",
+    "partial": "Says the branches should talk to each other without identifying the non-linear norm/cap order.",
+    "misconception": "Assumes clipping each rank's local gradient independently is mathematically identical to global gradient clipping."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

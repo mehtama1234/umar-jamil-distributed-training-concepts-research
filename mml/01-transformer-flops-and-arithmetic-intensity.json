@@ -1,0 +1,96 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:01-transformer-flops-and-arithmetic-intensity",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Model Architecture, Parameters & Arithmetic Intensity",
+  "question_and_purpose": "Why can a fast processor sit mostly idle when generating one word at a time, even though it runs at full speed when reading a whole page?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "math",
+    "fetch",
+    "batch",
+    "wait",
+    "reuse"
+  ],
+  "layer_1_plain_answer": "A chip can only do math after it finishes the fetch of weights from slow main memory. When you group many words in a batch, you reuse each fetched weight across many calculations so the math units stay busy. When you generate one word at a time, you fetch the entire weight table just to use it once, so the chip must wait on memory. That changes as soon as you batch enough requests together so reuse outpaces the fetch time.",
+  "why_ladder": {
+    "what_changed": "Partitioned model parameters into active vs. sparse sets in get_nparams_and_flops and compared total arithmetic operations (6ND + attention) against memory bytes moved per step.",
+    "why_it_helps": "Comparing operations per byte moved against the chip's compute-to-bandwidth ratio tells us whether adding faster math cores or shrinking memory traffic will speed up a step.",
+    "why_that_matters": "Every matrix multiply must move weights and activations from slow off-chip memory into fast on-chip buffers before any arithmetic can happen.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A chef who walks to a distant pantry for one carrot per dish spends all day walking; bringing a crate of carrots to cook fifty dishes at once keeps the stove busy.",
+    "disproof_test": "Double the batch size during single-token generation while keeping model size fixed; if time per step stays flat instead of barely rising, the step was limited by arithmetic rather than byte movement."
+  },
+  "familiar_situation": {
+    "example": "A delivery truck carrying one letter across town spends almost all its time driving rather than handing over mail, while a truck carrying a thousand letters to one office building spends its time delivering.",
+    "what_analogy_does_not_preserve": "In a real GPU, you cannot infinitely grow the batch size without running out of memory capacity for saved activations and cached past tokens."
+  },
+  "concepts": [
+    {
+      "word": "fetch",
+      "meaning": "Moving stored numbers from large slow memory into small fast working memory."
+    },
+    {
+      "word": "reuse",
+      "meaning": "Using each fetched weight across many words in the same step before throwing it away."
+    },
+    {
+      "word": "batch",
+      "meaning": "Grouping many words or requests together so one weight fetch serves all of them."
+    },
+    {
+      "word": "wait",
+      "meaning": "Idle clock cycles where math units have nothing to do while data is still in transit."
+    },
+    {
+      "word": "math",
+      "meaning": "The actual multiply and add operations performed on numbers once they arrive."
+    }
+  ],
+  "relationships": [
+    "Larger batch size increases weight reuse, which raises math-per-byte-moved until the chip reaches its peak calculation rate.",
+    "Active parameter count (not total sparse parameter count) sets both per-token math and per-step weight movement in Mixture-of-Experts layers."
+  ],
+  "mechanism": [
+    "Count active dense and routed expert parameters per token to get 6 * N_active matrix-multiply operations plus 6 * n_layers * n_heads * head_dims * seq_len attention operations.",
+    "Compute bytes moved from HBM: weights + inputs + outputs for every layer.",
+    "Divide total operations by total bytes moved and compare against the hardware ridge point (peak FLOP/s divided by HBM bandwidth)."
+  ],
+  "boundary": "Counting only FLOPs breaks down at small batch sizes (such as single-request decoding) or for tiny un-fused elementwise kernels where latency is dominated by memory bandwidth and kernel launch overhead.",
+  "precise_terms": [
+    {
+      "term": "Arithmetic Intensity",
+      "plain_anchor": "ratio of math operations performed to bytes fetched from memory"
+    },
+    {
+      "term": "Roofline Ridge Point",
+      "plain_anchor": "the exact reuse threshold where a chip switches from waiting on memory to saturating math units"
+    },
+    {
+      "term": "Active Parameters (N_active)",
+      "plain_anchor": "weights actually fetched and multiplied for a single token in a sparse model"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/model/model_args.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "get_nparams_and_flops computes theoretical FLOPs per token and active parameter counts, but does not directly profile kernel-level HBM traffic or cache hit rates on physical GPUs.",
+    "source_sha256": "2d1267e4ca2c6a0b71c01cc22934e3447ea30ec8e8597cb029f687c6e6bc4dd2"
+  },
+  "challenge": "Someone claims a 10x faster math chip will automatically make single-user chat 10x faster; checking arithmetic intensity shows that single-user decoding sits near 1 operation per byte, so memory bandwidth—not math speed—sets the pace.",
+  "transfer": {
+    "scenario": "A warehouse robot can pack 100 boxes per minute, but its elevator only brings 2 boxes per minute from the basement.",
+    "question": "If you buy a robot that packs 500 boxes per minute, how much faster will orders ship, and what change actually fixes the bottleneck?"
+  },
+  "rubric": {
+    "strong": "Predicts shipping speed stays stuck at 2 boxes per minute because the elevator (movement) is the limit, and explains that widening the elevator or batching trips fixes it.",
+    "partial": "Notices the robot is waiting but suggests tuning the robot's packing arm instead of fixing supply movement.",
+    "misconception": "Assumes a 5x faster packer always yields 5x higher total throughput."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

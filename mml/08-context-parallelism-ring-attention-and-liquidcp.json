@@ -1,0 +1,106 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:08-context-parallelism-ring-attention-and-liquidcp",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training",
+  "title": "Context Parallelism, Ring Attention & LiquidCP",
+  "question_and_purpose": "How can multiple workers read a book that is too long for any single desk, without leaving early-chapter workers sitting idle?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "book",
+    "pass",
+    "ring",
+    "score",
+    "early",
+    "idle"
+  ],
+  "layer_1_plain_answer": "Each worker holds one chapter of the book and passes notes around a ring while updating a running score. Because early chapters cannot peek at later chapters, workers holding early chapters finish fast and sit idle waiting at the ring. Splitting the work into balanced regions removes that idle wait when chapters have uneven rules.",
+  "why_ladder": {
+    "what_changed": "Ring Attention shards Q, K, V along the sequence dimension and rotates K, V blocks around a P-GPU ring using online softmax rescaling; LiquidCP decouples fine-grained attention region tasks from rigid ring steps (MegaRing / MegaDCP).",
+    "why_it_helps": "Online softmax lets each GPU compute exact attention incrementally without materializing the full SxS matrix, while task decoupling balances causal triangles and variable-length batches across GPUs.",
+    "why_that_matters": "Breaks the single-GPU sequence-length memory boundary and fixes the causal load-imbalance boundary where contiguous ring shards leave early ranks idle.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Four readers each hold a quarter of a long novel and pass summary cards around a circle; reader 1 only checks their own quarter (1 step) while reader 4 checks all four quarters (4 steps), unless chapters are mixed or tasks are rebalanced.",
+    "disproof_test": "If attention is bidirectional (no causal mask) on fixed-length sequences, contiguous Ring Attention already has equal work per rank and LiquidCP task decoupling will show negligible load-balance gain."
+  },
+  "familiar_situation": {
+    "example": "A timeline fact-checking team where each person only checks events that happened before their assigned year: the person assigned year 1 has almost nothing to check while the person assigned year 4 checks the entire history.",
+    "what_analogy_does_not_preserve": "Fact-checkers do not need online log-sum-exp rescaling to merge partial scores into an exact softmax output."
+  },
+  "concepts": [
+    {
+      "word": "book",
+      "meaning": "A long token sequence split across multiple GPUs."
+    },
+    {
+      "word": "pass",
+      "meaning": "Sending local Key and Value blocks to the next GPU in the ring."
+    },
+    {
+      "word": "ring",
+      "meaning": "A circular communication pattern where every GPU sends to rank+1 and receives from rank-1."
+    },
+    {
+      "word": "score",
+      "meaning": "The running attention softmax statistics updated as each block arrives."
+    },
+    {
+      "word": "early",
+      "meaning": "Tokens near the start of the sequence that cannot attend to later tokens."
+    },
+    {
+      "word": "idle",
+      "meaning": "Wasted GPU cycles when early ranks skip causal blocks and wait at barriers."
+    }
+  ],
+  "relationships": [
+    "Online softmax rescaling (tracking running_max, running_sum, running_values) makes block-wise ring attention mathematically identical to full attention.",
+    "Contiguous sequence sharding under causal masking creates an O(P) triangular work imbalance (rank 0 does 1/P of the work of rank P-1).",
+    "DeepSpeed Ulysses scales only up to n_kv heads, whereas Ring Attention and LiquidCP scale past n_kv heads."
+  ],
+  "mechanism": [
+    "Shard Q, K, V along the sequence dimension across P ranks.",
+    "Rotate K, V blocks around the ring via non-blocking P2P send/recv while computing local attention for causal blocks (owner <= rank).",
+    "Rescale running softmax accumulators with exp(running_max - new_max) and divide by running_sum after P steps (or rebalance regions via MegaRing/MegaDCP)."
+  ],
+  "boundary": "DeepSpeed Ulysses fails when context-parallel degree P exceeds the number of KV heads (n_kv), while naive contiguous Ring Attention suffers severe causal load imbalance unless paired with zig-zag/striped placement or LiquidCP.",
+  "precise_terms": [
+    {
+      "term": "Ring Attention",
+      "plain_anchor": "keep local queries stationary and pass key/value blocks around a circle using running softmax scores"
+    },
+    {
+      "term": "Online Softmax Rescaling",
+      "plain_anchor": "updating the running max and sum as each new block arrives so partial scores stay exact"
+    },
+    {
+      "term": "DeepSpeed Ulysses",
+      "plain_anchor": "all-to-all swap from sequence-split to head-split, bounded by the number of KV heads"
+    },
+    {
+      "term": "LiquidCP (MegaRing / MegaDCP)",
+      "plain_anchor": "decoupling small attention region tasks from rigid ring steps to eliminate causal idle gaps"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "The local frontier source and ring_attention.py establish the exact online softmax math, causal-skip imbalance, Ulysses n_kv head bound, and LiquidCP architecture; hardware speedups depend on sequence length and cluster topology.",
+    "source_sha256": "412768dcef8109668f6015990e1d2eff4e7e5aa0ce30b3924a5755bc7780be42"
+  },
+  "challenge": "Objection: Why not just use DeepSpeed Ulysses everywhere since it needs only two AllToAlls instead of P-1 ring hops? Resolution: Modern models use Grouped-Query Attention (GQA) with as few as 4 or 8 KV heads, so Ulysses hits a hard scaling ceiling at P <= n_kv.",
+  "transfer": {
+    "scenario": "A model with 8 KV heads is trained on 1M-token sequences across 16 GPUs using contiguous Ring Attention with causal masking.",
+    "question": "Why can't Ulysses be used directly at P=16, and what bottleneck appears in contiguous Ring Attention?"
+  },
+  "rubric": {
+    "strong": "Notes that Ulysses requires P <= n_kv (16 > 8 violates the head-count boundary without duplicating KV), and contiguous Ring Attention leaves rank 0 doing 1/16th the causal compute of rank 15 unless zig-zag placement or LiquidCP MegaRing is used.",
+    "partial": "Mentions either the 8 KV head limit for Ulysses or the causal imbalance in Ring Attention, but misses one of the two boundaries.",
+    "misconception": "Assumes Ring Attention automatically balances work across all 16 GPUs because each GPU holds the same number of tokens."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

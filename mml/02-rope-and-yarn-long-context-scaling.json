@@ -1,0 +1,96 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:02-rope-and-yarn-long-context-scaling",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "RoPE & YaRN Long-Context Extension",
+  "question_and_purpose": "How can a model read a book four times longer than it trained on without losing track of nearby words or getting lost on distant ones?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "clock",
+    "spin",
+    "stretch",
+    "edge",
+    "nearby"
+  ],
+  "layer_1_plain_answer": "Position tracking works like a set of clock hands that spin at different speeds for each word step. Fast hands track nearby words, while slow hands track where you are in the whole book. If you pass the page edge the model trained on, slow hands enter angles they never saw. You must stretch only the slow hands to stay inside the trained edge while leaving fast hands alone. That changes if you stretch every hand equally, which blurs nearby word order.",
+  "why_ladder": {
+    "what_changed": "Added NTK-by-parts frequency-band partitioning (find_correction_range + linear_ramp_factor) and softmax temperature scaling (mscale) in precompute_freqs_cis and Attention.__init__.",
+    "why_it_helps": "Dividing slow frequencies by rope_factor keeps their total phase rotation inside the pretrained range, while leaving fast frequencies unscaled preserves fine-grained local token spacing.",
+    "why_that_matters": "A model pretrained up to original_seq_len has never seen phase angles beyond that boundary on low-frequency dimensions, causing attention scores to collapse past the limit.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "On a watch with a second hand and a 12-hour hand, if a race lasts 48 hours instead of 12, you slow down the hour hand by 4x so it stays within one familiar dial turn, while keeping the second hand normal so you can still time sprints.",
+    "disproof_test": "Compare needle-in-a-haystack retrieval and local copy accuracy at 4x original_seq_len between uniform linear scaling and YaRN; if uniform scaling matches YaRN on local syntax without extra training, selective band stretching is unnecessary."
+  },
+  "familiar_situation": {
+    "example": "Adapting a 12-hour analog clock to track a 48-hour trip by gearing down only the hour hand while keeping the minute and second hands running at normal speed.",
+    "what_analogy_does_not_preserve": "A real clock has discrete gears with fixed ratios, whereas RoPE uses a continuous ramp across 32 frequency pairs plus an attention temperature multiplier (mscale) to keep dot-product sharpness."
+  },
+  "concepts": [
+    {
+      "word": "clock",
+      "meaning": "A 2D rotation pair whose angle encodes a word's position."
+    },
+    {
+      "word": "spin",
+      "meaning": "The speed at which a position angle turns for each extra token."
+    },
+    {
+      "word": "stretch",
+      "meaning": "Slowing down a rotation speed by the context extension factor."
+    },
+    {
+      "word": "edge",
+      "meaning": "The maximum sequence length seen during original pretraining."
+    },
+    {
+      "word": "nearby",
+      "meaning": "Tokens sitting only a few steps apart that rely on fast-spinning pairs."
+    }
+  ],
+  "relationships": [
+    "Fast-spinning pairs complete many full turns inside the trained edge, so leaving them unstretched preserves local word spacing.",
+    "Slow-spinning pairs complete less than one turn inside the trained edge, so stretching them prevents unseen phase angles past the boundary."
+  ],
+  "mechanism": [
+    "Compute base RoPE inverse frequencies theta_i = base^(-2i/d) across dim // 2 pairs.",
+    "Find wavelength bounds (low, high) using beta_fast=32 and beta_slow=1 against original_seq_len.",
+    "Blend unscaled freqs and freqs / rope_factor with a linear ramp, then scale attention logits by mscale^2."
+  ],
+  "boundary": "Extending context without any brief fine-tuning or exceeding extreme rope_factor values still degrades retrieval because intermediate frequency bands and attention entropy shift slightly.",
+  "precise_terms": [
+    {
+      "term": "Rotary Position Embedding (RoPE)",
+      "plain_anchor": "complex-plane 2D clock rotations whose angle difference encodes relative token distance"
+    },
+    {
+      "term": "YaRN (NTK-by-parts)",
+      "plain_anchor": "splitting fast and slow clock hands with a smooth ramp so only slow hands stretch"
+    },
+    {
+      "term": "mscale",
+      "plain_anchor": "attention softmax temperature multiplier that restores score sharpness at longer lengths"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/model/rope.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "rope.py implements the exact YaRN frequency ramp and complex exponential precomputation, but does not itself run perplexity benchmarks across extended sequence lengths.",
+    "source_sha256": "b75bf5846278a2442e4e4f46dcf427ebb927163daf1d102c635160307e84758a"
+  },
+  "challenge": "A colleague suggests dividing all position numbers by 4 (uniform linear interpolation) because it is simpler; checking the fast frequency bands shows this shrinks local 1-token steps to 0.25 steps, blurring adjacent words.",
+  "transfer": {
+    "scenario": "A surveyor has a fine-toothed ruler for millimeters and a long tape for kilometers, and must map a 4x larger city without printing new tools.",
+    "question": "If the surveyor shrinks both tools by 4x instead of only re-labeling the kilometer tape, what breaks first and why?"
+  },
+  "rubric": {
+    "strong": "Predicts fine millimeter measurements blur because the fine-toothed ruler was needlessly compressed, whereas re-labeling only the kilometer tape keeps local precision intact while staying within the long-range boundary.",
+    "partial": "Recognizes the map is 4x larger but proposes shrinking all measurements equally.",
+    "misconception": "Believes all position signals behave identically and can be scaled by the same constant without losing local resolution."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

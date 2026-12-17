@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:10-mixture-of-experts-and-aux-free-load-balancing",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Mixture of Experts & Auxiliary-Loss-Free Load Balancing",
+  "question_and_purpose": "How do you stop everyone from crowding the same popular specialist without bribing the scorekeeper in a way that ruins the main goal?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "crowd",
+    "specialist",
+    "nudge",
+    "score",
+    "goal"
+  ],
+  "layer_1_plain_answer": "Instead of punishing the router's main goal with an extra balance penalty, you keep a separate nudge for each specialist. The nudge shifts who gets picked when a crowd forms, while the final blend still uses the true score. This keeps everyone busy only when the nudge stays outside the learning gradient.",
+  "why_ladder": {
+    "what_changed": "DeepSeek-V3 and torchfeather's MoE router add a non-differentiable expert_bias buffer only during top-K selection while gathering gating weights from unshifted router scores, updating the bias via torch.sign outside the loss graph.",
+    "why_it_helps": "Decoupling discrete expert selection from differentiable gating weights prevents balance-correction gradients from fighting the next-token prediction objective while still steering overloaded experts toward equal token counts.",
+    "why_that_matters": "Resolves the incentive or proxy gap where auxiliary load-balancing losses act as a competing proxy objective that degrades language-modeling perplexity.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "A busy coffee shop adds a small wait-time sign at the door to steer customers to shorter lines, without changing how good each barista's coffee actually tastes.",
+    "disproof_test": "If replacing auxiliary loss with non-differentiable expert_bias caused higher perplexity at equal token balance, or failed to equalize expert token counts across training steps, the mechanism would be disproved."
+  },
+  "familiar_situation": {
+    "example": "A hospital triage desk nudging non-urgent patients toward quieter clinics based on current queue length while doctors still treat patients based on medical need.",
+    "what_analogy_does_not_preserve": "Patients do not share fractional weighted outputs from multiple clinics at once, whereas MoE tokens combine top-K expert outputs using continuous router scores."
+  },
+  "concepts": [
+    {
+      "word": "crowd",
+      "meaning": "Too many tokens routing to the same popular expert while other experts sit idle."
+    },
+    {
+      "word": "specialist",
+      "meaning": "An individual routed feed-forward expert trained on a subset of tokens."
+    },
+    {
+      "word": "nudge",
+      "meaning": "A small non-learned bias added only when choosing which experts fire."
+    },
+    {
+      "word": "score",
+      "meaning": "The router's true affinity weight used to blend the chosen experts' outputs."
+    },
+    {
+      "word": "goal",
+      "meaning": "The primary language-modeling loss that should not be polluted by balance penalties."
+    }
+  ],
+  "relationships": [
+    "Adding expert_bias only inside torch.topk shifts routing selection without altering the gradient of top_scores.",
+    "Updating expert_bias via sign(mean_tokens - tokens_per_expert) in an optimizer pre-hook keeps bias updates synchronized with gradient accumulation.",
+    "Always-active shared_experts handle common knowledge so routed experts can specialize without starving."
+  ],
+  "mechanism": [
+    "Compute float32 router scores via sigmoid or softmax in TokenChoiceTopKRouter.",
+    "Select top-K indices from scores + expert_bias, then gather top_scores from the unshifted scores.",
+    "Accumulate tokens_per_expert across forward passes, all-reduce across the loss mesh, and apply a centered sign-step update to expert_bias before each optimizer step."
+  ],
+  "boundary": "If load_balance_coeff is too large, expert_bias oscillates and destabilizes routing; if activation checkpointing is enabled, tokens_per_expert is double-counted unless divided by 2.",
+  "precise_terms": [
+    {
+      "term": "Auxiliary-Loss-Free Load Balancing",
+      "plain_anchor": "Balancing specialist crowds using an out-of-graph nudge instead of an extra loss penalty."
+    },
+    {
+      "term": "TokenChoiceTopKRouter",
+      "plain_anchor": "The gate that picks top-K specialists using shifted scores but weights them using true scores."
+    },
+    {
+      "term": "GroupedExperts (torch._grouped_mm)",
+      "plain_anchor": "Batched matrix multiplication that runs all local specialists on their sorted token slices."
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/model/moe/moe.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Does not run multi-billion-token pretraining perplexity curves locally; establishes the exact router, bias-update hook, and grouped GEMM implementation anchored to DeepSeek-V3 (arXiv:2412.19437).",
+    "source_sha256": "93fef83221e2d70fbbbd7c28ec6ec70ac8bcec8dcc3a2482077cf504a3ea4192"
+  },
+  "challenge": "Why not just drop tokens when an expert's buffer fills up? Dropping tokens wastes information and hurts rare-domain accuracy; bias shifting keeps every token while steering future steps toward balance.",
+  "transfer": {
+    "scenario": "A ride-share app wants drivers spread evenly across neighborhoods without lowering the surge-price accuracy signal.",
+    "question": "What happens if the app adds a fake bonus into the driver's earnings formula versus showing a separate dispatch-priority nudge that does not alter final fare math?"
+  },
+  "rubric": {
+    "strong": "Explains that mixing the bonus into the fare formula distorts price gradients (proxy gap), while a separate dispatch nudge balances supply without corrupting the core pricing signal, provided the nudge step size is bounded.",
+    "partial": "Recognizes that fake bonuses distort prices, without explaining how separating selection from weighting fixes the gradient conflict.",
+    "misconception": "Believes any penalty added to the main objective is harmless as long as its coefficient is small."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

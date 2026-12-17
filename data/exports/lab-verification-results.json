@@ -1,0 +1,204 @@
+{
+  "generated_at": "2026-12-17T08:45:54+00:00",
+  "lab_count": 12,
+  "labs": [
+    {
+      "lab_id": "lab01_transformer_flops_and_arithmetic_intensity",
+      "topic": "Model Architecture, Parameters & Arithmetic Intensity",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "linear_flops_per_token": 9000000000,
+        "attention_flops_per_token_4k": 3397386240,
+        "total_flops_per_token_4k": 12397386240,
+        "h100_ridge_point_flops_per_byte": 295.22,
+        "ai_decode_m1_flops_per_byte": 0.999,
+        "ai_decode_m32_flops_per_byte": 31.42,
+        "ai_prefill_m512_flops_per_byte": 394.82,
+        "ai_train_m4096_flops_per_byte": 1213.89,
+        "decode_m1_bound": "memory_bandwidth",
+        "train_m4096_bound": "compute"
+      },
+      "takeaway": "At M=1 decode, arithmetic intensity is 1.00 FLOP/byte (far below the 295.2 FLOP/byte ridge point), so the chip waits on HBM; at M=4096 training/prefill, intensity reaches 1213.9 FLOP/byte and saturates math units."
+    },
+    {
+      "lab_id": "lab02_rope_and_yarn_long_context_scaling",
+      "topic": "RoPE & YaRN Long-Context Extension",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "correction_low_idx": 10,
+        "correction_high_idx": 23,
+        "fast_band_scale_ratio": 1.0,
+        "slow_band_scale_ratio": 0.025,
+        "relative_position_invariance_error": 2.255973186038318e-13,
+        "yarn_mscale": 1.3689,
+        "orig_slow_phase_rad": 0.5462,
+        "unscaled_16k_slow_phase_rad": 2.1848,
+        "yarn_16k_slow_phase_rad": 0.0546
+      },
+      "takeaway": "YaRN keeps fast bands at 1.0x while scaling slow bands to 0.025x, keeping 16K slow-band phase (0.055 rad) inside the 4K boundary (0.546 rad) with relative-position error 2.26e-13."
+    },
+    {
+      "lab_id": "lab03_multi_head_latent_attention_and_weight_absorption",
+      "topic": "Multi-Head Latent Attention (MLA), Decoupled RoPE & Weight Absorption",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "absorption_equivalence_max_error": 3.3306690738754696e-16,
+        "mha_kv_scalars_per_token_v3": 32768,
+        "mla_kv_scalars_per_token_v3": 576,
+        "decode_kv_cache_compression_ratio": 56.89,
+        "absorbed_vs_explicit_train_head_width_ratio": 4.0
+      },
+      "takeaway": "Absorbed MLA matches explicit MLA to 3.33e-16 error and cuts decode KV cache 56.9x (32768 -> 576 scalars/tok), but inflates per-head training intermediates 4.0x (512 vs 128)."
+    },
+    {
+      "lab_id": "lab04_distributed_autograd_and_collectives",
+      "topic": "Distributed Autograd, Process Groups & Collectives",
+      "fundamental_limit": "information",
+      "metrics": {
+        "dp_allreduce_grad_max_error": 8.881784197001252e-16,
+        "ring_allreduce_traffic_mb_per_rank": 150.0,
+        "global_pp_grad_norm": 5.0,
+        "global_clip_scale": 0.5,
+        "unreduced_stage0_clip_scale": 0.8333,
+        "unreduced_stage1_clip_scale": 0.625,
+        "clip_scale_mismatch_without_pp_allreduce": 0.3333
+      },
+      "takeaway": "Summing 4-rank partial gradients via ReduceScatter+AllGather (150.0 MB/rank) matches single-chip autodiff to 8.88e-16; omitting pp_mesh AllReduce in clip_grad_norm_ distorts stage 0 scaling from 0.500 to 0.833."
+    },
+    {
+      "lab_id": "lab05",
+      "topic": "Data Parallelism, FSDP & HSDP Sharding",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "ddp_static_gb": 112.0,
+        "ddp_fits_80gb": false,
+        "fsdp64_static_gb": 1.75,
+        "hsdp8x8_static_gb": 14.0,
+        "fsdp64_comm_ms": 840.0,
+        "hsdp8x8_comm_ms": 116.67,
+        "hsdp_vs_fsdp_comm_speedup": 7.2,
+        "pp_allgather_gb_reshard_true": 56.0,
+        "pp_allgather_gb_reshard_false": 14.0
+      },
+      "takeaway": "DDP (112.0 GB static state) OOMs on 80 GB GPUs; 64-way FSDP fits (1.75 GB) but pays 840.0 ms of inter-node AllGather/ReduceScatter waiting, whereas 8x8 HSDP fits (14.0 GB) and cuts communication to 116.67 ms (7.20x faster) by keeping FSDP inside NVLink."
+    },
+    {
+      "lab_id": "lab06",
+      "topic": "Pipeline Parallelism: GPipe, 1F1B & Zero Bubble",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "p_stages": 4,
+        "m_microbatches": 8,
+        "gpipe_total_slots": 33,
+        "gpipe_bubble_ratio": 0.2727,
+        "gpipe_peak_activations": 8,
+        "onef1b_bubble_ratio": 0.2727,
+        "onef1b_peak_activations": 4,
+        "zb_total_slots": 25,
+        "zb_bubble_ratio": 0.04,
+        "zb_v_peak_activations": 4
+      },
+      "takeaway": "1F1B cuts peak activation memory from O(M)=8 to O(P)=4 without shrinking the 27.27% bubble; splitting backward into critical-path B and deferrable W (Zero Bubble) drops the bubble to 4.0%, and V-schedules keep memory capped at 4."
+    },
+    {
+      "lab_id": "lab07",
+      "topic": "Tensor Parallelism & Block Matrix Multiplication",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "max_block_matmul_err": 0.0,
+        "max_tp_mlp_err": 2.220446049250313e-16,
+        "tp8_nvlink_layer_comm_ms": 0.0652,
+        "tp16_ib_layer_comm_ms": 1.2583,
+        "ib_vs_nvlink_slowdown": 19.29
+      },
+      "takeaway": "Column-parallel + row-parallel pairing matches monolithic matmul to 0.0 error with only one ReduceScatter+AllGather per block, but crossing InfiniBand (TP=16) slows every layer's collective wait by 19.29x versus intra-node NVLink (TP=8)."
+    },
+    {
+      "lab_id": "lab08",
+      "topic": "Context Parallelism, Ring Attention & LiquidCP",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "max_ring_online_softmax_err": 3.3306690738754696e-16,
+        "contiguous_rank_blocks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "contiguous_imbalance_ratio": 4.0,
+        "contiguous_utilization": 0.625,
+        "liquidcp_imbalance_ratio": 1.0,
+        "liquidcp_utilization": 1.0,
+        "ulysses_valid_at_p16_nkv8": false
+      },
+      "takeaway": "Online softmax rescaling makes Ring Attention exact (err < 1e-12), but contiguous causal sharding gives a 4.0x rank imbalance (62.5% utilization); LiquidCP task decoupling restores 1.0x balance while scaling past Ulysses's n_kv=8 head ceiling."
+    },
+    {
+      "lab_id": "lab09_device_meshes_and_5d_parallelism_composition",
+      "topic": "Device Meshes & Multi-Dimensional Parallelism Composition",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "world_size": 64,
+        "dense_fsdp_degree": 4,
+        "seq_len_divisor": 16,
+        "etp1_efsdp_degree": 2,
+        "etp4_efsdp_degree": 1,
+        "sparse_product_invariant_ok": true,
+        "ragged_seq_rejected": true
+      },
+      "takeaway": "5D DeviceMesh composition preserves dp_shard * cp * tp == efsdp * ep * etp while enforcing exact divisibility boundaries (seq_len % (tp * 2 * cp) == 0, n_heads % tp == 0)."
+    },
+    {
+      "lab_id": "lab10_mixture_of_experts_and_aux_free_load_balancing",
+      "topic": "Mixture of Experts & Auxiliary-Loss-Free Load Balancing",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "no_bias_max_to_mean": 4.0,
+        "no_bias_min_tokens": 0.0,
+        "aux_free_max_to_mean": 1.688,
+        "aux_free_min_tokens": 19.0,
+        "unshifted_gate_weight_preserved": true
+      },
+      "takeaway": "Out-of-graph sign-based expert_bias updates cut max/mean load skew from 4.0x to 1.688x while gathering gating weights strictly from unshifted router scores."
+    },
+    {
+      "lab_id": "lab11_expert_parallelism_all_to_all_and_etp",
+      "topic": "Expert Parallelism, All-to-All Dispatch & Expert Tensor Parallelism",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "rank0_input_splits": [
+          8,
+          8,
+          10,
+          6
+        ],
+        "received_tokens_per_rank": [
+          31,
+          29,
+          35,
+          33
+        ],
+        "straggler_max_tokens": 35,
+        "mean_tokens_per_rank": 32.0,
+        "skew_straggler_overhead_pct": 9.38,
+        "rank0_aligned_gemm_rows": 48,
+        "rank0_align8_padding_overhead_pct": 54.84
+      },
+      "takeaway": "Even with 32 tokens sent per rank, routing skew forces rank 2 to process 35 tokens (9.38% above mean) and align-8 padding expands rank 0 from 31 to 48 GEMM rows."
+    },
+    {
+      "lab_id": "lab12_distributed_training_loop_schedules_and_checkpointing",
+      "topic": "Distributed Training Loop, Optimizers, LR Schedules & Checkpointing",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "wsd_warmup_step49": 0.5,
+        "wsd_stable_step500": 1.0,
+        "wsd_final_step999": 0.1,
+        "pp_vs_non_pp_grad_diff": 0.0,
+        "sync_ckpt_overhead_pct": 7.5,
+        "async_ckpt_overhead_pct": 0.13
+      },
+      "takeaway": "WSD holds LR at 1.0 during stable steps before decaying to 0.1, PP post-step token division matches non-PP pre-backward division (diff=0.0), and async DCP cuts checkpoint stall overhead from 7.5% to 0.13%."
+    }
+  ]
+}

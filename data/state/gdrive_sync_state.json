@@ -1,0 +1,188 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "1fzFZSJhFz-h1J4_0EHeHaxXmof0kxmMW",
+  "files": {
+    "01-transformer-flops-and-arithmetic-intensity-clean-writeup.md": {
+      "id": "1evpHi1CfStIx4E5ZwiVYF4r1wwJARPNRSqaAFpA7thI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:00+00:00"
+    },
+    "01-transformer-flops-and-arithmetic-intensity-notebooklm-source.md": {
+      "id": "1Svz4zbPh_iwRyxY2tyS5BOe_lT1BfvOTqPgw4Ks8P7A",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:03+00:00"
+    },
+    "02-rope-and-yarn-long-context-scaling-clean-writeup.md": {
+      "id": "1BbISpXRlBKQyU8RjTq4A-MFf8XRQLZYo6rLHbcYyle4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:05+00:00"
+    },
+    "02-rope-and-yarn-long-context-scaling-notebooklm-source.md": {
+      "id": "1ycKqZuNWrJau7x3bQaKVh1wd3tKBqQ3q-wqjK8C0HPc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:07+00:00"
+    },
+    "03-multi-head-latent-attention-and-weight-absorption-clean-writeup.md": {
+      "id": "1l7VHNPGZh_xIDdmjdShu1ghKSOA643umEpYdX6Ryois",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:10+00:00"
+    },
+    "03-multi-head-latent-attention-and-weight-absorption-notebooklm-source.md": {
+      "id": "1LEAlrco_CQIm9PjMDhHFU5LIOcP46qCMvesRd6ExW4c",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:12+00:00"
+    },
+    "04-distributed-autograd-and-collectives-clean-writeup.md": {
+      "id": "1V9PJ1KEYWLBJFVNYpnp4tbl7xq91W32okiDNMWkPzj8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:14+00:00"
+    },
+    "04-distributed-autograd-and-collectives-notebooklm-source.md": {
+      "id": "1zyEppEak7kkzOqM9HuEKUMmnIOQpsFc6KlFuPzWOvm8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:17+00:00"
+    },
+    "05-data-parallelism-fsdp-and-hsdp-sharding-clean-writeup.md": {
+      "id": "1rmqF6RYaqNihl9yd2jE2F3c7TAhBW0Ps7pC67r-bD88",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:20+00:00"
+    },
+    "05-data-parallelism-fsdp-and-hsdp-sharding-notebooklm-source.md": {
+      "id": "1y-Pg9eOdezxclDRYIGpJlxM7ChKe505nOaJI2MvfTcM",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:22+00:00"
+    },
+    "06-pipeline-parallelism-gpipe-1f1b-zero-bubble-clean-writeup.md": {
+      "id": "1H5sU_woVPsMhi58sGQfb3qVgTvjrvxAF_diCSZASCO8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:24+00:00"
+    },
+    "06-pipeline-parallelism-gpipe-1f1b-zero-bubble-notebooklm-source.md": {
+      "id": "1zw637RaHYh5tw1ejEgHTQZlSmctxSrQjlLqoLQGMLrI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:26+00:00"
+    },
+    "07-tensor-parallelism-and-block-matmul-clean-writeup.md": {
+      "id": "1kspVQN1YPitPEY2JD7yTY7hEYYjY3ErgvMJtM0hULJk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:29+00:00"
+    },
+    "07-tensor-parallelism-and-block-matmul-notebooklm-source.md": {
+      "id": "1GapwYcowH3elTjcmjYuagD84PG62aIA2Sh9_JyDNBmU",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:30+00:00"
+    },
+    "08-context-parallelism-ring-attention-and-liquidcp-clean-writeup.md": {
+      "id": "12zcudxr6BhB8w7EDRUTj-5pz0rY9sC-B_dd91avJlsE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:33+00:00"
+    },
+    "08-context-parallelism-ring-attention-and-liquidcp-notebooklm-source.md": {
+      "id": "1f0iqBfcm6hiucrhNg__Xozej5h6dCqPTfSaoOgCi0vc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:35+00:00"
+    },
+    "09-device-meshes-and-5d-parallelism-composition-clean-writeup.md": {
+      "id": "1k69Ng7G9vgA5mr0dxWXC4qnajL6tgjr9mYfIognVmNk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:38+00:00"
+    },
+    "09-device-meshes-and-5d-parallelism-composition-notebooklm-source.md": {
+      "id": "1ksk1cYxTW4uKDBAw-UKRvQdWdMUjpfNJr74H3SoRtFk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:40+00:00"
+    },
+    "10-mixture-of-experts-and-aux-free-load-balancing-clean-writeup.md": {
+      "id": "1Usv9bw-9JlFBoBrTomVewWyG7v4S2eZyxtlsojj6vnc",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:43+00:00"
+    },
+    "10-mixture-of-experts-and-aux-free-load-balancing-notebooklm-source.md": {
+      "id": "1BsC9tbJJ3Pt4RGRtspXefcm8dJiqSNI78g07Fz8hnV8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:45+00:00"
+    },
+    "11-expert-parallelism-all-to-all-and-etp-clean-writeup.md": {
+      "id": "1F5Nt1C5mEAETJoUtSsRbslzBEr9y1F-smi7NMedriOk",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:47+00:00"
+    },
+    "11-expert-parallelism-all-to-all-and-etp-notebooklm-source.md": {
+      "id": "13yxAdNaSE17piQU7_Wv-u41RQZniZXpkCAVvXO4BZ1w",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:50+00:00"
+    },
+    "12-distributed-training-loop-schedules-and-checkpointing-clean-writeup.md": {
+      "id": "1UTYOzvV_UyY9y3fJGiVOHqsFY-4gv0F2P9CKZysFWu4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:52+00:00"
+    },
+    "12-distributed-training-loop-schedules-and-checkpointing-notebooklm-source.md": {
+      "id": "1zv2CtF4udhBx2lEwoCVmzVvgCuDt1p0NyTlRnJoq02o",
+      "as_gdoc": true,
+      "updated_at": "2026-12-17T08:46:55+00:00"
+    },
+    "01-transformer-flops-and-arithmetic-intensity-podcast-prompt.txt": {
+      "id": "13yG1saAjfrrGQz8vRvGfF31ZH-s7pH7w",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:46:56+00:00"
+    },
+    "02-rope-and-yarn-long-context-scaling-podcast-prompt.txt": {
+      "id": "1txjwx84RecEsFZBlg7Ralkb9-xmaJYEx",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:46:56+00:00"
+    },
+    "03-multi-head-latent-attention-and-weight-absorption-podcast-prompt.txt": {
+      "id": "1OLn1FMpRCAllfk7kTopUWP3DsXRPxRwG",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:46:57+00:00"
+    },
+    "04-distributed-autograd-and-collectives-podcast-prompt.txt": {
+      "id": "1TJiMP2AXU2tg1SSOSNI3eyohh8jlEetf",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:46:58+00:00"
+    },
+    "05-data-parallelism-fsdp-and-hsdp-sharding-podcast-prompt.txt": {
+      "id": "15TwmQdPSyR1XZJNCmeRwDpAuuFSyKGOb",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:46:59+00:00"
+    },
+    "06-pipeline-parallelism-gpipe-1f1b-zero-bubble-podcast-prompt.txt": {
+      "id": "1VvNeIeUUJNV0ywSandtFnk97SArFMwro",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:00+00:00"
+    },
+    "07-tensor-parallelism-and-block-matmul-podcast-prompt.txt": {
+      "id": "1WZNZ-KLtbEw4QCVISUpBlPkp7oK_GK_M",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:00+00:00"
+    },
+    "08-context-parallelism-ring-attention-and-liquidcp-podcast-prompt.txt": {
+      "id": "1AmDnVmKkN6y6paIuejtxwEEJcPJ6R6eh",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:01+00:00"
+    },
+    "09-device-meshes-and-5d-parallelism-composition-podcast-prompt.txt": {
+      "id": "13Vk7JzHs11HmcNYVM8chZhteTABaFQQj",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:02+00:00"
+    },
+    "10-mixture-of-experts-and-aux-free-load-balancing-podcast-prompt.txt": {
+      "id": "1TP6MfP5rOa4g5gyrnWFzPbDlC2ZUEfkp",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:03+00:00"
+    },
+    "11-expert-parallelism-all-to-all-and-etp-podcast-prompt.txt": {
+      "id": "1Tfga0zAh82q1aAxDNpdd9xRm74ZiaPqY",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:04+00:00"
+    },
+    "12-distributed-training-loop-schedules-and-checkpointing-podcast-prompt.txt": {
+      "id": "1hnDxRjuHa2XhXWGQkI4HoiR-cOLyP6Fv",
+      "as_gdoc": false,
+      "updated_at": "2026-12-17T08:47:05+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/1fzFZSJhFz-h1J4_0EHeHaxXmof0kxmMW",
+  "updated_at": "2026-12-17T08:47:05+00:00"
+}

@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "file": "raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md",
+      "sha256": "412768dcef8109668f6015990e1d2eff4e7e5aa0ce30b3924a5755bc7780be42",
+      "bytes": 1627
+    },
+    {
+      "file": "raw-material/frontier-sources/mla-weight-absorption-and-laga-sp.md",
+      "sha256": "2e267a912e6717c7b87088fd31468c8b0677b80b8244e7115e428b5e5640c360",
+      "bytes": 2030
+    },
+    {
+      "file": "raw-material/frontier-sources/moe-deepseek-v3-aux-free-and-ep.md",
+      "sha256": "3ffd27f13503662ed3337743b1f91408ac3fd48523975a3e00ff4a03fd78435b",
+      "bytes": 1594
+    },
+    {
+      "file": "raw-material/frontier-sources/zero-bubble-and-controllable-memory-pp.md",
+      "sha256": "d4cbb3e50fff9e1ffe235ea9eb3f0fce6eb414c0d36147fd571c5853b32b5f38",
+      "bytes": 1671
+    }
+  ]
+}

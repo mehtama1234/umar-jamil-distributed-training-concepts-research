@@ -1,0 +1,97 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_lecture:11-expert-parallelism-all-to-all-and-etp",
+  "kind": "course_lecture",
+  "domain_id": "umar-jamil-distributed-training-concepts-research",
+  "title": "Expert Parallelism, All-to-All Dispatch & Expert Tensor Parallelism",
+  "question_and_purpose": "When specialists live on different machines, how do you send every question to the right specialist and bring the answers back without everyone waiting on one overloaded desk?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "send",
+    "desk",
+    "wait",
+    "pack",
+    "return"
+  ],
+  "layer_1_plain_answer": "Each worker first trades quick headcounts so everyone knows how many items to send and receive, then ships each token directly to the desk holding its specialist. After the specialists finish, a second swap returns answers to their senders. Wait time shrinks only when tokens are balanced across desks and packed to hardware alignment.",
+  "why_ladder": {
+    "what_changed": "ExpertParallel replaces dense AllReduce with a two-stage variable-split all_to_all_single dispatch/combine, Triton-based _permute alignment to multiples of 8, and optional ExpertTensorParallel (ETP) 2D sharding.",
+    "why_it_helps": "Sharding whole experts across EP ranks eliminates expert-weight duplication while variable-split All-to-All avoids fixed-capacity token drops, and ETP slices oversized experts across a 2D (ep, etp) sub-mesh.",
+    "why_that_matters": "Reduces the waiting or movement limit where cross-rank token transfers, uneven hot-expert queues, and unaligned memory blocks stall distributed MoE execution.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Mailroom clerks sort letters by destination zip code, swap mailbags directly with other branches, process each bag in neat bundles of eight, and swap replies back.",
+    "disproof_test": "If all ranks had to wait equally long regardless of token skew, or if unaligned token counts ran grouped matrix multiplies at full tensor-core speed without padding, data movement and alignment would not be the bottleneck."
+  },
+  "familiar_situation": {
+    "example": "A tax-prep office where each specialist handles different forms: receptionists count how many forms go to each desk, hand over bundles, and collect finished returns.",
+    "what_analogy_does_not_preserve": "Paper clerks can process 11 forms as easily as 8, whereas GPU grouped matrix-multiply kernels require padding each expert's batch to a multiple of TOKEN_GROUP_ALIGN_SIZE_M=8."
+  },
+  "concepts": [
+    {
+      "word": "send",
+      "meaning": "Shipping routed token vectors across the network from the rank that holds the token to the rank that owns the expert."
+    },
+    {
+      "word": "desk",
+      "meaning": "An expert-parallel rank responsible for a disjoint subset of experts."
+    },
+    {
+      "word": "wait",
+      "meaning": "Idle time caused when one rank receives many more tokens than its peers."
+    },
+    {
+      "word": "pack",
+      "meaning": "Reordering and padding received tokens into contiguous expert-major blocks aligned to multiples of 8."
+    },
+    {
+      "word": "return",
+      "meaning": "The reverse all-to-all swap that sends expert outputs back to each token's originating rank."
+    }
+  ],
+  "relationships": [
+    "A metadata all_to_all_single on token counts precedes the payload all_to_all_single_autograd so variable-length splits are known without dropping tokens.",
+    "Hot-expert skew makes the slowest rank's max token count govern the step time of the entire EP group.",
+    "When etp_enabled=False, ReordererSequenceParallel splits tokens across TP ranks so All-to-All traffic is not duplicated."
+  ],
+  "mechanism": [
+    "Exchange per-expert token histograms via equal-split all_to_all_single to compute input_splits and output_splits.",
+    "Dispatch token hidden states via variable-split all_to_all_single_autograd, then _permute into expert-major order padded to TOKEN_GROUP_ALIGN_SIZE_M=8.",
+    "Run GroupedExperts (or 2D-sharded ExpertTensorParallel), _unpermute back to source-major order, and run the reverse all_to_all_single_autograd combine."
+  ],
+  "boundary": "Variable-split All-to-All requires a device-to-host sync on output_splits and creates straggler stalls if routing is heavily skewed; when experts are too large for one GPU, ETP=1 fails memory limits unless ETP=TP is enabled.",
+  "precise_terms": [
+    {
+      "term": "ExpertParallel (all_to_all_single_autograd)",
+      "plain_anchor": "Direct rank-to-rank token swap that sends each token only to the desk owning its chosen expert."
+    },
+    {
+      "term": "TOKEN_GROUP_ALIGN_SIZE_M = 8",
+      "plain_anchor": "The block-size packing rule ensuring every local expert's token count is a multiple of 8 for grouped GEMM."
+    },
+    {
+      "term": "ExpertTensorParallel (ETP)",
+      "plain_anchor": "Slicing each individual expert's weight matrices across a 2D (ep, etp) sub-mesh when one desk is too small."
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/torchfeather/torchfeather/distributed/expert_parallel.py",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Does not measure physical InfiniBand/NVLink All-to-All latency on hardware; establishes the exact split computation, 31/29/35/33 skew example, Triton permutation padding, and ETP 2D sharding.",
+    "source_sha256": "afed23eca13e203a4a1c9b617d019f97e7a864aecf1571926786e304f05f1839"
+  },
+  "challenge": "Why not pad every expert to a fixed max capacity? Fixed-capacity padding wastes compute on empty slots when balanced and silently drops tokens when an expert is popular.",
+  "transfer": {
+    "scenario": "Four translation booths split 128 incoming sentences, but 80 of them request the same rare-language booth.",
+    "question": "Why does the whole team finish much later than the average of 32 sentences per booth, and what breaks if the network swap uses fixed 32-sentence slots?"
+  },
+  "rubric": {
+    "strong": "Identifies that total latency is bounded by the 80-sentence straggler booth (waiting_or_movement), and fixed 32-slot swaps would drop 48 sentences while variable-split swaps preserve them at the cost of waiting.",
+    "partial": "Notes that the 80-sentence booth is slow, without connecting fixed slots to token dropping or variable splits to metadata exchange.",
+    "misconception": "Assumes total time depends only on the average 32 sentences per booth or that All-to-All automatically balances compute across booths."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

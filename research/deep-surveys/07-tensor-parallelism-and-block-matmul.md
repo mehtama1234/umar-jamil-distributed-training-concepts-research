@@ -1,0 +1,52 @@
+# Deep Survey 07: Tensor Parallelism & Block Matrix Multiplication
+
+- **Slug:** `07-tensor-parallelism-and-block-matmul`
+- **Fundamental Limit:** `waiting_or_movement`
+- **Primary Local Sources:**
+  - `raw-material/torchfeather/minimal_examples/tp_attention.py`
+  - `raw-material/torchfeather/minimal_examples/tp_swiglu.py`
+  - `raw-material/torchfeather/minimal_examples/block_matrix_multiply.py`
+- **Cross-Course & Lesson Connections:**
+  - `cmu-10714-deep-learning-systems-concepts-research`: `cache-tiled-matrix-multiplication`
+  - `stanford-cs149-parallel-computing-concepts-research`: `communication-to-computation-surface-volume`
+
+---
+
+## 1. First-Principles Problem: Splitting a Single Layer Without Splitting Every Multiply
+
+When a single Transformer layer's weights or activations are too large for one GPU (or when pipeline/data parallelism alone cannot reduce per-layer latency), **Tensor Parallelism (TP)** partitions individual matrix multiplications across GPUs. The fundamental constraint is **data movement** (`waiting_or_movement`): if you split a matrix multiply along its contraction (inner) dimension, every rank computes only a partial sum and must wait for an `AllReduce` before the next non-linear activation can run.
+
+`raw-material/torchfeather/minimal_examples/block_matrix_multiply.py` (lines 6–45) illustrates this exact algebra on $Q \in \mathbb{R}^{4\times 4}$ and $K \in \mathbb{R}^{4\times 8}$:
+- Partitioning $Q$ and $K$ into $2\times 2$ blocks yields $c_{ij} = q_{i0} k_{0j} + q_{i1} k_{1j}$.
+- Splitting along the output columns ($k_{\cdot, 0..3}$) produces independent blocks that need **zero** communication between ranks.
+- Splitting along the inner dimension ($q_{\cdot, 0}, q_{\cdot, 1}$ and $k_{0, \cdot}, k_{1, \cdot}$) produces partial products that *must* be summed across ranks.
+
+---
+
+## 2. Column-Parallel + Row-Parallel Pairing in `tp_swiglu.py` and `tp_attention.py`
+
+By pairing a **Column-Parallel** first linear layer with a **Row-Parallel** second linear layer, Megatron-style TP (implemented with PyTorch `DTensor` in `tp_swiglu.py` and `tp_attention.py`) eliminates intermediate communication:
+
+### SwiGLU MLP (`tp_swiglu.py`, lines 144–198)
+- **Sequence-Parallel Input & Norm:** Input `x` (`[BATCH_SIZE=2, SEQUENCE_LENGTH=4, HIDDEN_SIZE=8]`) starts as `Shard(1)` (sharded along the sequence dimension across `EXPECTED_WORLD_SIZE=2` ranks), while `norm_weight` is `Replicate()`. `rms_norm` runs independently on each rank's sequence slice.
+- **Sequence-to-Replicate (`AllGather`):** `normalized.redistribute(mesh, [Replicate()])` gathers the full sequence before the MLP projections.
+- **Column-Parallel Gate & Up (`Shard(0)`):** `gate_weight` and `up_weight` (`[INTERMEDIATE_SIZE=16, HIDDEN_SIZE=8]`) are sharded on output dimension `0` (`Shard(0)`). Each rank computes half of the intermediate channels, so `F.silu(gate) * up` runs locally with zero communication.
+- **Row-Parallel Down (`Shard(1)` -> `Partial()` -> `Shard(1)`):** `down_weight` (`[8, 16]`) is sharded on input dimension `1` (`Shard(1)`). `F.linear(hidden, down_weight)` produces a `Partial()` DTensor (`down_partial`), which `redistribute(mesh, [Shard(1)])` reduces and scatters (`ReduceScatter`) back to sequence-sharded `down_sequence` before the residual `x + down_sequence`.
+
+### Multi-Head Attention (`tp_attention.py`, lines 186–257)
+- **Column-Parallel Q/K/V (`Shard(0)`):** `q_weight`, `k_weight`, `v_weight` are sharded on output dim `0`. After `split_heads`, `q_heads`, `k_heads`, `v_heads` have placement `(Shard(1),)` (`NUM_HEADS=4` split into 2 heads per rank).
+- **Local Causal Attention:** `local_attention` runs `F.scaled_dot_product_attention(..., is_causal=True)` independently on each rank's local heads.
+- **Row-Parallel Output Projection (`Shard(1)`):** `merge_heads` + `F.linear(context, output_weight)` produces `Partial()`, which is `ReduceScatter`ed back to `Shard(1)` before the residual.
+
+Thus, each Transformer block requires only **one `AllGather` + one `ReduceScatter`** (equivalent in byte volume to one `AllReduce`) in forward and the conjugate in backward, while also sharding `rms_norm` and residual activations across the sequence dimension (Sequence Parallelism).
+
+---
+
+## 3. Three-Lens Triangulation & Gap Diagnosis
+
+| Lens | Core Mechanism & Reality |
+| :--- | :--- |
+| **Academia** | Block matrix multiplication algebra: outer-dimension (column) sharding avoids synchronization; inner-dimension (row) sharding produces additive partial sums requiring `AllReduce`/`ReduceScatter`. Surface-to-volume ratio dictates that TP communication grows as $O(B \cdot S \cdot H)$ while compute grows as $O(B \cdot S \cdot H^2 / P)$. |
+| **Industrial Lab** | PyTorch `DTensor` (`Shard`, `Replicate`, `Partial`) automates placement propagation and sequence-parallel `AllGather`/`ReduceScatter` transitions in both Attention and SwiGLU blocks. |
+| **Industry Production** | TP is strictly confined to intra-node NVLink/NVSwitch domains (typically $\text{TP} \le 8$) because every layer incurs synchronous collectives on the critical path; crossing InfiniBand collapses MFU. |
+| **Gap Diagnosis** | Pure TP diagrams ignore LayerNorm/RMSNorm and residual activations, which would be duplicated across TP ranks; Sequence Parallelism (`Shard(1)` on norms/residuals) removes that memory duplication without adding collective byte volume (`AllReduce = ReduceScatter + AllGather`). |

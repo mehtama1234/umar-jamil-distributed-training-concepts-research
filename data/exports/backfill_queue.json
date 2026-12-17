@@ -1,36 +1,91 @@
 {
-  "generated_at": "2026-12-17T08:41:12+00:00",
+  "generated_at": "2026-12-17T08:45:55+00:00",
   "domain_id": "umar-jamil-distributed-training-concepts-research",
   "source_type": "course",
   "drive_subfolder": "umar-jamil-distributed-training-concepts-research",
-  "files_scanned": 1,
-  "new_files": 1,
+  "files_scanned": 20,
+  "new_files": 19,
   "changed_files": 0,
-  "unchanged_files": 0,
-  "existing_mml_packets": 0,
-  "cluster_count": 1,
+  "unchanged_files": 1,
+  "existing_mml_packets": 12,
+  "cluster_count": 3,
   "wave_size": 4,
   "waves": [
     {
       "wave": 1,
       "clusters": [
-        "raw-material"
+        "research-deep-surveys",
+        "raw-material",
+        "analysis"
       ]
     }
   ],
   "clusters": [
     {
-      "cluster": "raw-material",
-      "file_count": 1,
-      "new_or_changed": 1,
-      "total_kb": 0.2,
+      "cluster": "research-deep-surveys",
+      "file_count": 12,
+      "new_or_changed": 12,
+      "total_kb": 62.8,
       "has_mml_packet": false,
       "needs_action": true,
       "sample_files": [
-        "raw-material/auto-ingested/https-www-youtube-com-watch-v-xogvcbrnwls.txt"
+        "research/deep-surveys/01-transformer-flops-and-arithmetic-intensity.md",
+        "research/deep-surveys/02-rope-and-yarn-long-context-scaling.md",
+        "research/deep-surveys/03-multi-head-latent-attention-and-weight-absorption.md",
+        "research/deep-surveys/04-distributed-autograd-and-collectives.md",
+        "research/deep-surveys/05-data-parallelism-fsdp-and-hsdp-sharding.md"
       ],
       "all_files": [
-        "raw-material/auto-ingested/https-www-youtube-com-watch-v-xogvcbrnwls.txt"
+        "research/deep-surveys/01-transformer-flops-and-arithmetic-intensity.md",
+        "research/deep-surveys/02-rope-and-yarn-long-context-scaling.md",
+        "research/deep-surveys/03-multi-head-latent-attention-and-weight-absorption.md",
+        "research/deep-surveys/04-distributed-autograd-and-collectives.md",
+        "research/deep-surveys/05-data-parallelism-fsdp-and-hsdp-sharding.md",
+        "research/deep-surveys/06-pipeline-parallelism-gpipe-1f1b-zero-bubble.md",
+        "research/deep-surveys/07-tensor-parallelism-and-block-matmul.md",
+        "research/deep-surveys/08-context-parallelism-ring-attention-and-liquidcp.md",
+        "research/deep-surveys/09-device-meshes-and-5d-parallelism-composition.md",
+        "research/deep-surveys/10-mixture-of-experts-and-aux-free-load-balancing.md",
+        "research/deep-surveys/11-expert-parallelism-all-to-all-and-etp.md",
+        "research/deep-surveys/12-distributed-training-loop-schedules-and-checkpointing.md"
+      ]
+    },
+    {
+      "cluster": "raw-material",
+      "file_count": 7,
+      "new_or_changed": 6,
+      "total_kb": 8.3,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "raw-material/auto-ingested/https-www-youtube-com-watch-v-xogvcbrnwls.txt",
+        "raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md",
+        "raw-material/frontier-sources/mla-weight-absorption-and-laga-sp.md",
+        "raw-material/frontier-sources/moe-deepseek-v3-aux-free-and-ep.md",
+        "raw-material/frontier-sources/zero-bubble-and-controllable-memory-pp.md"
+      ],
+      "all_files": [
+        "raw-material/auto-ingested/https-www-youtube-com-watch-v-xogvcbrnwls.txt",
+        "raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md",
+        "raw-material/frontier-sources/mla-weight-absorption-and-laga-sp.md",
+        "raw-material/frontier-sources/moe-deepseek-v3-aux-free-and-ep.md",
+        "raw-material/frontier-sources/zero-bubble-and-controllable-memory-pp.md",
+        "raw-material/torchfeather/README.md",
+        "raw-material/torchfeather/minimal_examples/README.md"
+      ]
+    },
+    {
+      "cluster": "analysis",
+      "file_count": 1,
+      "new_or_changed": 1,
+      "total_kb": 9.2,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
+      ],
+      "all_files": [
+        "analysis/survey/themes-and-3-lens-survey.md"
       ]
     }
   ]
