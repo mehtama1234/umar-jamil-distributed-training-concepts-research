@@ -577,7 +577,7 @@
     <div class="gallery-grid">
       <article class="visual-card">
         <h3>1. Roofline Ridge Point &amp; MLA Weight Absorption (Labs 01 &amp; 03)</h3>
-        <img src="assets/illustrations/iso_roofline_mla.jpg" alt="2.5D illustration of GPU Roofline and MLA KV cache compression">
+        <img src="assets/diagrams/diag_01_roofline_mla.svg" alt="2.5D illustration of GPU Roofline and MLA KV cache compression">
         <ol class="callout-list">
           <li><span class="cnum cnum--copper">1</span><span><strong>Decode Stall (0.999 F/B):</strong> M=1 generation sits 295x below H100's 295.22 F/B ridge point, waiting on HBM reads.</span></li>
           <li><span class="cnum cnum--teal">2</span><span><strong>Decode Win (56.89x):</strong> Absorbing <code>W_UK</code> into <code>W_Q</code> shrinks KV cache from 32,768 to 576 scalars/token.</span></li>
@@ -587,7 +587,7 @@
 
       <article class="visual-card">
         <h3>2. Zero Bubble Pipeline &amp; B/W Splitting (Lab 06)</h3>
-        <img src="assets/illustrations/iso_zero_bubble_pipeline.jpg" alt="2.5D illustration of Zero Bubble pipeline scheduling">
+        <img src="assets/diagrams/diag_03_zero_bubble_pipeline.svg" alt="2.5D illustration of Zero Bubble pipeline scheduling">
         <ol class="callout-list">
           <li><span class="cnum cnum--copper">1</span><span><strong>Feedback Bubble (27.27%):</strong> GPipe and 1F1B stall upstream stages waiting for downstream backward passes.</span></li>
           <li><span class="cnum cnum--teal">2</span><span><strong>B/W Decomposition (4.0%):</strong> Critical <code>B</code> unblocks upstream ranks while deferrable <code>W</code> fills idle slots (33 → 25 slots).</span></li>
@@ -597,7 +597,7 @@
 
       <article class="visual-card">
         <h3>3. 5D DeviceMesh Hardware Topology Mapping (Labs 07 &amp; 09)</h3>
-        <img src="assets/illustrations/iso_5d_device_mesh.jpg" alt="2.5D illustration of 5D DeviceMesh mapped to NVLink and InfiniBand">
+        <img src="assets/diagrams/diag_02_5d_device_mesh.svg" alt="2.5D illustration of 5D DeviceMesh mapped to NVLink and InfiniBand">
         <ol class="callout-list">
           <li><span class="cnum cnum--teal">1</span><span><strong>NVLink Island (0.0652 ms):</strong> High-frequency <code>TP=8</code>, <code>CP</code>, and <code>FSDP</code> collectives stay inside intra-node NVLink.</span></li>
           <li><span class="cnum cnum--copper">2</span><span><strong>InfiniBand Cliff (19.29x):</strong> Crossing nodes with TP=16 jumps per-layer wait to <strong>1.2583 ms</strong>; only <code>PP</code> &amp; <code>DP_rep</code> cross IB.</span></li>
@@ -607,7 +607,7 @@
 
       <article class="visual-card">
         <h3>4. MoE All-to-All Dispatch &amp; Align-8 Padding Tax (Labs 10 &amp; 11)</h3>
-        <img src="assets/illustrations/iso_moe_alltoall_ep.jpg" alt="2.5D illustration of MoE All-to-All dispatch and align-8 padding">
+        <img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="2.5D illustration of MoE All-to-All dispatch and align-8 padding">
         <ol class="callout-list">
           <li><span class="cnum">1</span><span><strong>All-to-All Straggler (+9.38%):</strong> Even when each rank sends 32 tokens, Rank 2 receives 35 tokens and gates combine.</span></li>
           <li><span class="cnum cnum--copper">2</span><span><strong>Align-8 Padding (+54.84%):</strong> Grouped GEMM alignment pads Rank 0's 31 real tokens into <strong>48 GEMM rows</strong>.</span></li>

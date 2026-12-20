@@ -661,7 +661,7 @@
         </div>
       </div>
       <div class="visual-box">
-        <img src="assets/illustrations/iso_roofline_mla.jpg" alt="2.5D isometric illustration of Roofline ridge point and MLA KV cache compression">
+        <img src="assets/diagrams/diag_01_roofline_mla.svg" alt="2.5D isometric illustration of Roofline ridge point and MLA KV cache compression">
         <ol class="callout-list">
           <li><span class="cnum cnum--copper">1</span><span><strong>Left of Ridge (0.999 F/B):</strong> Decode M=1 starves math cores while waiting on HBM weight &amp; KV reads.</span></li>
           <li><span class="cnum">2</span><span><strong>Ridge Point (295.22 F/B):</strong> Exact reuse threshold where H100 switches from memory-bound to compute-bound.</span></li>
@@ -943,7 +943,7 @@
         </div>
       </div>
       <div class="visual-box">
-        <img src="assets/illustrations/iso_zero_bubble_pipeline.jpg" alt="2.5D isometric illustration of GPipe vs 1F1B vs Zero Bubble B/W pipeline">
+        <img src="assets/diagrams/diag_03_zero_bubble_pipeline.svg" alt="2.5D isometric illustration of GPipe vs 1F1B vs Zero Bubble B/W pipeline">
         <ol class="callout-list">
           <li><span class="cnum cnum--copper">1</span><span><strong>GPipe / 1F1B Gaps:</strong> Stages sit idle (27.27% bubble) waiting for backward gradients to return.</span></li>
           <li><span class="cnum cnum--teal">2</span><span><strong>B/W Split + ZBV:</strong> Critical <code>B</code> unblocks neighbors immediately while deferrable <code>W</code> fills gaps (4.0% bubble, 4 peak acts).</span></li>
@@ -1092,7 +1092,7 @@
         </div>
       </div>
       <div class="visual-box">
-        <img src="assets/illustrations/iso_5d_device_mesh.jpg" alt="2.5D isometric illustration of 5D DeviceMesh mapping math axes to NVLink and InfiniBand">
+        <img src="assets/diagrams/diag_02_5d_device_mesh.svg" alt="2.5D isometric illustration of 5D DeviceMesh mapping math axes to NVLink and InfiniBand">
         <ol class="callout-list">
           <li><span class="cnum cnum--teal">1</span><span><strong>Inner NVLink Cubes:</strong> High-frequency <code>TP</code>, <code>CP</code>, and <code>FSDP/EP</code> collectives stay on 900 GB/s intra-node links.</span></li>
           <li><span class="cnum">2</span><span><strong>Outer IB Bridges:</strong> Low-frequency <code>PP</code> P2P and <code>DP_replicate</code> syncs cross InfiniBand without stalling layers.</span></li>
@@ -1185,7 +1185,7 @@
         </div>
       </div>
       <div class="visual-box">
-        <img src="assets/illustrations/iso_moe_alltoall_ep.jpg" alt="2.5D isometric illustration of MoE All-to-All dispatch, straggler rank, and align-8 padding">
+        <img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="2.5D isometric illustration of MoE All-to-All dispatch, straggler rank, and align-8 padding">
         <ol class="callout-list">
           <li><span class="cnum">1</span><span><strong>All-to-All Dispatch:</strong> Tokens scatter across ranks; Rank 2 becomes the <strong>35-token (+9.38%)</strong> straggler.</span></li>
           <li><span class="cnum cnum--copper">2</span><span><strong>Align-8 GEMM Padding:</strong> Tensor Core alignment pads 31 real tokens into <strong>48 rows (+54.84%)</strong>.</span></li>
