@@ -491,9 +491,9 @@
   <main class="container">
     <section class="hero">
       <div class="kicker">First-Principles Systems Whitepaper &middot; 12 Verified Pillars</div>
-      <h1>From One Matrix Multiply to a 5D Distributed Cluster</h1>
+      <h1>From One Matrix Multiply to a 64-GPU Cluster</h1>
       <p class="subtitle">
-        What is actually happening inside a modern LLM training framework—from single-chip memory-bandwidth stalls and latent attention, to 5D DeviceMeshes, Zero-Bubble pipelines, DeepSeek-V3 auxiliary-loss-free MoE, and asynchronous checkpointing.
+        What actually happens inside a modern distributed training codebase—from slow chip memory reads and compressed attention, to 5-axis GPU grids, split backward passes, balanced Mixture-of-Experts, and background checkpoints.
       </p>
       <div class="meta-strip">
         <span><strong>Primary Codebase:</strong> Umar Jamil (<code>hkproj/torchfeather</code>)</span>
@@ -503,62 +503,62 @@
     </section>
 
     <section class="abstract-box">
-      <h2>Executive Thesis</h2>
+      <h2>Core Idea</h2>
       <p>
-        Distributed training is not a bag of disconnected tricks. Every design choice in a frontier stack is a direct engineering response to five fundamental limits:
+        Distributed training is not a pile of random tricks. Every design choice in this codebase answers one of five physical or math limits:
         <strong>waiting on data movement</strong> (<code>waiting_or_movement</code>),
         <strong>structural boundaries</strong> (<code>boundary_constraint</code>),
-        <strong>missing cross-rank state</strong> (<code>information</code>),
+        <strong>missing cross-GPU state</strong> (<code>information</code>),
         <strong>round-trip feedback delays</strong> (<code>feedback_or_delay</code>), and
-        <strong>proxy-objective conflicts</strong> (<code>incentive_or_proxy_gap</code>).
-        Below, we trace the complete causal chain across all 12 pillars, pinning every claim to verified lab measurements.
+        <strong>proxy-goal conflicts</strong> (<code>incentive_or_proxy_gap</code>).
+        Below, we trace each cause-and-effect chain across all 12 parts, pinned to verified lab numbers.
       </p>
     </section>
 
     <nav class="toc">
-      <div class="toc-title">Monograph Roadmap (12 Pillars)</div>
+      <div class="toc-title">Whitepaper Roadmap (12 Pillars)</div>
       <ol class="toc-grid">
-        <li><a href="#sec-1">1. Arithmetic Intensity &amp; The Roofline</a></li>
-        <li><a href="#sec-2">2. RoPE &amp; YaRN Long-Context Extension</a></li>
-        <li><a href="#sec-3">3. MLA, Weight Absorption &amp; Laga</a></li>
-        <li><a href="#sec-4">4. Distributed Autograd &amp; Collectives</a></li>
-        <li><a href="#sec-5">5. Data Parallelism, FSDP &amp; HSDP</a></li>
-        <li><a href="#sec-6">6. Zero-Bubble Pipeline Parallelism</a></li>
-        <li><a href="#sec-7">7. Tensor &amp; Sequence Parallelism</a></li>
-        <li><a href="#sec-8">8. Context Parallelism: Ring &amp; LiquidCP</a></li>
-        <li><a href="#sec-9">9. 5D DeviceMesh Composition</a></li>
+        <li><a href="#sec-1">1. Math Steps vs. Wire Movement</a></li>
+        <li><a href="#sec-2">2. RoPE &amp; YaRN Longer Inputs</a></li>
+        <li><a href="#sec-3">3. MLA, Weight Merging &amp; Laga</a></li>
+        <li><a href="#sec-4">4. Distributed Backward Pass &amp; Sums</a></li>
+        <li><a href="#sec-5">5. Data Splitting: FSDP &amp; HSDP</a></li>
+        <li><a href="#sec-6">6. Zero-Bubble Pipeline Stages</a></li>
+        <li><a href="#sec-7">7. Tensor &amp; Sequence Splitting</a></li>
+        <li><a href="#sec-8">8. Context Splitting: Ring &amp; LiquidCP</a></li>
+        <li><a href="#sec-9">9. 5-Axis GPU Grid (DeviceMesh)</a></li>
         <li><a href="#sec-10">10. DeepSeek-V3 Aux-Free MoE</a></li>
-        <li><a href="#sec-11">11. Expert Parallelism (EP &amp; ETP)</a></li>
-        <li><a href="#sec-12">12. WSD Schedule &amp; Async Checkpointing</a></li>
+        <li><a href="#sec-11">11. Expert Splitting (EP &amp; ETP)</a></li>
+        <li><a href="#sec-12">12. LR Schedule &amp; Async Checkpoints</a></li>
       </ol>
     </nav>
 
     <!-- SECTION 1 -->
     <section id="sec-1">
-      <h2>1. The Single-Chip Bottleneck: Arithmetic Intensity &amp; The Roofline <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2>1. The Single-Chip Bottleneck: Math Steps vs. Wire Movement <span class="limit-badge">waiting_or_movement</span></h2>
       <p>
-        Before splitting a model across a cluster, we must understand why a single GPU saturates its math cores during training yet sits mostly idle during single-user text generation. A chip can only multiply and add numbers after it finishes fetching weight tables from slow off-chip High-Bandwidth Memory (HBM) into fast on-chip SRAM.
+        Before splitting a model across GPUs, we must see why one GPU runs fast during training yet sits mostly idle when writing one word at a time. A chip can multiply and add numbers only after it copies weight tables from slow chip memory (<code>HBM</code>) into fast on-chip scratchpad memory (<code>SRAM</code>).
       </p>
       <p>
-        <strong>Arithmetic Intensity</strong> measures the ratio of math operations (FLOPs) performed to bytes fetched from HBM. On an H100 GPU, the <strong>Roofline Ridge Point</strong> sits at <code>295.22 FLOP/byte</code>. Below this ridge, the chip waits on memory movement; above it, math cores stay busy. In <code>lab01</code> (<code>12.40B</code> total FLOPs/token at 4K context: <code>9.0B</code> linear + <code>3.40B</code> attention), single-token decode (<code>M = 1</code>) achieves only <code>0.999 FLOP/byte</code> because each fetched weight is used once, whereas <code>M = 4096</code> training reaches <code>1213.89 FLOP/byte</code>.
+        <strong>Arithmetic Intensity</strong> measures math steps done per byte copied from <code>HBM</code>. On an H100 GPU, the <strong>balance point</strong> sits at <code>295.22 FLOP/byte</code>. Below this mark, math units wait on memory wires. Above it, math units stay busy. In <code>lab01</code> (<code>12.40B</code> math steps per word at 4K words: <code>9.0B</code> linear + <code>3.40B</code> attention), one-word decode (<code>M = 1</code>) hits only <code>0.999 FLOP/byte</code> because each copied weight is used once. Training at <code>M = 4096</code> reuses each weight 4,096 times and reaches <code>1213.89 FLOP/byte</code>.
       </p>
 
       <div class="metric-row">
         <div class="metric-card">
           <div class="metric-val">0.999</div>
-          <div class="metric-label">FLOP/byte at M=1 Decode (Memory-Bound)</div>
+          <div class="metric-label">FLOP/byte at M=1 Decode (Wire-Bound)</div>
         </div>
         <div class="metric-card">
           <div class="metric-val">295.22</div>
-          <div class="metric-label">H100 Ridge Point (FLOP/byte)</div>
+          <div class="metric-label">H100 Balance Point (FLOP/byte)</div>
         </div>
         <div class="metric-card teal">
           <div class="metric-val">394.82</div>
-          <div class="metric-label">FLOP/byte at M=512 Prefill (Compute-Bound)</div>
+          <div class="metric-label">FLOP/byte at M=512 Prompt Read (Math-Bound)</div>
         </div>
         <div class="metric-card teal">
           <div class="metric-val">1213.89</div>
-          <div class="metric-label">FLOP/byte at M=4096 Train (Compute-Bound)</div>
+          <div class="metric-label">FLOP/byte at M=4096 Train (Math-Bound)</div>
         </div>
       </div>
 
@@ -566,61 +566,42 @@
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">Verified Lab 01 &middot; Inline Causal Chart</span>
-          <p class="visual-title">H100 Roofline Transition: Batch Reuse vs. Memory-Bandwidth Stalls</p>
+          <p class="visual-title">H100 Balance Point: Batch Reuse vs. Waiting on Memory Wires</p>
         </div>
         <div class="visual-media">
-          <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roofline Arithmetic Intensity Chart">
+          <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arithmetic Intensity Chart">
             <rect x="0" y="0" width="820" height="265" fill="#fbf7f0"/>
-            <!-- Background zones -->
-            <rect x="190" y="25" width="295" height="190" fill="#FDF3EE" rx="4"/>
-            <rect x="485" y="25" width="305" height="190" fill="#EDF6F4" rx="4"/>
-            <text x="337" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">MEMORY-BANDWIDTH BOUND (&lt; 295.22)</text>
-            <text x="637" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">COMPUTE BOUND (&ge; 295.22)</text>
-
-            <!-- Ridge line (log10(295.22) = 2.47; scale: log10 from -0.2 to 3.3 mapped to x=190..770) -->
-            <!-- x(val) = 190 + ((log10(val) + 0.2) / 3.5) * 580 -->
-            <!-- M=1 (0.999 -> log=-0.0004): x=223 -->
-            <!-- M=32 (31.42 -> log=1.497): x=471 -->
-            <!-- Ridge (295.22 -> log=2.470): x=632? Wait let's place zone boundary right at Ridge x=485! -->
-            <!-- Let's map x cleanly on log scale: log10(-0.2) at 190, log10(3.3) at 770 -> width=580.
-                 Actually let's adjust zone split to match exact Ridge x = 190 + ((2.47 + 0.2)/3.5)*580 = 190 + 442.5 = 632.5! -->
             <rect x="190" y="25" width="442" height="190" fill="#FDF3EE" rx="4"/>
             <rect x="632" y="25" width="158" height="190" fill="#EDF6F4" rx="4"/>
-            <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">MEMORY-BANDWIDTH BOUND (&lt; 295.22 FLOP/B)</text>
-            <text x="711" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">COMPUTE BOUND</text>
+            <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">WAITING ON MEMORY WIRES (&lt; 295.22 FLOP/B)</text>
+            <text x="711" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">MATH-BOUND</text>
 
-            <!-- Ridge dashed line at x=632 -->
             <line x1="632" y1="25" x2="632" y2="220" stroke="#3a2e26" stroke-width="2" stroke-dasharray="5,4"/>
-            <text x="632" y="236" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#3a2e26">H100 Ridge: 295.22</text>
+            <text x="632" y="236" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#3a2e26">H100 Balance: 295.22</text>
 
-            <!-- Bars -->
-            <!-- M=1: 0.999 -> x=223 (width=33) -->
             <text x="180" y="79" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 1 (Decode)</text>
             <rect x="190" y="63" width="33" height="22" fill="#9a4a22" rx="3"/>
             <text x="231" y="79" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a4a22">0.999 FLOP/B  [1]</text>
 
-            <!-- M=32: 31.42 -> x=471 (width=281) -->
             <text x="180" y="119" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 32 (Batch Decode)</text>
             <rect x="190" y="103" width="281" height="22" fill="#9a4a22" rx="3"/>
             <text x="479" y="119" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a4a22">31.42 FLOP/B  [2]</text>
 
-            <!-- M=512: 394.82 -> log=2.596 -> x=190 + (2.796/3.5)*580 = 653 (width=463) -->
-            <text x="180" y="159" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 512 (Prefill)</text>
+            <text x="180" y="159" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 512 (Prompt)</text>
             <rect x="190" y="143" width="463" height="22" fill="#8f7d69" rx="3"/>
             <text x="661" y="159" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f7d69">394.82 FLOP/B</text>
 
-            <!-- M=4096: 1213.89 -> log=3.084 -> x=190 + (3.284/3.5)*580 = 734 (width=544) -->
-            <text x="180" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 4096 (Training)</text>
+            <text x="180" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 4096 (Train)</text>
             <rect x="190" y="183" width="544" height="22" fill="#8f7d69" rx="3"/>
             <text x="742" y="199" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f7d69">1213.89  [3]</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">What You Are Seeing (Log-Scale Arithmetic Intensity):</div>
+          <div class="callout-lead">What You Are Seeing (Log-Scale Math Steps per Byte Moved):</div>
           <ol class="callout-list">
-            <li><span class="num-pill">1</span><span><strong>Decode Stall (0.999 FLOP/B):</strong> At <code>M=1</code>, every fetched weight is used once and discarded, leaving math cores waiting on HBM bandwidth.</span></li>
-            <li><span class="num-pill">2</span><span><strong>Still Memory-Bound (31.42 FLOP/B):</strong> Even batching 32 decode tokens stays 9.4x below the <code>295.22 FLOP/B</code> H100 ridge point.</span></li>
-            <li><span class="num-pill teal">3</span><span><strong>Compute Saturation (1213.89 FLOP/B):</strong> Training at <code>M=4096</code> reuses each weight enough times to outpace HBM fetch time by 4.1x.</span></li>
+            <li><span class="num-pill">1</span><span><strong>Decode Wait (0.999 FLOP/B):</strong> At <code>M=1</code>, each copied weight is used once and dropped, so math units wait on memory wires.</span></li>
+            <li><span class="num-pill">2</span><span><strong>Still Wire-Bound (31.42 FLOP/B):</strong> Grouping 32 decode words stays 9.4x below the <code>295.22 FLOP/B</code> H100 balance point.</span></li>
+            <li><span class="num-pill teal">3</span><span><strong>Math Units Busy (1213.89 FLOP/B):</strong> Training at <code>M=4096</code> reuses each weight enough times to outpace memory wire time by 4.1x.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -630,38 +611,38 @@
     <section id="sec-2">
       <h2>2. RoPE &amp; YaRN Long-Context Extension <span class="limit-badge">boundary_constraint</span></h2>
       <p>
-        Rotary Position Embedding (<strong>RoPE</strong>) encodes token order as 2D clock hands spinning at different speeds: fast hands track nearby words, while slow hands track position across an entire document. When a 4K-trained model is pushed to 16K tokens, the slow band's phase angle reaches <code>2.1848 rad</code>—four times past its trained <code>0.5462 rad</code> boundary.
+        <strong>RoPE</strong> (Rotary Position Embedding) marks word order by turning number pairs by an angle. Fast-turning pairs change angle quickly between nearby words, while slow-turning pairs change angle slowly across thousands of words. When a 4K-trained model reads 16K words, the slow pair's angle reaches <code>2.1848 rad</code>—four times past its trained <code>0.5462 rad</code> limit.
       </p>
       <p>
-        Uniformly dividing all frequencies by 4 blurs adjacent word order. <strong>YaRN</strong> (NTK-by-parts, <code>lab02</code>) partitions the 64-dim head frequencies (<code>correction_low_idx = 10</code>, <code>correction_high_idx = 23</code>), leaving fast bands at <code>1.0x</code> while scaling slow bands to <code>0.025x</code>. This pulls the 16K slow phase back to <code>0.0546 rad</code> (inside the 4K boundary) with <code>2.26e-13</code> relative-position invariance error, while softmax temperature <code>mscale = 1.3689</code> keeps attention scores sharp.
+        Dividing all rotation speeds by 4 blurs nearby word order. <strong>YaRN</strong> (selective angle scaling, <code>lab02</code>) splits the 64-wide head frequencies (<code>correction_low_idx = 10</code>, <code>correction_high_idx = 23</code>), keeping fast pairs at <code>1.0x</code> while slowing slow pairs to <code>0.025x</code>. This pulls the 16K slow angle back to <code>0.0546 rad</code> (inside the 4K limit) with <code>2.26e-13</code> relative-position error, while score multiplier <code>mscale = 1.3689</code> keeps attention focus sharp.
       </p>
     </section>
 
     <!-- SECTION 3 -->
     <section id="sec-3">
-      <h2>3. Multi-Head Latent Attention (MLA), Weight Absorption &amp; Laga <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2>3. Multi-Head Latent Attention (MLA), Weight Merging &amp; Laga <span class="limit-badge">waiting_or_movement</span></h2>
       <p>
-        In standard Multi-Head Attention, caching full per-head keys and values requires <code>32,768</code> scalars per token at DeepSeek-V3 scale, starving decode behind HBM reads. <strong>MLA</strong> (<code>lab03</code>) projects each token into a single shared latent (<code>512</code> scalars) plus a decoupled RoPE slice (<code>64</code> scalars), totaling <code>576</code> scalars/token—a <strong>56.89x</strong> KV-cache compression.
+        In standard attention, saving full per-head keys and values takes <code>32,768</code> numbers per word at DeepSeek-V3 size, forcing math units to wait on <code>HBM</code> reads. <strong>MLA</strong> (<code>lab03</code>) shrinks each word into one shared compressed summary (<code>512</code> numbers) plus a separate position slice (<code>64</code> numbers), totaling <code>576</code> numbers per word—a <strong>56.89x</strong> reduction in saved memory.
       </p>
       <p>
-        During decode, linear associativity lets us <strong>absorb</strong> <code>W_UK</code> into <code>W_Q</code> and <code>W_UV</code> into <code>W_O</code> (exact to <code>3.33e-16</code> error), so decode reads only the compact 576-wide latent. <strong>However</strong>, porting absorbed MLA directly into training creates a memory trap: reverse-mode autodiff must save per-head intermediates in <code>kv_lora_rank</code> width (<code>512</code>) instead of <code>d_head</code> (<code>128</code>), inflating saved training activations <strong>4.0x</strong> (a <code>20–34%</code> or <code>9.2 GB</code> peak memory spike). SOTA <strong>Laga</strong> (<code>arXiv:2607.17644v1</code>) resolves this by all-gathering the compact latent across ranks (<code>1.98x</code> less communication) and expanding to <code>d_head</code> locally.
+        During decode, matrix multiplication order lets us <strong>merge</strong> <code>W_UK</code> into <code>W_Q</code> and <code>W_UV</code> into <code>W_O</code> (exact to <code>3.33e-16</code> error), so the chip reads only the 576-wide summary. <strong>However</strong>, using merged MLA in training creates a memory trap: the backward pass must save attention inputs in width <code>512</code> instead of <code>128</code>, making saved training inputs <strong>4.0x</strong> wider (a <code>20–34%</code> or <code>9.2 GB</code> peak memory jump). <strong>Laga</strong> (<code>arXiv:2607.17644v1</code>) solves this by sharing the small summary across GPUs (<code>1.98x</code> less data sent) and expanding to <code>128</code> locally.
       </p>
 
       <!-- ILLUSTRATION 1: ISO ROOFLINE & MLA -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">2.5D Isometric Architecture &middot; Pillars 01 &amp; 03</span>
-          <p class="visual-title">Roofline Bottleneck vs. MLA Weight Absorption &amp; Laga Training Split</p>
+          <p class="visual-title">Wire-Movement Limit vs. MLA Weight Merging &amp; Laga Training Split</p>
         </div>
         <div class="visual-media">
-          <img src="assets/diagrams/diag_01_roofline_mla.svg" alt="Isometric diagram of Roofline Arithmetic Intensity and MLA Weight Absorption" loading="lazy" />
+          <img src="assets/diagrams/diag_01_roofline_mla.svg" alt="Isometric diagram of Arithmetic Intensity and MLA Weight Merging" loading="lazy" />
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">Causal Walkthrough of the Single-Chip &amp; MLA Memory Wall:</div>
+          <div class="callout-lead">Cause-and-Effect Walkthrough of Chip Memory &amp; MLA:</div>
           <ol class="callout-list">
-            <li><span class="num-pill">1</span><span><strong>Decode HBM Wall:</strong> Standard MHA streams <code>32,768</code> KV scalars/token across slow HBM buses at <code>0.999 FLOP/B</code>, leaving tensor cores starved.</span></li>
-            <li><span class="num-pill teal">2</span><span><strong>Absorbed MLA Decode (56.89x Smaller):</strong> Merging <code>W_UK</code> into <code>W_Q</code> lets decode read only <code>576</code> scalars/token (<code>3.33e-16</code> exactness).</span></li>
-            <li><span class="num-pill">3</span><span><strong>The 4.0x Training Trap:</strong> Absorbed MLA widens saved backward activations from <code>128</code> to <code>512</code> per head; <strong>Laga</strong> communicates the latent and expands locally.</span></li>
+            <li><span class="num-pill">1</span><span><strong>Decode Memory Limit:</strong> Standard attention streams <code>32,768</code> numbers per word over slow memory wires at <code>0.999 FLOP/B</code>, leaving math units idle.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>Merged MLA Decode (56.89x Smaller):</strong> Merging <code>W_UK</code> into <code>W_Q</code> lets decode read only <code>576</code> numbers per word (<code>3.33e-16</code> error).</span></li>
+            <li><span class="num-pill">3</span><span><strong>The 4.0x Training Trap:</strong> Merged MLA widens saved backward inputs from <code>128</code> to <code>512</code> per head; <strong>Laga</strong> shares the summary and expands locally.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -669,43 +650,41 @@
 
     <!-- SECTION 4 -->
     <section id="sec-4">
-      <h2>4. Distributed Autograd, Process Groups &amp; Collectives <span class="limit-badge">information</span></h2>
+      <h2>4. Distributed Backward Pass, GPU Groups &amp; Sum Exchanges <span class="limit-badge">information</span></h2>
       <p>
-        When a model spans dozens of chips, each rank holds only partial activations and partial gradients. In <code>lab04</code>, decomposing <code>AllReduce</code> into <code>ReduceScatter + AllGather</code> (<code>150.0 MB/rank</code> across 4 ranks) matches single-chip autodiff to <code>8.88e-16</code> error.
+        When a model spans many GPUs, each GPU holds only partial forward inputs and partial weight updates (gradients). In <code>lab04</code>, splitting a global sum (<code>AllReduce</code>) into a split-and-sum step (<code>ReduceScatter</code>) plus a share-out step (<code>AllGather</code>, <code>150.0 MB/GPU</code> across 4 GPUs) matches single-GPU math to <code>8.88e-16</code> error.
       </p>
       <p>
-        Crucially, non-linear global checks cannot run locally. Skipping the <code>pp_mesh</code> <code>AllReduce</code> inside <code>clip_grad_norm_</code> leaves stage 0 scaling gradients by <code>0.8333</code> and stage 1 by <code>0.625</code> instead of the true global scale of <code>0.500</code> (<code>global_pp_grad_norm = 5.0</code>)—a <code>0.3333</code> mismatch that silently diverges weights across pipeline stages.
+        Global checks cannot run on one GPU alone. Skipping the pipeline group (<code>pp_mesh</code>) sum inside gradient clipping (<code>clip_grad_norm_</code>) leaves Stage 0 scaling updates by <code>0.8333</code> and Stage 1 by <code>0.625</code> instead of the true global scale of <code>0.500</code> (<code>global_pp_grad_norm = 5.0</code>)—a <code>0.3333</code> mismatch that silently diverges weights across stages.
       </p>
     </section>
 
     <!-- SECTION 5 -->
     <section id="sec-5">
-      <h2>5. Data Parallelism, FSDP &amp; HSDP Sharding <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2>5. Data Splitting, FSDP &amp; HSDP Sharding <span class="limit-badge">waiting_or_movement</span></h2>
       <p>
-        Mixed-precision <strong>DDP</strong> stores <code>16&Psi;</code> bytes on every GPU—<code>112.0 GB</code> in our 7B-class lab (<code>lab05</code>), immediately crashing <code>80 GB</code> GPUs. <strong>64-way FSDP</strong> shards parameters, gradients, and optimizer states down to <code>1.75 GB/GPU</code>, but sends per-layer <code>AllGather</code> and <code>ReduceScatter</code> collectives over slow inter-node InfiniBand, costing <code>840.0 ms</code> of wait time per step.
+        Mixed-precision <strong>DDP</strong> (replicated data parallelism) stores <code>16&Psi;</code> bytes on every GPU—<code>112.0 GB</code> in our 7B test (<code>lab05</code>), crashing <code>80 GB</code> GPUs. <strong>64-way FSDP</strong> (Fully Sharded Data Parallel) splits weights, gradients, and optimizer states down to <code>1.75 GB/GPU</code>, but sends per-layer weight gathers and gradient scatters over slow inter-node <code>InfiniBand</code> cables, costing <code>840.0 ms</code> of waiting per step.
       </p>
       <p>
-        <strong>8&times;8 HSDP</strong> (Hybrid Sharded Data Parallel) confines FSDP sharding strictly inside fast intra-node NVLink (<code>14.0 GB/GPU</code> static state) and replicates across nodes via DP, cutting communication wait to <code>116.67 ms</code>—a <strong>7.20x speedup</strong>. When Pipeline Parallelism is active, disabling post-forward resharding (<code>reshard_after_forward = False</code>) avoids redundant per-microbatch <code>AllGathers</code> (<code>14.0 GB</code> vs. <code>56.0 GB</code>).
+        <strong>8&times;8 HSDP</strong> (Hybrid Sharded Data Parallel) keeps FSDP splitting inside fast intra-node <code>NVLink</code> (<code>14.0 GB/GPU</code> static state) and syncs gradients across nodes via DP, cutting wait time to <code>116.67 ms</code>—a <strong>7.20x speedup</strong>. When Pipeline Parallelism is active, keeping weights until backward (<code>reshard_after_forward = False</code>) avoids extra microbatch gathers (<code>14.0 GB</code> vs. <code>56.0 GB</code>).
       </p>
 
       <!-- SVG CHART 2: HSDP vs FSDP -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">Verified Lab 05 &middot; Inline Causal Chart</span>
-          <p class="visual-title">DDP OOM vs. 64-Way FSDP Inter-Node Wait vs. 8&times;8 HSDP (7.20x Faster)</p>
+          <p class="visual-title">DDP Memory Overflow vs. 64-Way FSDP Wait vs. 8&times;8 HSDP (7.20x Faster)</p>
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HSDP vs FSDP Memory and Communication Chart">
             <rect x="0" y="0" width="820" height="240" fill="#fbf7f0"/>
-            <!-- Left Panel: Static Memory (GB) -->
             <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Static Memory per GPU (80 GB Limit)</text>
-            <!-- 80 GB limit line: max=120GB -> width=260; x0=110; 80GB = 110 + (80/120)*260 = 283 -->
             <line x1="283" y1="42" x2="283" y2="195" stroke="#9a4a22" stroke-width="2" stroke-dasharray="5,4"/>
-            <text x="283" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">80 GB HBM Cap</text>
+            <text x="283" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">80 GB Memory Limit</text>
 
             <text x="102" y="72" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">DDP (64)</text>
             <rect x="110" y="56" width="243" height="22" fill="#9a4a22" rx="3"/>
-            <text x="359" y="72" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">112.0 GB (OOM)</text>
+            <text x="359" y="72" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">112.0 GB (Crash)</text>
 
             <text x="102" y="118" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">FSDP (64)</text>
             <rect x="110" y="102" width="6" height="22" fill="#9a4a22" rx="2"/>
@@ -713,13 +692,11 @@
 
             <text x="102" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">HSDP (8&times;8)</text>
             <rect x="110" y="148" width="31" height="22" fill="#8f7d69" rx="3"/>
-            <text x="149" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">14.0 GB (Fits!)</text>
+            <text x="149" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">14.0 GB (Fits)</text>
 
-            <!-- Divider -->
             <line x1="435" y1="20" x2="435" y2="215" stroke="#E5DDD0" stroke-width="1.5"/>
 
-            <!-- Right Panel: Comm Wait (ms) -->
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Per-Step Collective Wait (ms)</text>
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Per-Step Wire Wait (ms)</text>
 
             <text x="530" y="88" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">FSDP-64 (IB)</text>
             <rect x="538" y="72" width="230" height="26" fill="#9a4a22" rx="3"/>
@@ -734,11 +711,11 @@
           </svg>
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">Why Topology-Aware Sharding Beats Brute-Force Sharding:</div>
+          <div class="callout-lead">Why Splitting Inside Nodes Beats Splitting Across All Nodes:</div>
           <ol class="callout-list">
-            <li><span class="num-pill">1</span><span><strong>DDP Hits the Capacity Wall:</strong> <code>112.0 GB</code> static state overflows <code>80 GB</code> HBM before training begins.</span></li>
-            <li><span class="num-pill">2</span><span><strong>Pure 64-Way FSDP Stalls on InfiniBand:</strong> Memory drops to <code>1.75 GB</code>, but per-layer <code>AllGather</code>/<code>ReduceScatter</code> over inter-node wires costs <code>840.0 ms</code>.</span></li>
-            <li><span class="num-pill teal">3</span><span><strong>8&times;8 HSDP Aligns to NVLink (7.20x Speedup):</strong> Keeping FSDP inside 8-GPU nodes (<code>14.0 GB</code>) cuts collective wait to <code>116.67 ms</code>.</span></li>
+            <li><span class="num-pill">1</span><span><strong>DDP Exceeds Chip Memory:</strong> <code>112.0 GB</code> of saved state overflows <code>80 GB</code> GPUs before step 1 starts.</span></li>
+            <li><span class="num-pill">2</span><span><strong>Pure 64-Way FSDP Waits on Slow Cables:</strong> Memory drops to <code>1.75 GB</code>, but per-layer weight swaps over inter-node wires cost <code>840.0 ms</code>.</span></li>
+            <li><span class="num-pill teal">3</span><span><strong>8&times;8 HSDP Uses Fast Node Links (7.20x Faster):</strong> Keeping FSDP inside 8-GPU nodes (<code>14.0 GB</code>) cuts wait time to <code>116.67 ms</code>.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -748,27 +725,27 @@
     <section id="sec-6">
       <h2>6. Pipeline Parallelism: GPipe, 1F1B &amp; Zero Bubble <span class="limit-badge teal">feedback_or_delay</span></h2>
       <p>
-        Splitting layers across <code>P = 4</code> pipeline stages with <code>M = 8</code> microbatches (<code>lab06</code>) lets models exceed single-node memory with lightweight point-to-point handoffs. <strong>GPipe</strong> runs all 8 forwards before starting backward, buffering <code>8</code> activations and wasting <code>27.27%</code> of cluster time in warmup/cooldown bubbles (<code>33</code> total slots). <strong>1F1B</strong> interleaves forward and backward to cut peak activations in half (<code>4</code>), yet leaves the exact same <code>27.27%</code> bubble because upstream stages still wait on downstream feedback.
+        Splitting layers across <code>P = 4</code> pipeline stages with <code>M = 8</code> microbatches (<code>lab06</code>) lets models exceed one node's memory using small point-to-point handoffs. <strong>GPipe</strong> runs all 8 forward passes before starting backward, saving <code>8</code> microbatches of inputs and leaving <code>27.27%</code> of cluster time idle (<code>33</code> total slots). <strong>1F1B</strong> (one-forward, one-backward) alternates forward and backward to halve peak saved inputs (<code>4</code>), yet leaves the same <code>27.27%</code> idle gap because earlier stages still wait on downstream backward signals.
       </p>
       <p>
-        <strong>Zero Bubble</strong> (<code>arXiv:2401.10241</code>) splits backward into critical-path activation gradients (<strong>B</strong>, needed immediately by upstream stages) and deferrable weight gradients (<strong>W</strong>, local to each stage). Packing <strong>W</strong> into the idle gaps shrinks the bubble from <code>27.27%</code> down to <strong>4.0%</strong> (<code>25</code> total slots), while symmetric <strong>V-schedules</strong> (<code>ZB-V</code>, <code>arXiv:2405.15362</code>) cap peak activations at <code>4</code>.
+        <strong>Zero Bubble</strong> (<code>arXiv:2401.10241</code>) splits backward into urgent input gradients (<strong>B</strong>, needed right away by earlier stages) and local weight gradients (<strong>W</strong>). Packing <strong>W</strong> into the idle gaps shrinks idle time from <code>27.27%</code> down to <strong>4.0%</strong> (<code>25</code> total slots), while symmetric <strong>V-schedules</strong> (<code>ZB-V</code>, <code>arXiv:2405.15362</code>) cap peak saved inputs at <code>4</code>.
       </p>
 
       <!-- ILLUSTRATION 2: ISO ZERO BUBBLE PIPELINE -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag teal">2.5D Isometric Architecture &middot; Pillar 06</span>
-          <p class="visual-title">Splitting Backward into Urgent (B) and Deferrable (W) Work Eliminates Pipeline Bubbles</p>
+          <p class="visual-title">Splitting Backward into Urgent (B) and Local (W) Work Removes Idle Gaps</p>
         </div>
         <div class="visual-media">
           <img src="assets/diagrams/diag_03_zero_bubble_pipeline.svg" alt="Isometric diagram of 1F1B vs Zero Bubble Pipeline Parallelism" loading="lazy" />
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">How B/W Splitting &amp; V-Schedules Collapse Idle Time:</div>
+          <div class="callout-lead">How B/W Splitting &amp; V-Schedules Cut Idle Time:</div>
           <ol class="callout-list">
-            <li><span class="num-pill">1</span><span><strong>1F1B Feedback Delay (27.27% Bubble):</strong> Stage 0 cannot start backward until microbatch 0 completes the full 4-stage round trip.</span></li>
-            <li><span class="num-pill teal">2</span><span><strong>Zero Bubble B/W Split (4.0% Bubble):</strong> Urgent <code>B</code> unblocks upstream stages immediately; local <code>W</code> fills warmup/cooldown gaps (<code>33 &rarr; 25</code> slots).</span></li>
-            <li><span class="num-pill teal">3</span><span><strong>Symmetric V-Schedule Memory Cap:</strong> Folding two stages per rank in a V keeps peak saved activations capped at <code>4</code>.</span></li>
+            <li><span class="num-pill">1</span><span><strong>1F1B Feedback Delay (27.27% Idle):</strong> Stage 0 cannot start backward until microbatch 0 finishes the full 4-stage round trip.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>Zero Bubble B/W Split (4.0% Idle):</strong> Urgent <code>B</code> unblocks earlier stages right away; local <code>W</code> fills startup/finish gaps (<code>33 &rarr; 25</code> slots).</span></li>
+            <li><span class="num-pill teal">3</span><span><strong>Symmetric V-Schedule Memory Cap:</strong> Folding two stages per GPU in a V keeps peak saved inputs capped at <code>4</code>.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -777,13 +754,12 @@
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag teal">Verified Lab 06 &middot; Inline Causal Chart</span>
-          <p class="visual-title">Pipeline Bubble Ratio (%) &amp; Peak Activation Memory (P=4 Stages, M=8 Microbatches)</p>
+          <p class="visual-title">Pipeline Idle Time (%) &amp; Peak Saved Inputs (P=4 Stages, M=8 Microbatches)</p>
         </div>
         <div class="visual-media">
-          <svg viewBox="0 0 820 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline Bubble and Memory Comparison Chart">
+          <svg viewBox="0 0 820 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline Idle Time and Memory Comparison Chart">
             <rect x="0" y="0" width="820" height="215" fill="#fbf7f0"/>
-            <!-- Bubble % Bars (left) -->
-            <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Idle Pipeline Bubble (%)</text>
+            <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Idle Pipeline Time (%)</text>
 
             <text x="125" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">GPipe (33 slots)</text>
             <rect x="135" y="52" width="218" height="24" fill="#9a4a22" rx="3"/>
@@ -799,8 +775,7 @@
 
             <line x1="445" y1="18" x2="445" y2="195" stroke="#E5DDD0" stroke-width="1.5"/>
 
-            <!-- Peak Activations (right) -->
-            <text x="630" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Peak Saved Activations (Microbatches)</text>
+            <text x="630" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Peak Saved Inputs (Microbatches)</text>
 
             <text x="550" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">GPipe O(M)</text>
             <rect x="560" y="52" width="180" height="24" fill="#9a4a22" rx="3"/>
@@ -812,14 +787,14 @@
 
             <text x="550" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">ZB-V Schedule</text>
             <rect x="560" y="144" width="90" height="24" fill="#8f7d69" rx="3"/>
-            <text x="658" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4 (Low Mem + 4% Bubble)</text>
+            <text x="658" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4 (Low Mem + 4% Idle)</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">Separating Memory Control from Bubble Elimination:</div>
+          <div class="callout-lead">Separating Memory Control from Idle-Time Removal:</div>
           <ol class="callout-list">
-            <li><span class="num-pill">1</span><span><strong>1F1B Fixes Memory, Not Bubbles:</strong> Peak activations drop from <code>8</code> to <code>4</code>, but idle time stays stuck at <code>27.27%</code>.</span></li>
-            <li><span class="num-pill teal">2</span><span><strong>Zero Bubble V-Schedule Solves Both:</strong> Cuts idle bubbles to <code>4.0%</code> while holding peak activations at <code>4</code>.</span></li>
+            <li><span class="num-pill">1</span><span><strong>1F1B Cuts Memory, Not Idle Time:</strong> Peak saved inputs drop from <code>8</code> to <code>4</code>, but idle time stays stuck at <code>27.27%</code>.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>Zero Bubble V-Schedule Solves Both:</strong> Cuts idle time to <code>4.0%</code> while holding peak saved inputs at <code>4</code>.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -829,44 +804,44 @@
     <section id="sec-7">
       <h2>7. Tensor Parallelism &amp; Sequence Parallelism <span class="limit-badge">waiting_or_movement</span></h2>
       <p>
-        <strong>Tensor Parallelism (TP)</strong> splits individual linear layers across GPUs by pairing a column-parallel first projection (<code>Shard(0)</code>) with a row-parallel second projection (<code>Shard(1)</code>). Intermediate non-linearities run locally with zero communication, matching monolithic matmul to <code>0.0</code> error (<code>2.22e-16</code> across the TP MLP, <code>lab07</code>). Sequence Parallelism (<code>Shard(1)</code> on RMSNorm and residuals) cuts norm activation memory by <code>TP</code> with identical byte volume.
+        <strong>Tensor Parallelism (TP)</strong> splits single linear layers across GPUs by pairing a column-split first table (<code>Shard(0)</code>) with a row-split second table (<code>Shard(1)</code>). Element-wise functions run locally with zero cable traffic, matching single-GPU math to <code>0.0</code> error (<code>2.22e-16</code> across the TP MLP, <code>lab07</code>). Sequence Parallelism (<code>Shard(1)</code> on <code>RMSNorm</code> and residual adds) cuts norm memory by <code>TP</code> count with identical bytes sent.
       </p>
       <p>
-        Because TP collectives sit synchronously on every layer's critical path, TP is strictly bounded by intra-node NVLink: stretching from <code>TP = 8</code> on NVLink (<code>0.0652 ms/layer</code>) to <code>TP = 16</code> across InfiniBand (<code>1.2583 ms/layer</code>) inflicts a <strong>19.29x per-layer slowdown</strong>.
+        Because TP syncs block every layer's critical path, TP is locked inside fast intra-node <code>NVLink</code>: stretching from <code>TP = 8</code> on <code>NVLink</code> (<code>0.0652 ms/layer</code>) to <code>TP = 16</code> across <code>InfiniBand</code> (<code>1.2583 ms/layer</code>) causes a <strong>19.29x per-layer slowdown</strong>.
       </p>
     </section>
 
     <section id="sec-8">
       <h2>8. Context Parallelism: Ring Attention &amp; LiquidCP <span class="limit-badge">boundary_constraint</span></h2>
       <p>
-        When sequences outgrow one GPU's HBM, <strong>DeepSpeed Ulysses</strong> swaps sequence-split to head-split via <code>AllToAll</code>, but hits a hard head-count wall: at <code>P = 16</code> GPUs with <code>n_kv = 8</code> GQA heads, Ulysses is invalid (<code>ulysses_valid_at_p16_nkv8 = false</code>, <code>lab08</code>).
+        When inputs outgrow one GPU's memory, <strong>DeepSpeed Ulysses</strong> switches from sequence-split to head-split via <code>AllToAll</code>, but hits a hard head-count limit: at <code>P = 16</code> GPUs with <code>n_kv = 8</code> key-value heads, Ulysses is invalid (<code>ulysses_valid_at_p16_nkv8 = false</code>, <code>lab08</code>).
       </p>
       <p>
-        <strong>Ring Attention</strong> rotates <code>K, V</code> blocks around a ring using online softmax rescaling (<code>3.33e-16</code> error) to scale past <code>n_kv</code> heads. However, contiguous causal sharding gives rank 0 only <code>1</code> causal block while rank 3 computes <code>4</code> blocks—a <strong>4.0x imbalance</strong> (<code>62.5%</code> utilization). <strong>LiquidCP</strong> (<code>arXiv:2611.04401v1</code>) decouples fine-grained region tasks from rigid ring steps to restore <strong>1.0x</strong> balance (<code>100%</code> utilization).
+        <strong>Ring Attention</strong> passes <code>K, V</code> blocks around a ring using online softmax rescaling (<code>3.33e-16</code> error) to scale past <code>n_kv</code> heads. However, contiguous causal splitting gives GPU 0 only <code>1</code> causal block while GPU 3 computes <code>4</code> blocks—a <strong>4.0x imbalance</strong> (<code>62.5%</code> active use). <strong>LiquidCP</strong> (<code>arXiv:2611.04401v1</code>) schedules small attention tasks outside rigid ring steps to restore <strong>1.0x</strong> balance (<code>100%</code> active use).
       </p>
     </section>
 
     <!-- SECTION 9 -->
     <section id="sec-9">
-      <h2>9. Composing the 5D DeviceMesh (<code>ParallelDims</code>) <span class="limit-badge">boundary_constraint</span></h2>
+      <h2>9. Composing the 5-Axis GPU Grid (<code>ParallelDims</code>) <span class="limit-badge">boundary_constraint</span></h2>
       <p>
-        <code>ParallelDims</code> (<code>lab09</code>) unflattens a 64-GPU world into synchronized views: <strong>dataloading</strong>, <strong>loss</strong>, <strong>dense</strong> <code>(pp, dp_replicate, fsdp, tp)</code>, and <strong>sparse</strong> <code>(pp, dp_replicate, efsdp, ep, etp)</code>. High-frequency axes (<code>tp = 4</code>, <code>cp = 2</code>) sit on innermost NVLink links, enforcing exact integer divisibility: <code>seq_len % (tp * 2 * cp) == 0</code> (divisor <code>16</code>; ragged sequences rejected). Sparse MoE layers borrow degrees while preserving <code>dp_shard * cp * tp == efsdp * ep * etp</code> (shifting <code>efsdp_degree</code> from <code>2</code> at <code>etp=1</code> to <code>1</code> at <code>etp=4</code>).
+        <code>ParallelDims</code> (<code>lab09</code>) shapes a 64-GPU cluster into synchronized grid views: <strong>dataloading</strong>, <strong>loss</strong>, <strong>dense</strong> <code>(pp, dp_replicate, fsdp, tp)</code>, and <strong>sparse</strong> <code>(pp, dp_replicate, efsdp, ep, etp)</code>. Frequent-sync axes (<code>tp = 4</code>, <code>cp = 2</code>) sit on innermost <code>NVLink</code> links, enforcing exact integer division: <code>seq_len % (tp * 2 * cp) == 0</code> (divisor <code>16</code>; uneven sequences rejected). Sparse MoE layers borrow GPU counts while keeping <code>dp_shard * cp * tp == efsdp * ep * etp</code> exact (shifting <code>efsdp_degree</code> from <code>2</code> at <code>etp=1</code> to <code>1</code> at <code>etp=4</code>).
       </p>
 
       <!-- ILLUSTRATION 3: ISO 5D DEVICE MESH -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">2.5D Isometric Architecture &middot; Pillars 07, 08 &amp; 09</span>
-          <p class="visual-title">Mapping 5D Parallelism Axes to Hardware Bandwidth &amp; Divisibility Boundaries</p>
+          <p class="visual-title">Mapping 5-Axis Splits to Wire Speed &amp; Divisibility Rules</p>
         </div>
         <div class="visual-media">
           <img src="assets/diagrams/diag_02_5d_device_mesh.svg" alt="Isometric diagram of 5D DeviceMesh topology mapping" loading="lazy" />
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">How <code>ParallelDims</code> Protects Fast Links and Enforces Clean Splits:</div>
+          <div class="callout-lead">How <code>ParallelDims</code> Keeps Fast Syncs Local and Enforces Clean Splits:</div>
           <ol class="callout-list">
             <li><span class="num-pill">1</span><span><strong>Innermost NVLink Axes (TP &amp; CP):</strong> Per-layer TP (<code>0.0652 ms</code> on NVLink vs. <code>1.2583 ms</code> on IB) and Ring/LiquidCP stay inside fast nodes.</span></li>
-            <li><span class="num-pill teal">2</span><span><strong>Outer Inter-Node Axes (PP &amp; DP_replicate):</strong> Infrequent P2P stage handoffs and once-per-step gradient syncs tolerate slower fabrics.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>Outer Inter-Node Axes (PP &amp; DP_replicate):</strong> Infrequent stage handoffs and once-per-step gradient syncs tolerate slower cables.</span></li>
             <li><span class="num-pill">3</span><span><strong>Exact Divisibility Guard:</strong> <code>world=64</code> requires <code>seq_len % 16 == 0</code> and <code>dp_shard * cp * tp == efsdp * ep * etp</code>.</span></li>
           </ol>
         </figcaption>
@@ -877,31 +852,31 @@
     <section id="sec-10">
       <h2>10. DeepSeek-V3 Auxiliary-Loss-Free MoE <span class="limit-badge">incentive_or_proxy_gap</span></h2>
       <p>
-        Mixture-of-Experts routers collapse onto popular specialists in a rich-get-richer loop. Adding a differentiable auxiliary balance loss fixes skew, but creates an <strong>incentive/proxy gap</strong> whose gradients fight next-token prediction. <strong>DeepSeek-V3 Aux-Free Balancing</strong> (<code>lab10</code>) adds a non-differentiable <code>expert_bias</code> <em>only</em> inside <code>torch.topk</code> while gathering gating weights from unshifted scores (<code>unshifted_gate_weight_preserved = true</code>). Updating <code>expert_bias</code> via <code>sign(mean - count)</code> cuts max/mean skew from <strong>4.0x</strong> (<code>0.0</code> min tokens) to <strong>1.688x</strong> (<code>19.0</code> min tokens) with zero gradient interference.
+        Mixture-of-Experts routers collapse onto popular experts because early leads give them more updates. Adding a balance penalty to the training loss fixes skew, but creates an <strong>incentive/proxy gap</strong> whose gradients fight next-word accuracy. <strong>DeepSeek-V3 Aux-Free Balancing</strong> (<code>lab10</code>) adds an <code>expert_bias</code> nudge <em>only</em> inside <code>torch.topk</code> selection while taking blending weights from unshifted scores (<code>unshifted_gate_weight_preserved = true</code>). Updating <code>expert_bias</code> via <code>sign(mean - count)</code> cuts max/mean skew from <strong>4.0x</strong> (<code>0.0</code> min words) to <strong>1.688x</strong> (<code>19.0</code> min words) with zero gradient interference.
       </p>
     </section>
 
     <section id="sec-11">
       <h2>11. Expert Parallelism, All-to-All &amp; ETP <span class="limit-badge">waiting_or_movement</span></h2>
       <p>
-        When experts are sharded across <code>EP</code> ranks (<code>lab11</code>), a metadata <code>AllToAll</code> precedes variable-split <code>all_to_all_single_autograd</code> so no tokens drop. Even with <code>32</code> tokens sent per rank, routing skew leaves ranks receiving <code>[31, 29, 35, 33]</code> tokens—forcing the whole EP group to wait on rank 2's <code>35</code> tokens (<strong>9.38% straggler overhead</strong>). Meanwhile, aligning rank 0's <code>31</code> tokens to <code>TOKEN_GROUP_ALIGN_SIZE_M = 8</code> for grouped tensor-core GEMMs expands its rows to <code>48</code> (<strong>54.84% padding overhead</strong>). Oversized experts add 2D <strong>ETP</strong> sharding across <code>(ep, etp)</code>.
+        When experts are split across <code>EP</code> GPUs (<code>lab11</code>), a count <code>AllToAll</code> precedes variable-split <code>all_to_all_single_autograd</code> so zero words drop. Even with <code>32</code> words sent per GPU, routing skew leaves GPUs receiving <code>[31, 29, 35, 33]</code> words—forcing all GPUs to wait on GPU 2's <code>35</code> words (<strong>9.38% extra wait</strong>). Meanwhile, padding GPU 0's <code>31</code> words to multiples of <code>8</code> for grouped matrix math expands its rows to <code>48</code> (<strong>54.84% extra padded rows</strong>). Oversized experts add 2D <strong>ETP</strong> splitting across <code>(ep, etp)</code>.
       </p>
 
       <!-- ILLUSTRATION 4: ISO MOE ALL-TO-ALL -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">2.5D Isometric Architecture &middot; Pillars 10 &amp; 11</span>
-          <p class="visual-title">Aux-Free Bias Nudge, Variable-Split All-to-All Dispatch &amp; Align-8 GEMM Packing</p>
+          <p class="visual-title">Aux-Free Bias Nudge, Variable-Split All-to-All &amp; Align-8 Padding</p>
         </div>
         <div class="visual-media">
           <img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="Isometric diagram of MoE Aux-Free Balancing and All-to-All Expert Parallelism" loading="lazy" />
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">Inside Sparse MoE Routing, Dispatch, and Straggler Physics:</div>
+          <div class="callout-lead">Inside Sparse MoE Routing, Word Shipping, and Straggler Waits:</div>
           <ol class="callout-list">
-            <li><span class="num-pill teal">1</span><span><strong>Out-of-Graph Bias Nudge:</strong> <code>expert_bias</code> steers <code>topk</code> selection without altering unshifted gating weights, cutting skew <code>4.0x &rarr; 1.688x</code>.</span></li>
-            <li><span class="num-pill">2</span><span><strong>Variable-Split All-to-All Straggler:</strong> Metadata exchange avoids token drops, but rank 2's <code>35</code> tokens create a <code>9.38%</code> barrier wait.</span></li>
-            <li><span class="num-pill">3</span><span><strong>Align-8 Grouped GEMM Padding:</strong> Triton <code>_permute</code> pads rank 0's <code>31</code> tokens to <code>48</code> rows (<code>54.84%</code> overhead) for tensor cores.</span></li>
+            <li><span class="num-pill teal">1</span><span><strong>Out-of-Graph Bias Nudge:</strong> <code>expert_bias</code> steers <code>topk</code> choice without changing unshifted gate weights, cutting skew <code>4.0x &rarr; 1.688x</code>.</span></li>
+            <li><span class="num-pill">2</span><span><strong>Variable-Split All-to-All Straggler:</strong> Count exchange avoids dropped words, but GPU 2's <code>35</code> words create a <code>9.38%</code> barrier wait.</span></li>
+            <li><span class="num-pill">3</span><span><strong>Align-8 Matrix Padding:</strong> Triton <code>_permute</code> pads GPU 0's <code>31</code> words to <code>48</code> rows (<code>54.84%</code> extra rows) for math units.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -910,12 +885,11 @@
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">Verified Labs 10 &amp; 11 &middot; Inline Causal Chart</span>
-          <p class="visual-title">Aux-Free Load Skew Reduction &amp; EP Rank Straggler / Align-8 Padding</p>
+          <p class="visual-title">Aux-Free Skew Drop &amp; EP Straggler / Align-8 Padding</p>
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MoE Skew and EP Straggler Chart">
             <rect x="0" y="0" width="820" height="225" fill="#fbf7f0"/>
-            <!-- Left: Aux-Free Skew -->
             <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Router Max/Mean Skew (Lab 10)</text>
 
             <text x="110" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">No Bias</text>
@@ -927,40 +901,38 @@
             <text x="221" y="122" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">1.688x (min 19.0)</text>
 
             <rect x="65" y="152" width="305" height="44" fill="#ece4d5" stroke="#E5DDD0" rx="6"/>
-            <text x="217" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3a2e26">Unshifted gate weights preserved = True</text>
+            <text x="217" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3a2e26">Unshifted gate weights kept = True</text>
             <text x="217" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">Zero proxy-loss gradient interference</text>
 
             <line x1="425" y1="18" x2="425" y2="205" stroke="#E5DDD0" stroke-width="1.5"/>
 
-            <!-- Right: EP Received Tokens & Padding -->
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Tokens &amp; Align-8 Padding (Lab 11)</text>
-            <!-- Mean line at 32 tokens: x0=515, scale 1 token = 4.6px -> 32=147px -> x=662 -->
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Words &amp; Align-8 Padding (Lab 11)</text>
             <line x1="662" y1="42" x2="662" y2="168" stroke="#3a2e26" stroke-width="1.5" stroke-dasharray="4,3"/>
             <text x="662" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3a2e26">Mean: 32.0</text>
 
-            <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Rank 0</text>
+            <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">GPU 0</text>
             <rect x="515" y="50" width="221" height="18" fill="#E3C7B5" rx="2"/>
             <rect x="515" y="50" width="143" height="18" fill="#8f7d69" rx="2"/>
             <text x="742" y="63" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9a4a22">31 &rarr; 48 (+54.8%)</text>
 
-            <text x="507" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Rank 1</text>
+            <text x="507" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">GPU 1</text>
             <rect x="515" y="80" width="133" height="18" fill="#8f7d69" rx="2"/>
             <text x="655" y="93" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2b2622">29</text>
 
-            <text x="507" y="124" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">Rank 2</text>
+            <text x="507" y="124" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">GPU 2</text>
             <rect x="515" y="110" width="161" height="18" fill="#9a4a22" rx="2"/>
-            <text x="683" y="123" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">35 (+9.38% straggler)</text>
+            <text x="683" y="123" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">35 (+9.38% wait)</text>
 
-            <text x="507" y="154" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Rank 3</text>
+            <text x="507" y="154" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">GPU 3</text>
             <rect x="515" y="140" width="152" height="18" fill="#8f7d69" rx="2"/>
             <text x="674" y="153" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2b2622">33</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">Quantifying MoE Balance &amp; Dispatch Overheads:</div>
+          <div class="callout-lead">Measuring MoE Balance &amp; Shipping Overheads:</div>
           <ol class="callout-list">
-            <li><span class="num-pill teal">1</span><span><strong>Eliminating Dead Experts:</strong> Aux-free bias lifts minimum tokens/expert from <code>0.0</code> to <code>19.0</code> and cuts skew from <code>4.0x</code> to <code>1.688x</code>.</span></li>
-            <li><span class="num-pill">2</span><span><strong>Straggler &amp; Padding Tax:</strong> Rank 2's <code>35</code> tokens govern the EP barrier (<code>+9.38%</code>), while Rank 0 pads <code>31 &rarr; 48</code> GEMM rows (<code>+54.84%</code>).</span></li>
+            <li><span class="num-pill teal">1</span><span><strong>Removing Dead Experts:</strong> Aux-free bias lifts minimum words per expert from <code>0.0</code> to <code>19.0</code> and cuts skew from <code>4.0x</code> to <code>1.688x</code>.</span></li>
+            <li><span class="num-pill">2</span><span><strong>Straggler &amp; Padding Cost:</strong> GPU 2's <code>35</code> words gate the barrier (<code>+9.38%</code>), while GPU 0 pads <code>31 &rarr; 48</code> rows (<code>+54.84%</code>).</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -970,32 +942,29 @@
     <section id="sec-12">
       <h2>12. Training Loop, WSD Schedule &amp; Async Checkpointing <span class="limit-badge teal">feedback_or_delay</span></h2>
       <p>
-        In <code>train.py</code> (<code>lab12</code>), four mechanisms keep multi-week cluster runs exact and fault-tolerant:
+        In <code>train.py</code> (<code>lab12</code>), four pieces keep multi-week runs exact and crash-safe:
         <strong>Global Valid Token Normalization</strong> (post-step PP division matches pre-backward non-PP division with <code>0.0</code> diff);
-        <strong>Mesh-Grouped AdamW</strong> (separating FSDP and EP DTensors);
-        the <strong>Warmup-Stable-Decay (WSD)</strong> learning-rate schedule (<code>0.5</code> at step 49, plateauing at <code>1.0</code> at step 500, decaying to <code>0.1</code> at step 999); and
-        <strong>Async DCP</strong> (<code>dcp_async_save</code> over a background CPU <code>gloo</code> thread with <code>keep_latest_k &ge; 2</code>), slashing checkpoint stall overhead from <strong>7.5%</strong> down to <strong>0.13%</strong>.
+        <strong>Mesh-Grouped AdamW</strong> (separating FSDP and EP weights);
+        the <strong>Warmup-Stable-Decay (WSD)</strong> learning-rate schedule (<code>0.5</code> at step 49, steady at <code>1.0</code> at step 500, decaying to <code>0.1</code> at step 999); and
+        <strong>Async DCP</strong> (<code>dcp_async_save</code> over a background CPU <code>gloo</code> thread with <code>keep_latest_k &ge; 2</code>), cutting checkpoint stall time from <strong>7.5%</strong> down to <strong>0.13%</strong>.
       </p>
 
       <!-- SVG CHART 5: WSD & ASYNC DCP -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag teal">Verified Lab 12 &middot; Inline Causal Chart</span>
-          <p class="visual-title">WSD Learning-Rate Schedule &amp; Async DCP Stall Reduction (7.5% &rarr; 0.13%)</p>
+          <p class="visual-title">WSD Learning-Rate Schedule &amp; Async DCP Stall Drop (7.5% &rarr; 0.13%)</p>
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WSD LR Schedule and Async DCP Stall Chart">
             <rect x="0" y="0" width="820" height="210" fill="#fbf7f0"/>
-            <!-- Left: WSD Curve -->
             <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Warmup-Stable-Decay (WSD) LR Multiplier</text>
-            <!-- Axes -->
             <line x1="65" y1="165" x2="395" y2="165" stroke="#57504B" stroke-width="1.5"/>
             <line x1="65" y1="45" x2="65" y2="165" stroke="#57504B" stroke-width="1.5"/>
             <text x="58" y="57" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">1.0</text>
             <text x="58" y="110" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">0.5</text>
             <text x="58" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">0.1</text>
 
-            <!-- Polyline: (65,165) -> warmup step 49 (95,110) -> stable start (125,53) -> stable end (315,53) -> decay end (385,154) -->
             <polyline points="65,165 95,110 125,53 315,53 385,154" fill="none" stroke="#8f7d69" stroke-width="3"/>
             <circle cx="95" cy="110" r="4" fill="#9a4a22"/>
             <circle cx="220" cy="53" r="4" fill="#8f7d69"/>
@@ -1006,8 +975,7 @@
 
             <line x1="435" y1="18" x2="435" y2="195" stroke="#E5DDD0" stroke-width="1.5"/>
 
-            <!-- Right: Checkpoint Stall Overhead -->
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Checkpoint Stall Overhead (% Step Time)</text>
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Checkpoint Stall Time (% Step Time)</text>
 
             <text x="530" y="82" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Sync Save</text>
             <rect x="540" y="66" width="210" height="24" fill="#9a4a22" rx="3"/>
@@ -1022,10 +990,10 @@
           </svg>
         </div>
         <figcaption class="callout-panel">
-          <div class="callout-lead">Keeping Long Runs Flexible and Crash-Safe Without GPU Stalls:</div>
+          <div class="callout-lead">Keeping Long Runs Flexible and Crash-Safe Without GPU Waits:</div>
           <ol class="callout-list">
-            <li><span class="num-pill teal">1</span><span><strong>WSD Plateau Flexibility:</strong> Holding LR at <code>1.0</code> lets teams branch decay runs (<code>1.0 &rarr; 0.1</code>) without restarting pretraining.</span></li>
-            <li><span class="num-pill teal">2</span><span><strong>Background CPU Gloo Lane:</strong> Offloading sharded writes cuts checkpoint stall overhead from <code>7.5%</code> to <code>0.13%</code>.</span></li>
+            <li><span class="num-pill teal">1</span><span><strong>WSD Plateau Flexibility:</strong> Holding LR at <code>1.0</code> lets teams branch decay runs (<code>1.0 &rarr; 0.1</code>) without restarting training.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>Background CPU Gloo Thread:</strong> Moving sharded writes off GPUs cuts checkpoint stall time from <code>7.5%</code> to <code>0.13%</code>.</span></li>
           </ol>
         </figcaption>
       </figure>
@@ -1033,7 +1001,7 @@
 
     <!-- SUMMARY TABLE -->
     <section id="sec-summary">
-      <h2>Master Verification Matrix (All 12 Pillars)</h2>
+      <h2>Master Verification Table (All 12 Pillars)</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1045,18 +1013,18 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>01</td><td><strong>Arithmetic Intensity &amp; Roofline</strong></td><td><code>waiting_or_movement</code></td><td><code>M=1</code> 0.999 vs. <code>M=4096</code> 1213.89 FLOP/B (H100 ridge 295.22)</td></tr>
-            <tr><td>02</td><td><strong>RoPE &amp; YaRN Scaling</strong></td><td><code>boundary_constraint</code></td><td>16K slow phase 0.0546 rad (&lt; 0.5462); rel-pos err 2.26e-13</td></tr>
-            <tr><td>03</td><td><strong>MLA &amp; Laga</strong></td><td><code>waiting_or_movement</code></td><td>56.89x KV compression (32768 &rarr; 576); 4.0x absorbed train width trap</td></tr>
+            <tr><td>01</td><td><strong>Math vs. Wire Movement</strong></td><td><code>waiting_or_movement</code></td><td><code>M=1</code> 0.999 vs. <code>M=4096</code> 1213.89 FLOP/B (H100 balance 295.22)</td></tr>
+            <tr><td>02</td><td><strong>RoPE &amp; YaRN Scaling</strong></td><td><code>boundary_constraint</code></td><td>16K slow angle 0.0546 rad (&lt; 0.5462); rel-pos err 2.26e-13</td></tr>
+            <tr><td>03</td><td><strong>MLA &amp; Laga</strong></td><td><code>waiting_or_movement</code></td><td>56.89x KV cut (32768 &rarr; 576); 4.0x merged train width trap</td></tr>
             <tr><td>04</td><td><strong>Distributed Autograd</strong></td><td><code>information</code></td><td>Ring AllReduce err 8.88e-16; missing PP clip 0.3333 mismatch</td></tr>
-            <tr><td>05</td><td><strong>FSDP &amp; HSDP Sharding</strong></td><td><code>waiting_or_movement</code></td><td>DDP 112 GB OOM; 8&times;8 HSDP 116.67 ms vs. FSDP 840 ms (7.20x)</td></tr>
-            <tr><td>06</td><td><strong>Zero-Bubble Pipeline</strong></td><td><code>feedback_or_delay</code></td><td>GPipe/1F1B 27.27% bubble &rarr; Zero Bubble 4.0% (mem capped at 4)</td></tr>
+            <tr><td>05</td><td><strong>FSDP &amp; HSDP Sharding</strong></td><td><code>waiting_or_movement</code></td><td>DDP 112 GB crash; 8&times;8 HSDP 116.67 ms vs. FSDP 840 ms (7.20x)</td></tr>
+            <tr><td>06</td><td><strong>Zero-Bubble Pipeline</strong></td><td><code>feedback_or_delay</code></td><td>GPipe/1F1B 27.27% idle &rarr; Zero Bubble 4.0% (mem capped at 4)</td></tr>
             <tr><td>07</td><td><strong>Tensor Parallelism</strong></td><td><code>waiting_or_movement</code></td><td>TP=8 NVLink 0.0652 ms vs. TP=16 IB 1.2583 ms (19.29x slower)</td></tr>
-            <tr><td>08</td><td><strong>Ring &amp; LiquidCP</strong></td><td><code>boundary_constraint</code></td><td>Contiguous 4.0x skew (62.5% util) &rarr; LiquidCP 1.0x (100% util)</td></tr>
+            <tr><td>08</td><td><strong>Ring &amp; LiquidCP</strong></td><td><code>boundary_constraint</code></td><td>Contiguous 4.0x skew (62.5% active) &rarr; LiquidCP 1.0x (100% active)</td></tr>
             <tr><td>09</td><td><strong>5D DeviceMesh</strong></td><td><code>boundary_constraint</code></td><td><code>world=64</code>, <code>seq_len % 16 == 0</code>, <code>dp*cp*tp == efsdp*ep*etp</code></td></tr>
-            <tr><td>10</td><td><strong>Aux-Free MoE</strong></td><td><code>incentive_or_proxy_gap</code></td><td>Skew 4.0x &rarr; 1.688x; min tokens 0.0 &rarr; 19.0; unshifted gate kept</td></tr>
-            <tr><td>11</td><td><strong>EP &amp; ETP</strong></td><td><code>waiting_or_movement</code></td><td>Straggler 35 vs. 32 (9.38%); align-8 padding 31 &rarr; 48 rows (54.84%)</td></tr>
-            <tr><td>12</td><td><strong>WSD &amp; Async DCP</strong></td><td><code>feedback_or_delay</code></td><td>Sync ckpt 7.5% &rarr; Async DCP 0.13%; PP/non-PP grad diff 0.0</td></tr>
+            <tr><td>10</td><td><strong>Aux-Free MoE</strong></td><td><code>incentive_or_proxy_gap</code></td><td>Skew 4.0x &rarr; 1.688x; min words 0.0 &rarr; 19.0; unshifted gate kept</td></tr>
+            <tr><td>11</td><td><strong>EP &amp; ETP</strong></td><td><code>waiting_or_movement</code></td><td>Straggler 35 vs. 32 (9.38%); align-8 pad 31 &rarr; 48 rows (54.84%)</td></tr>
+            <tr><td>12</td><td><strong>WSD &amp; Async DCP</strong></td><td><code>feedback_or_delay</code></td><td>Sync save 7.5% &rarr; Async DCP 0.13%; PP/non-PP grad diff 0.0</td></tr>
           </tbody>
         </table>
       </div>
