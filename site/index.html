@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building a Distributed Training Framework from First Principles — Signal-Desk Portal</title>
+<style>
+  :root {
+    --bg: #FAF8F4;
+    --surface: #FFFFFF;
+    --surface-alt: #F5EFE6;
+    --ink: #1C1917;
+    --espresso: #2C221E;
+    --navy: #1B2A4A;
+    --muted: #5C5149;
+    --line: #E2D8CC;
+    --line-strong: #C8BBAE;
+    --accent: #C85A32;
+    --copper: #B85A30;
+    --teal: #1E7A6D;
+    --accent-soft: rgba(200, 90, 50, 0.10);
+    --teal-soft: rgba(30, 122, 109, 0.10);
+    --navy-soft: rgba(27, 42, 74, 0.08);
+    --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.55;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface-alt);
+    border-bottom: 1.5px solid var(--line-strong);
+    padding: 12px clamp(16px, 4vw, 48px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font: 700 1.05rem/1.2 var(--font-display);
+    color: var(--espresso);
+  }
+  .brand small {
+    display: block;
+    font: 500 0.76rem/1.25 var(--font-mono);
+    color: var(--muted);
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font: 600 12.5px/1 var(--font-body);
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--espresso);
+  }
+  .nav-links a.active {
+    background: var(--espresso);
+    color: var(--bg);
+    border-color: var(--espresso);
+  }
+  .nav-links a:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 26px clamp(16px, 4vw, 40px) 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* OpeningBand */
+  .sd-opening-band {
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-top: 5px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px 26px;
+    box-shadow: 0 8px 24px rgba(44, 34, 30, 0.05);
+  }
+  .eyebrow {
+    margin: 0 0 6px;
+    font: 700 11px/1.2 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--copper);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    color: var(--espresso);
+    margin: 0;
+  }
+  h1 { font-size: clamp(1.65rem, 2.8vw, 2.3rem); line-height: 1.18; }
+  h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.22; }
+  .dek {
+    margin: 10px 0 0;
+    color: var(--muted);
+    max-width: 82ch;
+    font-size: 0.98rem;
+  }
+
+  .launch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .launch-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    text-decoration: none;
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+    border-left: 4px solid var(--teal);
+    border-radius: 9px;
+    padding: 14px 16px;
+    color: var(--ink);
+    transition: transform 120ms ease, border-color 120ms ease;
+  }
+  .launch-card.copper { border-left-color: var(--accent); }
+  .launch-card.navy { border-left-color: var(--navy); }
+  .launch-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .launch-card small { font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: var(--teal); }
+  .launch-card.copper small { color: var(--copper); }
+  .launch-card.navy small { color: var(--navy); }
+  .launch-card strong { font: 700 1.05rem/1.25 var(--font-display); color: var(--espresso); }
+  .launch-card span { font-size: 0.86rem; color: var(--muted); }
+
+  /* BoundaryNote */
+  .sd-boundary-note {
+    padding: 12px 16px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--teal);
+    background: var(--teal-soft);
+    font-size: 0.9rem;
+    color: var(--espresso);
+  }
+  .sd-boundary-note strong { color: var(--teal); }
+
+  /* Section Panel */
+  .panel {
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 22px 24px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  /* XrLimit Board */
+  .xr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .xr-btn {
+    text-align: left;
+    cursor: pointer;
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+    border-top: 4px solid var(--teal);
+    border-radius: 9px;
+    padding: 13px 15px;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .xr-btn.copper { border-top-color: var(--accent); }
+  .xr-btn.navy { border-top-color: var(--navy); }
+  .xr-btn[aria-pressed="true"] {
+    background: var(--surface-alt);
+    border-color: var(--espresso);
+    box-shadow: 0 3px 10px rgba(44, 34, 30, 0.08);
+  }
+  .xr-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  .xr-top code {
+    font: 700 12px/1 var(--font-mono);
+    color: var(--espresso);
+    background: var(--surface);
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+  }
+  .xr-count {
+    font: 700 12px/1 var(--font-mono);
+    color: var(--copper);
+  }
+  .xr-bar {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .xr-bar > span { display: block; height: 100%; background: var(--accent); }
+  .xr-desc { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+
+  /* Visual Gallery + Causal Callouts */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 18px;
+  }
+  .visual-card {
+    background: var(--surface-alt);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .visual-card h3 { font-size: 1.05rem; }
+  .visual-card img, .visual-card svg {
+    width: 100%;
+    max-height: 270px;
+    object-fit: contain;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    display: block;
+  }
+  .callout-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .callout-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.85rem;
+    line-height: 1.42;
+  }
+  .cnum {
+    flex: 0 0 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--espresso);
+    color: var(--bg);
+    font: 700 11px/20px var(--font-mono);
+    text-align: center;
+  }
+  .cnum--teal { background: var(--teal); }
+  .cnum--copper { background: var(--accent); }
+
+  /* Charts Row */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 16px;
+  }
+
+  /* Topics Grid */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pill {
+    border: 1.5px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--espresso);
+    font: 600 12px/1 var(--font-mono);
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .pill[aria-pressed="true"] {
+    background: var(--espresso);
+    color: var(--bg);
+    border-color: var(--espresso);
+  }
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px;
+  }
+  .topic-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .topic-card.hidden { display: none; }
+  .topic-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font: 700 11px/1 var(--font-mono);
+  }
+  .wave-tag { color: var(--muted); text-transform: uppercase; }
+  .limit-badge {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    border: 1px solid var(--teal);
+  }
+  .limit-badge.copper {
+    background: var(--accent-soft);
+    color: var(--copper);
+    border-color: var(--copper);
+  }
+  .limit-badge.navy {
+    background: var(--navy-soft);
+    color: var(--navy);
+    border-color: var(--navy);
+  }
+  .topic-card h3 { font-size: 1.02rem; line-height: 1.25; }
+  .topic-takeaway { margin: 0; font-size: 0.86rem; color: var(--ink); line-height: 1.45; }
+  .topic-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--line);
+    padding-top: 9px;
+    font: 600 12px/1 var(--font-mono);
+  }
+  .topic-links a {
+    color: var(--copper);
+    text-decoration: none;
+  }
+  .topic-links a:hover { text-decoration: underline; }
+
+  /* Cross-Course Graph */
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .course-card {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-left: 4px solid var(--navy);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .course-card code {
+    font: 700 12px/1 var(--font-mono);
+    color: var(--navy);
+  }
+  .course-card p { margin: 6px 0 0; font-size: 0.86rem; color: var(--muted); }
+
+  footer {
+    text-align: center;
+    font: 500 12px/1.4 var(--font-mono);
+    color: var(--muted);
+    padding: 18px 0 30px;
+  }
+
+  @media (max-width: 640px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    umar-jamil-distributed-training-concepts-research
+    <small>Signal-Desk OS · First-Principles Distributed Training Portal</small>
+  </div>
+  <nav class="nav-links" aria-label="Primary navigation">
+    <a href="index.html" class="active">Course Portal</a>
+    <a href="deck.html">16-Slide Deck</a>
+    <a href="whitepaper.html">Whitepaper</a>
+    <a href="learn.html">Active Workbench</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- OpeningBand -->
+  <section class="sd-opening-band">
+    <p class="eyebrow">Signal-Desk OpeningBand · Umar Jamil's 20-Hour torchfeather Framework</p>
+    <h1>Building a Distributed Training Framework from First Principles</h1>
+    <p class="dek">
+      A complete 12-pillar, 3-wave synthesis triangulating Umar Jamil's <code>torchfeather</code> codebase across
+      <strong>Academia</strong>, <strong>Industrial Research Labs</strong>, and <strong>Production Clusters</strong> —
+      pinned to SHA-256 local sources and verified by 12 deterministic Zero-GPU Python simulations.
+    </p>
+    <div class="launch-grid">
+      <a class="launch-card copper" href="deck.html">
+        <small>Presentation · 16 Slides</small>
+        <strong>Conference Slide Deck</strong>
+        <span>Interactive 16-slide walkthrough with SVG charts, 2.5D visuals, Grid (G), Notes (N), and PDF print.</span>
+      </a>
+      <a class="launch-card" href="learn.html">
+        <small>Interactive · 12 MML Packets</small>
+        <strong>Active Learning Workbench</strong>
+        <span>5-Rung Why-Ladders, everyday-words-first explanations, transfer puzzles, and lab telemetry.</span>
+      </a>
+      <a class="launch-card navy" href="whitepaper.html">
+        <small>Monograph · 3-Lens Synthesis</small>
+        <strong>Technical Whitepaper</strong>
+        <span>Deep-dive architectural monograph covering 5D DeviceMesh, MLA/Laga, Zero Bubble PP, and MoE EP.</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- BoundaryNote -->
+  <div class="sd-boundary-note" role="note">
+    <strong>BoundaryNote &amp; Evidence Pinning:</strong>
+    All 12 concept packets remain in <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    Numbers reported below come strictly from deterministic Zero-GPU analytical &amp; PyTorch/NumPy checks in <code>data/exports/lab-verification-results.json</code>
+    and inspected frontier sources; they do not substitute for physical multi-node InfiniBand hardware profiling.
+  </div>
+
+  <!-- XrLimit Board -->
+  <section class="panel" id="limits-board">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Signal-Desk XrLimit Distribution Board</p>
+        <h2>The 6 Fundamental Limits Across 12 Labs</h2>
+      </div>
+      <span style="font:600 12px/1 var(--font-mono);color:var(--muted);">Click any limit to filter the 12 topics below</span>
+    </div>
+    <div class="xr-grid">
+      <button type="button" class="xr-btn copper" data-limit-filter="waiting_or_movement" aria-pressed="false">
+        <div class="xr-top"><code>waiting_or_movement</code><span class="xr-count">5 / 12</span></div>
+        <div class="xr-bar"><span style="width:100%"></span></div>
+        <p class="xr-desc">Labs 01, 03, 05, 07, 11 — HBM bandwidth stalls (0.999 F/B decode), InfiniBand TP cliffs (19.29x), HSDP (7.2x), EP stragglers.</p>
+      </button>
+      <button type="button" class="xr-btn navy" data-limit-filter="boundary_constraint" aria-pressed="false">
+        <div class="xr-top"><code>boundary_constraint</code><span class="xr-count">3 / 12</span></div>
+        <div class="xr-bar"><span style="width:60%;background:var(--navy)"></span></div>
+        <p class="xr-desc">Labs 02, 08, 09 — RoPE 4K phase edge, causal triangular attention skew (4.0x), and 5D DeviceMesh divisibility guards.</p>
+      </button>
+      <button type="button" class="xr-btn" data-limit-filter="feedback_or_delay" aria-pressed="false">
+        <div class="xr-top"><code>feedback_or_delay</code><span class="xr-count">2 / 12</span></div>
+        <div class="xr-bar"><span style="width:40%;background:var(--teal)"></span></div>
+        <p class="xr-desc">Labs 06, 12 — Pipeline backward dependency bubbles (27.27% → 4.0%) and synchronous checkpoint stalls (7.5% → 0.13%).</p>
+      </button>
+      <button type="button" class="xr-btn" data-limit-filter="information" aria-pressed="false">
+        <div class="xr-top"><code>information</code><span class="xr-count">1 / 12</span></div>
+        <div class="xr-bar"><span style="width:20%;background:var(--teal)"></span></div>
+        <p class="xr-desc">Lab 04 — Missing cross-mesh <code>pp_mesh</code> norm reduction distorts Stage 0 gradient clipping from 0.500 to 0.8333.</p>
+      </button>
+      <button type="button" class="xr-btn copper" data-limit-filter="incentive_or_proxy_gap" aria-pressed="false">
+        <div class="xr-top"><code>incentive_or_proxy_gap</code><span class="xr-count">1 / 12</span></div>
+        <div class="xr-bar"><span style="width:20%"></span></div>
+        <p class="xr-desc">Lab 10 — Auxiliary load-balance loss fights LM gradients; DeepSeek-V3 bias shifts cut skew 4.0x → 1.688x out-of-graph.</p>
+      </button>
+      <button type="button" class="xr-btn" data-limit-filter="sample_support" aria-pressed="false" style="opacity:0.78;border-top-color:var(--line-strong);">
+        <div class="xr-top"><code>sample_support</code><span class="xr-count">0 / 12</span></div>
+        <div class="xr-bar"><span style="width:0%"></span></div>
+        <p class="xr-desc">Out of scope: statistical sample coverage lives in data curation; this framework executes a given batch deterministically.</p>
+      </button>
+    </div>
+  </section>
+
+  <!-- Causal SVG Charts -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Verified Quantitative Tradeoffs · Zero-GPU Labs</p>
+        <h2>Causal Bottleneck &amp; Speedup Charts</h2>
+      </div>
+      <span style="font:600 12px/1 var(--font-mono);color:var(--muted);">Every chart pairs bottleneck cause with verified lab delta</span>
+    </div>
+    <div class="charts-grid">
+      <div class="visual-card">
+        <h3>Lab 05: HSDP vs. 64-Way FSDP (7.2x Speedup)</h3>
+        <svg viewBox="0 0 360 175" role="img" aria-label="FSDP64 840ms vs HSDP8x8 116.67ms">
+          <rect x="30" y="15" width="310" height="125" fill="#FAF8F4" stroke="#E2D8CC"/>
+          <line x1="30" y1="140" x2="340" y2="140" stroke="#2C221E" stroke-width="1.5"/>
+          <rect x="75" y="32" width="70" height="108" fill="#C85A32" rx="4"/>
+          <text x="110" y="26" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#C85A32">840.0 ms</text>
+          <text x="110" y="156" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">64-way FSDP</text>
+          <rect x="215" y="125" width="70" height="15" fill="#1E7A6D" rx="3"/>
+          <text x="250" y="118" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#1E7A6D">116.67 ms</text>
+          <text x="250" y="156" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">8×8 HSDP</text>
+          <rect x="142" y="64" width="76" height="20" rx="10" fill="#1B2A4A"/>
+          <text x="180" y="78" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#fff">7.2x faster</text>
+        </svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>Pure 64-way FSDP pays <strong>840.0 ms</strong> per step sending AllGather/ReduceScatter over InfiniBand.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>8×8 HSDP keeps FSDP inside NVLink (14.0 GB/GPU), dropping comm wait to <strong>116.67 ms</strong>.</span></li>
+        </ol>
+      </div>
+
+      <div class="visual-card">
+        <h3>Lab 06: Zero Bubble B/W Split (27.27% → 4.0%)</h3>
+        <svg viewBox="0 0 360 175" role="img" aria-label="GPipe and 1F1B 27.27% bubble vs Zero Bubble 4.0%">
+          <rect x="30" y="15" width="310" height="125" fill="#FAF8F4" stroke="#E2D8CC"/>
+          <text x="42" y="42" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">GPipe (8 acts)</text>
+          <rect x="150" y="29" width="135" height="18" fill="#C85A32" rx="3"/>
+          <text x="292" y="42" font-family="monospace" font-size="10.5" font-weight="700" fill="#C85A32">27.27%</text>
+
+          <text x="42" y="79" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">1F1B (4 acts)</text>
+          <rect x="150" y="66" width="135" height="18" fill="#B85A30" rx="3"/>
+          <text x="292" y="79" font-family="monospace" font-size="10.5" font-weight="700" fill="#B85A30">27.27%</text>
+
+          <text x="42" y="116" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1E7A6D">ZB-V (4 acts)</text>
+          <rect x="150" y="103" width="20" height="18" fill="#1E7A6D" rx="3"/>
+          <text x="178" y="116" font-family="monospace" font-size="10.5" font-weight="700" fill="#1E7A6D">4.0% bubble</text>
+        </svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>1F1B cuts peak activations (8 → 4) but keeps the <strong>27.27%</strong> bubble (33 slots at P=4, M=8).</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>Splitting backward into <code>B</code> + deferrable <code>W</code> fills idle gaps, cutting bubble to <strong>4.0%</strong> (25 slots).</span></li>
+        </ol>
+      </div>
+
+      <div class="visual-card">
+        <h3>Lab 10: MoE Aux-Free Balancing (4.0x → 1.688x)</h3>
+        <svg viewBox="0 0 360 175" role="img" aria-label="MoE no-bias 4.0x skew vs aux-free 1.688x skew">
+          <rect x="30" y="15" width="310" height="125" fill="#FAF8F4" stroke="#E2D8CC"/>
+          <line x1="30" y1="140" x2="340" y2="140" stroke="#2C221E" stroke-width="1.5"/>
+          <rect x="75" y="32" width="70" height="108" fill="#C85A32" rx="4"/>
+          <text x="110" y="26" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#C85A32">4.0x skew</text>
+          <text x="110" y="156" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">No Bias (min 0)</text>
+          <rect x="215" y="94" width="70" height="46" fill="#1E7A6D" rx="4"/>
+          <text x="250" y="88" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#1E7A6D">1.688x skew</text>
+          <text x="250" y="156" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1C1917">Aux-Free (min 19)</text>
+        </svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>Without bias updates, hot experts hit <strong>4.0x</strong> mean load while cold experts get <strong>0</strong> tokens.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>Out-of-graph <code>expert_bias</code> updates cut skew to <strong>1.688x</strong> while keeping gate weights unshifted.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.5D Isometric Visuals -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">2.5D Architectural Plates · Causal Callouts</p>
+        <h2>Four Core Mechanisms Illustrated</h2>
+      </div>
+      <a href="deck.html" style="font:600 12px/1 var(--font-mono);color:var(--copper);text-decoration:none;">View in 16-Slide Deck →</a>
+    </div>
+    <div class="gallery-grid">
+      <article class="visual-card">
+        <h3>1. Roofline Ridge Point &amp; MLA Weight Absorption (Labs 01 &amp; 03)</h3>
+        <img src="assets/illustrations/iso_roofline_mla.jpg" alt="2.5D illustration of GPU Roofline and MLA KV cache compression">
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span><strong>Decode Stall (0.999 F/B):</strong> M=1 generation sits 295x below H100's 295.22 F/B ridge point, waiting on HBM reads.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span><strong>Decode Win (56.89x):</strong> Absorbing <code>W_UK</code> into <code>W_Q</code> shrinks KV cache from 32,768 to 576 scalars/token.</span></li>
+          <li><span class="cnum">3</span><span><strong>Training Trap (4.0x):</strong> Absorbed MLA inflates saved per-head activations (512 vs 128); Laga avoids this via latent AllGather.</span></li>
+        </ol>
+      </article>
+
+      <article class="visual-card">
+        <h3>2. Zero Bubble Pipeline &amp; B/W Splitting (Lab 06)</h3>
+        <img src="assets/illustrations/iso_zero_bubble_pipeline.jpg" alt="2.5D illustration of Zero Bubble pipeline scheduling">
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span><strong>Feedback Bubble (27.27%):</strong> GPipe and 1F1B stall upstream stages waiting for downstream backward passes.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span><strong>B/W Decomposition (4.0%):</strong> Critical <code>B</code> unblocks upstream ranks while deferrable <code>W</code> fills idle slots (33 → 25 slots).</span></li>
+          <li><span class="cnum">3</span><span><strong>V-Schedule Memory Cap:</strong> Folding 2 symmetric stages per rank keeps peak activations capped at <strong>4</strong>.</span></li>
+        </ol>
+      </article>
+
+      <article class="visual-card">
+        <h3>3. 5D DeviceMesh Hardware Topology Mapping (Labs 07 &amp; 09)</h3>
+        <img src="assets/illustrations/iso_5d_device_mesh.jpg" alt="2.5D illustration of 5D DeviceMesh mapped to NVLink and InfiniBand">
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span><strong>NVLink Island (0.0652 ms):</strong> High-frequency <code>TP=8</code>, <code>CP</code>, and <code>FSDP</code> collectives stay inside intra-node NVLink.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span><strong>InfiniBand Cliff (19.29x):</strong> Crossing nodes with TP=16 jumps per-layer wait to <strong>1.2583 ms</strong>; only <code>PP</code> &amp; <code>DP_rep</code> cross IB.</span></li>
+          <li><span class="cnum">3</span><span><strong>Exact Invariant:</strong> <code>dp_shard · cp · tp == efsdp · ep · etp</code> across all 64 GPUs (divisible by 16).</span></li>
+        </ol>
+      </article>
+
+      <article class="visual-card">
+        <h3>4. MoE All-to-All Dispatch &amp; Align-8 Padding Tax (Labs 10 &amp; 11)</h3>
+        <img src="assets/illustrations/iso_moe_alltoall_ep.jpg" alt="2.5D illustration of MoE All-to-All dispatch and align-8 padding">
+        <ol class="callout-list">
+          <li><span class="cnum">1</span><span><strong>All-to-All Straggler (+9.38%):</strong> Even when each rank sends 32 tokens, Rank 2 receives 35 tokens and gates combine.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span><strong>Align-8 Padding (+54.84%):</strong> Grouped GEMM alignment pads Rank 0's 31 real tokens into <strong>48 GEMM rows</strong>.</span></li>
+          <li><span class="cnum cnum--teal">3</span><span><strong>Aux-Free Bias Fix:</strong> Out-of-graph bias updates reduce routing skew from 4.0x to <strong>1.688x</strong>.</span></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- 12 Topics Matrix -->
+  <section class="panel" id="curriculum">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Waves 1–3 · All 12 Pillars</p>
+        <h2>Curriculum &amp; Verified Lab Matrix</h2>
+      </div>
+      <div class="filter-bar" role="group" aria-label="Filter topics by fundamental limit">
+        <button type="button" class="pill" data-reset-filter aria-pressed="true">All (12)</button>
+        <button type="button" class="pill" data-limit-btn="waiting_or_movement" aria-pressed="false">waiting (5)</button>
+        <button type="button" class="pill" data-limit-btn="boundary_constraint" aria-pressed="false">boundary (3)</button>
+        <button type="button" class="pill" data-limit-btn="feedback_or_delay" aria-pressed="false">feedback (2)</button>
+        <button type="button" class="pill" data-limit-btn="information" aria-pressed="false">info (1)</button>
+        <button type="button" class="pill" data-limit-btn="incentive_or_proxy_gap" aria-pressed="false">proxy (1)</button>
+      </div>
+    </div>
+    <div class="topics-grid" id="topics-grid">
+
+      <article class="topic-card" data-limit="waiting_or_movement">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 1 · Lab 01</span><span class="limit-badge copper">waiting_or_movement</span></div>
+          <h3>01. Transformer FLOPs &amp; Arithmetic Intensity</h3>
+          <p class="topic-takeaway">M=1 decode sits at <strong>0.999 FLOP/B</strong> (below 295.22 ridge), waiting on HBM; M=4096 training hits <strong>1213.89 FLOP/B</strong>.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-3">Slide 03 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="boundary_constraint">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 1 · Lab 02</span><span class="limit-badge navy">boundary_constraint</span></div>
+          <h3>02. RoPE &amp; YaRN Long-Context Scaling</h3>
+          <p class="topic-takeaway">YaRN keeps fast bands at <strong>1.0x</strong> and scales slow bands to <strong>0.025x</strong>, keeping 16K phase (0.0546 rad) inside 4K edge.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-4">Slide 04 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="waiting_or_movement">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 1 · Lab 03</span><span class="limit-badge copper">waiting_or_movement</span></div>
+          <h3>03. Multi-Head Latent Attention (MLA) &amp; Laga</h3>
+          <p class="topic-takeaway">Weight absorption cuts decode KV <strong>56.89x</strong> (32,768 → 576), but inflates training width <strong>4.0x</strong>; Laga cuts comm 1.98x.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-5">Slide 05 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="information">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 1 · Lab 04</span><span class="limit-badge">information</span></div>
+          <h3>04. Distributed Autograd &amp; Collectives</h3>
+          <p class="topic-takeaway">ReduceScatter+AllGather (150 MB/rank) matches autodiff to <strong>8.88e-16</strong>; missing <code>pp_mesh</code> norm skews clip 0.500 → 0.8333.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-6">Slide 06 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="waiting_or_movement">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 2 · Lab 05</span><span class="limit-badge copper">waiting_or_movement</span></div>
+          <h3>05. Data Parallelism, FSDP &amp; HSDP Sharding</h3>
+          <p class="topic-takeaway">DDP (112 GB) OOMs; 8×8 HSDP (14 GB) cuts comm from 840.0 ms to <strong>116.67 ms</strong> (<strong>7.2x</strong> faster than 64-way FSDP).</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-7">Slide 07 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="feedback_or_delay">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 2 · Lab 06</span><span class="limit-badge">feedback_or_delay</span></div>
+          <h3>06. Pipeline Parallelism: GPipe, 1F1B &amp; Zero Bubble</h3>
+          <p class="topic-takeaway">1F1B halves peak acts (8 → 4) at 27.27% bubble; B/W splitting (Zero Bubble V) drops bubble to <strong>4.0%</strong> (25 slots).</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-8">Slide 08 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="waiting_or_movement">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 2 · Lab 07</span><span class="limit-badge copper">waiting_or_movement</span></div>
+          <h3>07. Tensor Parallelism &amp; Block MatMul</h3>
+          <p class="topic-takeaway">Col+Row pairing matches monolithic matmul (<strong>0.0 err</strong>), but crossing InfiniBand (TP=16) slows wait <strong>19.29x</strong> vs NVLink.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-9">Slide 09 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="boundary_constraint">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 2 · Lab 08</span><span class="limit-badge navy">boundary_constraint</span></div>
+          <h3>08. Context Parallelism: Ring &amp; LiquidCP</h3>
+          <p class="topic-takeaway">Ring online softmax is exact (3.33e-16), but contiguous causal sharding skews <strong>4.0x</strong>; LiquidCP restores <strong>1.0x</strong> balance.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-10">Slide 10 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="boundary_constraint">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 3 · Lab 09</span><span class="limit-badge navy">boundary_constraint</span></div>
+          <h3>09. 5D DeviceMesh Composition</h3>
+          <p class="topic-takeaway">Preserves <code>dp_shard·cp·tp == efsdp·ep·etp</code> on 64 GPUs while enforcing <code>seq_len % 16 == 0</code> boundaries.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-11">Slide 11 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="incentive_or_proxy_gap">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 3 · Lab 10</span><span class="limit-badge copper">incentive_or_proxy_gap</span></div>
+          <h3>10. MoE &amp; Aux-Free Load Balancing</h3>
+          <p class="topic-takeaway">Out-of-graph sign-based <code>expert_bias</code> updates cut skew <strong>4.0x → 1.688x</strong> (min 19 tokens) without fighting LM gradients.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-12">Slide 12 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="waiting_or_movement">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 3 · Lab 11</span><span class="limit-badge copper">waiting_or_movement</span></div>
+          <h3>11. Expert Parallelism, All-to-All &amp; ETP</h3>
+          <p class="topic-takeaway">Routing skew creates a 35-token straggler (<strong>+9.38%</strong>) and align-8 padding expands Rank 0 from 31 to 48 rows (<strong>+54.84%</strong>).</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-13">Slide 13 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+      <article class="topic-card" data-limit="feedback_or_delay">
+        <div>
+          <div class="topic-meta"><span class="wave-tag">Wave 3 · Lab 12</span><span class="limit-badge">feedback_or_delay</span></div>
+          <h3>12. Training Loop, WSD &amp; Async DCP</h3>
+          <p class="topic-takeaway">WSD holds LR at 1.0 before 0.1 decay; PP loss scaling matches non-PP (<strong>0.0 diff</strong>); async DCP cuts stall <strong>7.5% → 0.13%</strong>.</p>
+        </div>
+        <div class="topic-links"><a href="deck.html#slide-14">Slide 14 →</a><a href="learn.html">Workbench →</a></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Cross-Course Knowledge Graph -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Signal-Desk Constellation</p>
+        <h2>Cross-Course Knowledge Graph</h2>
+      </div>
+      <a href="whitepaper.html" style="font:600 12px/1 var(--font-mono);color:var(--copper);text-decoration:none;">Read Full 3-Lens Synthesis →</a>
+    </div>
+    <div class="course-grid">
+      <div class="course-card"><code>stanford-cs336</code><p>Arithmetic intensity, RoPE/NoPE stability, sharded parallelism, KV-cache decode, and MoE routing.</p></div>
+      <div class="course-card"><code>cmu-10714</code><p>Reverse-mode autodiff activation memory, selective activation checkpointing, and cache-tiled GEMMs.</p></div>
+      <div class="course-card"><code>stanford-cs149</code><p>Communication surface-to-volume ratios, Amdahl's serial pipeline limits, and dynamic work stealing.</p></div>
+      <div class="course-card"><code>berkeley-ee290</code><p>DeepSeek-V3 MLA/MoE/FP8, 5D parallelism composition, SonicMoE tile rooflines, and matrix optimizers.</p></div>
+      <div class="course-card"><code>mit-65940</code><p>I/O-aware GPU execution, ZeRO/FSDP distributed sharding, and long-context attention sinks.</p></div>
+      <div class="course-card"><code>mit-65840</code><p>Hot-key sharding skew (parallel to EP All-to-All stragglers) and fault-tolerant batch re-execution.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Signal-Desk OS · umar-jamil-distributed-training-concepts-research · <a href="deck.html" style="color:var(--copper);">Deck</a> · <a href="learn.html" style="color:var(--copper);">Workbench</a> · <a href="whitepaper.html" style="color:var(--copper);">Whitepaper</a>
+</footer>
+
+<script>
+(() => {
+  const cards = Array.from(document.querySelectorAll('.topic-card'));
+  const xrBtns = Array.from(document.querySelectorAll('.xr-btn'));
+  const pills = Array.from(document.querySelectorAll('[data-limit-btn]'));
+  const resetBtn = document.querySelector('[data-reset-filter]');
+
+  function applyFilter(limit) {
+    cards.forEach((c) => {
+      c.classList.toggle('hidden', Boolean(limit && c.dataset.limit !== limit));
+    });
+    xrBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.limitFilter === limit)));
+    pills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.limitBtn === limit)));
+    resetBtn.setAttribute('aria-pressed', String(!limit));
+  }
+
+  xrBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const next = b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.limitFilter;
+      applyFilter(next);
+      document.getElementById('curriculum').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  pills.forEach((p) => {
+    p.addEventListener('click', () => {
+      const next = p.getAttribute('aria-pressed') === 'true' ? null : p.dataset.limitBtn;
+      applyFilter(next);
+    });
+  });
+
+  resetBtn.addEventListener('click', () => applyFilter(null));
+})();
+</script>
+</body>
+</html>
