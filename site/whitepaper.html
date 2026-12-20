@@ -9,15 +9,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-paper: #FAF8F4;
-      --bg-surface: #F5EFE6;
-      --bg-card: #FFFFFF;
-      --ink-primary: #1C1917;
-      --ink-heading: #2C221E;
+      --bg-paper: #f3ede2;
+      --bg-surface: #ece4d5;
+      --bg-card: #fbf7f0;
+      --ink-primary: #2b2622;
+      --ink-heading: #3a2e26;
       --ink-muted: #57504B;
-      --accent-copper: #B85A30;
-      --accent-terracotta: #C85A32;
-      --accent-teal: #1E7A6D;
+      --accent-copper: #9a4a22;
+      --accent-terracotta: #9a4a22;
+      --accent-teal: #8f7d69;
       --border-warm: #E5DDD0;
       --border-strong: #D2C6B4;
       --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
@@ -77,7 +77,7 @@
       font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 600;
-      color: #FAF8F4;
+      color: #f3ede2;
       background-color: var(--ink-heading);
       border: 1px solid var(--ink-heading);
       padding: 0.42rem 0.9rem;
@@ -332,7 +332,7 @@
 
     .visual-media {
       padding: 1rem 1.25rem 0.5rem;
-      background: #FFFFFF;
+      background: #fbf7f0;
       text-align: center;
     }
 
@@ -390,7 +390,7 @@
       height: 1.35rem;
       border-radius: 50%;
       background: var(--accent-copper);
-      color: #FAF8F4;
+      color: #f3ede2;
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
@@ -461,8 +461,8 @@
         size: letter;
         margin: 0.6in 0.65in;
       }
-      html { font-size: 10.5pt; background: #FFFFFF; }
-      body { background: #FFFFFF; }
+      html { font-size: 10.5pt; background: #fbf7f0; }
+      body { background: #fbf7f0; }
       .topbar { display: none !important; }
       .container { max-width: 100%; padding: 0; }
       figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap {
@@ -570,12 +570,12 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Roofline Arithmetic Intensity Chart">
-            <rect x="0" y="0" width="820" height="265" fill="#FFFFFF"/>
+            <rect x="0" y="0" width="820" height="265" fill="#fbf7f0"/>
             <!-- Background zones -->
             <rect x="190" y="25" width="295" height="190" fill="#FDF3EE" rx="4"/>
             <rect x="485" y="25" width="305" height="190" fill="#EDF6F4" rx="4"/>
-            <text x="337" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#B85A30">MEMORY-BANDWIDTH BOUND (&lt; 295.22)</text>
-            <text x="637" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1E7A6D">COMPUTE BOUND (&ge; 295.22)</text>
+            <text x="337" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">MEMORY-BANDWIDTH BOUND (&lt; 295.22)</text>
+            <text x="637" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">COMPUTE BOUND (&ge; 295.22)</text>
 
             <!-- Ridge line (log10(295.22) = 2.47; scale: log10 from -0.2 to 3.3 mapped to x=190..770) -->
             <!-- x(val) = 190 + ((log10(val) + 0.2) / 3.5) * 580 -->
@@ -586,33 +586,33 @@
                  Actually let's adjust zone split to match exact Ridge x = 190 + ((2.47 + 0.2)/3.5)*580 = 190 + 442.5 = 632.5! -->
             <rect x="190" y="25" width="442" height="190" fill="#FDF3EE" rx="4"/>
             <rect x="632" y="25" width="158" height="190" fill="#EDF6F4" rx="4"/>
-            <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#B85A30">MEMORY-BANDWIDTH BOUND (&lt; 295.22 FLOP/B)</text>
-            <text x="711" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1E7A6D">COMPUTE BOUND</text>
+            <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">MEMORY-BANDWIDTH BOUND (&lt; 295.22 FLOP/B)</text>
+            <text x="711" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">COMPUTE BOUND</text>
 
             <!-- Ridge dashed line at x=632 -->
-            <line x1="632" y1="25" x2="632" y2="220" stroke="#2C221E" stroke-width="2" stroke-dasharray="5,4"/>
-            <text x="632" y="236" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#2C221E">H100 Ridge: 295.22</text>
+            <line x1="632" y1="25" x2="632" y2="220" stroke="#3a2e26" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="632" y="236" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#3a2e26">H100 Ridge: 295.22</text>
 
             <!-- Bars -->
             <!-- M=1: 0.999 -> x=223 (width=33) -->
-            <text x="180" y="79" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">M = 1 (Decode)</text>
-            <rect x="190" y="63" width="33" height="22" fill="#B85A30" rx="3"/>
-            <text x="231" y="79" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#B85A30">0.999 FLOP/B  [1]</text>
+            <text x="180" y="79" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 1 (Decode)</text>
+            <rect x="190" y="63" width="33" height="22" fill="#9a4a22" rx="3"/>
+            <text x="231" y="79" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a4a22">0.999 FLOP/B  [1]</text>
 
             <!-- M=32: 31.42 -> x=471 (width=281) -->
-            <text x="180" y="119" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">M = 32 (Batch Decode)</text>
-            <rect x="190" y="103" width="281" height="22" fill="#C85A32" rx="3"/>
-            <text x="479" y="119" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#C85A32">31.42 FLOP/B  [2]</text>
+            <text x="180" y="119" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 32 (Batch Decode)</text>
+            <rect x="190" y="103" width="281" height="22" fill="#9a4a22" rx="3"/>
+            <text x="479" y="119" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a4a22">31.42 FLOP/B  [2]</text>
 
             <!-- M=512: 394.82 -> log=2.596 -> x=190 + (2.796/3.5)*580 = 653 (width=463) -->
-            <text x="180" y="159" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">M = 512 (Prefill)</text>
-            <rect x="190" y="143" width="463" height="22" fill="#1E7A6D" rx="3"/>
-            <text x="661" y="159" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#1E7A6D">394.82 FLOP/B</text>
+            <text x="180" y="159" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 512 (Prefill)</text>
+            <rect x="190" y="143" width="463" height="22" fill="#8f7d69" rx="3"/>
+            <text x="661" y="159" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f7d69">394.82 FLOP/B</text>
 
             <!-- M=4096: 1213.89 -> log=3.084 -> x=190 + (3.284/3.5)*580 = 734 (width=544) -->
-            <text x="180" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">M = 4096 (Training)</text>
-            <rect x="190" y="183" width="544" height="22" fill="#1E7A6D" rx="3"/>
-            <text x="742" y="199" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#1E7A6D">1213.89  [3]</text>
+            <text x="180" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 4096 (Training)</text>
+            <rect x="190" y="183" width="544" height="22" fill="#8f7d69" rx="3"/>
+            <text x="742" y="199" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f7d69">1213.89  [3]</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
@@ -696,41 +696,41 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HSDP vs FSDP Memory and Communication Chart">
-            <rect x="0" y="0" width="820" height="240" fill="#FFFFFF"/>
+            <rect x="0" y="0" width="820" height="240" fill="#fbf7f0"/>
             <!-- Left Panel: Static Memory (GB) -->
-            <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Static Memory per GPU (80 GB Limit)</text>
+            <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Static Memory per GPU (80 GB Limit)</text>
             <!-- 80 GB limit line: max=120GB -> width=260; x0=110; 80GB = 110 + (80/120)*260 = 283 -->
-            <line x1="283" y1="42" x2="283" y2="195" stroke="#B85A30" stroke-width="2" stroke-dasharray="5,4"/>
-            <text x="283" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#B85A30">80 GB HBM Cap</text>
+            <line x1="283" y1="42" x2="283" y2="195" stroke="#9a4a22" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="283" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">80 GB HBM Cap</text>
 
-            <text x="102" y="72" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1C1917">DDP (64)</text>
-            <rect x="110" y="56" width="243" height="22" fill="#B85A30" rx="3"/>
-            <text x="359" y="72" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#B85A30">112.0 GB (OOM)</text>
+            <text x="102" y="72" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">DDP (64)</text>
+            <rect x="110" y="56" width="243" height="22" fill="#9a4a22" rx="3"/>
+            <text x="359" y="72" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">112.0 GB (OOM)</text>
 
-            <text x="102" y="118" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1C1917">FSDP (64)</text>
-            <rect x="110" y="102" width="6" height="22" fill="#C85A32" rx="2"/>
-            <text x="124" y="118" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1C1917">1.75 GB</text>
+            <text x="102" y="118" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">FSDP (64)</text>
+            <rect x="110" y="102" width="6" height="22" fill="#9a4a22" rx="2"/>
+            <text x="124" y="118" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2b2622">1.75 GB</text>
 
-            <text x="102" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1C1917">HSDP (8&times;8)</text>
-            <rect x="110" y="148" width="31" height="22" fill="#1E7A6D" rx="3"/>
-            <text x="149" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1E7A6D">14.0 GB (Fits!)</text>
+            <text x="102" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">HSDP (8&times;8)</text>
+            <rect x="110" y="148" width="31" height="22" fill="#8f7d69" rx="3"/>
+            <text x="149" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">14.0 GB (Fits!)</text>
 
             <!-- Divider -->
             <line x1="435" y1="20" x2="435" y2="215" stroke="#E5DDD0" stroke-width="1.5"/>
 
             <!-- Right Panel: Comm Wait (ms) -->
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Per-Step Collective Wait (ms)</text>
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Per-Step Collective Wait (ms)</text>
 
-            <text x="530" y="88" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1C1917">FSDP-64 (IB)</text>
-            <rect x="538" y="72" width="230" height="26" fill="#B85A30" rx="3"/>
-            <text x="653" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#FFFFFF">840.0 ms</text>
+            <text x="530" y="88" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">FSDP-64 (IB)</text>
+            <rect x="538" y="72" width="230" height="26" fill="#9a4a22" rx="3"/>
+            <text x="653" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#fbf7f0">840.0 ms</text>
 
-            <text x="530" y="142" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1C1917">HSDP-8&times;8</text>
-            <rect x="538" y="126" width="32" height="26" fill="#1E7A6D" rx="3"/>
-            <text x="578" y="143" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1E7A6D">116.67 ms (7.20x faster)</text>
+            <text x="530" y="142" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">HSDP-8&times;8</text>
+            <rect x="538" y="126" width="32" height="26" fill="#8f7d69" rx="3"/>
+            <text x="578" y="143" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">116.67 ms (7.20x faster)</text>
 
-            <rect x="538" y="172" width="245" height="32" fill="#F5EFE6" stroke="#E5DDD0" rx="5"/>
-            <text x="660" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2C221E">PP reshard=False: 14 GB vs 56 GB</text>
+            <rect x="538" y="172" width="245" height="32" fill="#ece4d5" stroke="#E5DDD0" rx="5"/>
+            <text x="660" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26">PP reshard=False: 14 GB vs 56 GB</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
@@ -781,38 +781,38 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline Bubble and Memory Comparison Chart">
-            <rect x="0" y="0" width="820" height="215" fill="#FFFFFF"/>
+            <rect x="0" y="0" width="820" height="215" fill="#fbf7f0"/>
             <!-- Bubble % Bars (left) -->
-            <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Idle Pipeline Bubble (%)</text>
+            <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Idle Pipeline Bubble (%)</text>
 
-            <text x="125" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">GPipe (33 slots)</text>
-            <rect x="135" y="52" width="218" height="24" fill="#B85A30" rx="3"/>
-            <text x="361" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#B85A30">27.27%</text>
+            <text x="125" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">GPipe (33 slots)</text>
+            <rect x="135" y="52" width="218" height="24" fill="#9a4a22" rx="3"/>
+            <text x="361" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">27.27%</text>
 
-            <text x="125" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">1F1B (33 slots)</text>
-            <rect x="135" y="98" width="218" height="24" fill="#C85A32" rx="3"/>
-            <text x="361" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#C85A32">27.27%</text>
+            <text x="125" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">1F1B (33 slots)</text>
+            <rect x="135" y="98" width="218" height="24" fill="#9a4a22" rx="3"/>
+            <text x="361" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">27.27%</text>
 
-            <text x="125" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">Zero Bubble (25)</text>
-            <rect x="135" y="144" width="32" height="24" fill="#1E7A6D" rx="3"/>
-            <text x="175" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1E7A6D">4.0% (6.8x lower)</text>
+            <text x="125" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Zero Bubble (25)</text>
+            <rect x="135" y="144" width="32" height="24" fill="#8f7d69" rx="3"/>
+            <text x="175" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4.0% (6.8x lower)</text>
 
             <line x1="445" y1="18" x2="445" y2="195" stroke="#E5DDD0" stroke-width="1.5"/>
 
             <!-- Peak Activations (right) -->
-            <text x="630" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Peak Saved Activations (Microbatches)</text>
+            <text x="630" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Peak Saved Activations (Microbatches)</text>
 
-            <text x="550" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">GPipe O(M)</text>
-            <rect x="560" y="52" width="180" height="24" fill="#B85A30" rx="3"/>
-            <text x="748" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#B85A30">8</text>
+            <text x="550" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">GPipe O(M)</text>
+            <rect x="560" y="52" width="180" height="24" fill="#9a4a22" rx="3"/>
+            <text x="748" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">8</text>
 
-            <text x="550" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">1F1B O(P)</text>
-            <rect x="560" y="98" width="90" height="24" fill="#1E7A6D" rx="3"/>
-            <text x="658" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1E7A6D">4</text>
+            <text x="550" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">1F1B O(P)</text>
+            <rect x="560" y="98" width="90" height="24" fill="#8f7d69" rx="3"/>
+            <text x="658" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4</text>
 
-            <text x="550" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">ZB-V Schedule</text>
-            <rect x="560" y="144" width="90" height="24" fill="#1E7A6D" rx="3"/>
-            <text x="658" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1E7A6D">4 (Low Mem + 4% Bubble)</text>
+            <text x="550" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">ZB-V Schedule</text>
+            <rect x="560" y="144" width="90" height="24" fill="#8f7d69" rx="3"/>
+            <text x="658" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4 (Low Mem + 4% Bubble)</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
@@ -914,46 +914,46 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MoE Skew and EP Straggler Chart">
-            <rect x="0" y="0" width="820" height="225" fill="#FFFFFF"/>
+            <rect x="0" y="0" width="820" height="225" fill="#fbf7f0"/>
             <!-- Left: Aux-Free Skew -->
-            <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Router Max/Mean Skew (Lab 10)</text>
+            <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Router Max/Mean Skew (Lab 10)</text>
 
-            <text x="110" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">No Bias</text>
-            <rect x="120" y="58" width="220" height="24" fill="#B85A30" rx="3"/>
-            <text x="348" y="75" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#B85A30">4.00x (min 0.0)</text>
+            <text x="110" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">No Bias</text>
+            <rect x="120" y="58" width="220" height="24" fill="#9a4a22" rx="3"/>
+            <text x="348" y="75" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">4.00x (min 0.0)</text>
 
-            <text x="110" y="122" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">Aux-Free</text>
-            <rect x="120" y="105" width="93" height="24" fill="#1E7A6D" rx="3"/>
-            <text x="221" y="122" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1E7A6D">1.688x (min 19.0)</text>
+            <text x="110" y="122" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Aux-Free</text>
+            <rect x="120" y="105" width="93" height="24" fill="#8f7d69" rx="3"/>
+            <text x="221" y="122" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">1.688x (min 19.0)</text>
 
-            <rect x="65" y="152" width="305" height="44" fill="#F5EFE6" stroke="#E5DDD0" rx="6"/>
-            <text x="217" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#2C221E">Unshifted gate weights preserved = True</text>
+            <rect x="65" y="152" width="305" height="44" fill="#ece4d5" stroke="#E5DDD0" rx="6"/>
+            <text x="217" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3a2e26">Unshifted gate weights preserved = True</text>
             <text x="217" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">Zero proxy-loss gradient interference</text>
 
             <line x1="425" y1="18" x2="425" y2="205" stroke="#E5DDD0" stroke-width="1.5"/>
 
             <!-- Right: EP Received Tokens & Padding -->
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">EP Tokens &amp; Align-8 Padding (Lab 11)</text>
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Tokens &amp; Align-8 Padding (Lab 11)</text>
             <!-- Mean line at 32 tokens: x0=515, scale 1 token = 4.6px -> 32=147px -> x=662 -->
-            <line x1="662" y1="42" x2="662" y2="168" stroke="#2C221E" stroke-width="1.5" stroke-dasharray="4,3"/>
-            <text x="662" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#2C221E">Mean: 32.0</text>
+            <line x1="662" y1="42" x2="662" y2="168" stroke="#3a2e26" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="662" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3a2e26">Mean: 32.0</text>
 
-            <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#1C1917">Rank 0</text>
+            <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Rank 0</text>
             <rect x="515" y="50" width="221" height="18" fill="#E3C7B5" rx="2"/>
-            <rect x="515" y="50" width="143" height="18" fill="#1E7A6D" rx="2"/>
-            <text x="742" y="63" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#B85A30">31 &rarr; 48 (+54.8%)</text>
+            <rect x="515" y="50" width="143" height="18" fill="#8f7d69" rx="2"/>
+            <text x="742" y="63" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9a4a22">31 &rarr; 48 (+54.8%)</text>
 
-            <text x="507" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#1C1917">Rank 1</text>
-            <rect x="515" y="80" width="133" height="18" fill="#1E7A6D" rx="2"/>
-            <text x="655" y="93" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1C1917">29</text>
+            <text x="507" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Rank 1</text>
+            <rect x="515" y="80" width="133" height="18" fill="#8f7d69" rx="2"/>
+            <text x="655" y="93" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2b2622">29</text>
 
-            <text x="507" y="124" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#B85A30">Rank 2</text>
-            <rect x="515" y="110" width="161" height="18" fill="#B85A30" rx="2"/>
-            <text x="683" y="123" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#B85A30">35 (+9.38% straggler)</text>
+            <text x="507" y="124" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">Rank 2</text>
+            <rect x="515" y="110" width="161" height="18" fill="#9a4a22" rx="2"/>
+            <text x="683" y="123" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">35 (+9.38% straggler)</text>
 
-            <text x="507" y="154" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#1C1917">Rank 3</text>
-            <rect x="515" y="140" width="152" height="18" fill="#1E7A6D" rx="2"/>
-            <text x="674" y="153" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1C1917">33</text>
+            <text x="507" y="154" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Rank 3</text>
+            <rect x="515" y="140" width="152" height="18" fill="#8f7d69" rx="2"/>
+            <text x="674" y="153" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2b2622">33</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
@@ -985,9 +985,9 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WSD LR Schedule and Async DCP Stall Chart">
-            <rect x="0" y="0" width="820" height="210" fill="#FFFFFF"/>
+            <rect x="0" y="0" width="820" height="210" fill="#fbf7f0"/>
             <!-- Left: WSD Curve -->
-            <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Warmup-Stable-Decay (WSD) LR Multiplier</text>
+            <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Warmup-Stable-Decay (WSD) LR Multiplier</text>
             <!-- Axes -->
             <line x1="65" y1="165" x2="395" y2="165" stroke="#57504B" stroke-width="1.5"/>
             <line x1="65" y1="45" x2="65" y2="165" stroke="#57504B" stroke-width="1.5"/>
@@ -996,29 +996,29 @@
             <text x="58" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">0.1</text>
 
             <!-- Polyline: (65,165) -> warmup step 49 (95,110) -> stable start (125,53) -> stable end (315,53) -> decay end (385,154) -->
-            <polyline points="65,165 95,110 125,53 315,53 385,154" fill="none" stroke="#1E7A6D" stroke-width="3"/>
-            <circle cx="95" cy="110" r="4" fill="#B85A30"/>
-            <circle cx="220" cy="53" r="4" fill="#1E7A6D"/>
-            <circle cx="385" cy="154" r="4" fill="#B85A30"/>
-            <text x="102" y="114" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#B85A30">step 49: 0.5</text>
-            <text x="220" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#1E7A6D">step 500: 1.0 (Stable)</text>
-            <text x="380" y="143" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#B85A30">step 999: 0.1</text>
+            <polyline points="65,165 95,110 125,53 315,53 385,154" fill="none" stroke="#8f7d69" stroke-width="3"/>
+            <circle cx="95" cy="110" r="4" fill="#9a4a22"/>
+            <circle cx="220" cy="53" r="4" fill="#8f7d69"/>
+            <circle cx="385" cy="154" r="4" fill="#9a4a22"/>
+            <text x="102" y="114" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9a4a22">step 49: 0.5</text>
+            <text x="220" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#8f7d69">step 500: 1.0 (Stable)</text>
+            <text x="380" y="143" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9a4a22">step 999: 0.1</text>
 
             <line x1="435" y1="18" x2="435" y2="195" stroke="#E5DDD0" stroke-width="1.5"/>
 
             <!-- Right: Checkpoint Stall Overhead -->
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#2C221E">Checkpoint Stall Overhead (% Step Time)</text>
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Checkpoint Stall Overhead (% Step Time)</text>
 
-            <text x="530" y="82" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">Sync Save</text>
-            <rect x="540" y="66" width="210" height="24" fill="#B85A30" rx="3"/>
-            <text x="758" y="83" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#B85A30">7.5%</text>
+            <text x="530" y="82" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Sync Save</text>
+            <rect x="540" y="66" width="210" height="24" fill="#9a4a22" rx="3"/>
+            <text x="758" y="83" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">7.5%</text>
 
-            <text x="530" y="132" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1C1917">Async DCP</text>
-            <rect x="540" y="116" width="5" height="24" fill="#1E7A6D" rx="2"/>
-            <text x="553" y="133" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#1E7A6D">0.13% (57.7x lower)</text>
+            <text x="530" y="132" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Async DCP</text>
+            <rect x="540" y="116" width="5" height="24" fill="#8f7d69" rx="2"/>
+            <text x="553" y="133" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">0.13% (57.7x lower)</text>
 
-            <rect x="540" y="156" width="245" height="30" fill="#F5EFE6" stroke="#E5DDD0" rx="5"/>
-            <text x="662" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2C221E">PP vs non-PP token norm diff: 0.0</text>
+            <rect x="540" y="156" width="245" height="30" fill="#ece4d5" stroke="#E5DDD0" rx="5"/>
+            <text x="662" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26">PP vs non-PP token norm diff: 0.0</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
