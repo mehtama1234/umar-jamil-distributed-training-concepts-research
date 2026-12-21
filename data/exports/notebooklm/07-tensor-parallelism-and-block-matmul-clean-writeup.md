@@ -11,12 +11,12 @@ Split the first table by columns so each worker builds half of the middle result
 1. **What changed:** Pairs a column-parallel first linear layer (Shard(0) on weights) with a row-parallel second linear layer (Shard(1) on weights), and keeps norms and residuals sequence-sharded (Shard(1)) via AllGather and ReduceScatter.
 2. **Why it helps:** Column-parallel outputs already align with the row-parallel input dimension, so intermediate non-linearities (SiLU, attention heads) run locally with zero cross-GPU communication until the final Partial sum.
 3. **Why that matters:** Minimizes synchronous cross-GPU data movement per transformer block to one AllGather and one ReduceScatter (one AllReduce equivalent) while also eliminating duplicated norm/residual activations.
-4. **Simple picture:** Two accountants each price half the items on a shopping list (columns) and multiply by their half of the tax rates (rows), only calling each other once at the end to add their two subtotals.
+4. **Simple picture:** Two GPUs each multiply half the columns of the first table and half the rows of the second table locally, then wait just once per block to sum their two partial outputs over fast intra-box wires.
 5. **What would disprove it:** If you place Tensor Parallelism across slow inter-node InfiniBand links instead of intra-node NVLink, step latency will spike because every single layer waits on synchronous AllGather and ReduceScatter collectives.
 
 ## 3. Analogy & Where It Breaks
-- **Familiar example:** Two graders splitting a 100-question exam by grading questions 1-50 and 51-100 separately, computing their sub-scores locally, and adding their two subtotals once at the end.
-- **Where it breaks:** Graders do not have a sequence-parallel AllGather before grading or a backward pass that flips AllGather and ReduceScatter roles.
+- **Familiar example:** Two GPUs split a two-layer block by slicing the first weight table into left/right column halves and the second weight table into top/bottom row halves, so each GPU computes half the middle activation locally and sums only once at the end.
+- **Where it breaks:** This simplified two-table view omits sequence-parallel AllGather on layer norms and the backward pass where AllGather and ReduceScatter roles reverse.
 
 ## 4. Active-Recall Transfer Check
 - **Scenario:** A team configures TP=16 across two 8-GPU nodes connected by InfiniBand instead of keeping TP=8 inside one node and using DP=2 across nodes.

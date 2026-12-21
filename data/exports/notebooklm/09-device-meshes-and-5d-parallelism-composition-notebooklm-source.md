@@ -1,6 +1,6 @@
 # umar-jamil-distributed-training-concepts-research — Device Meshes & Multi-Dimensional Parallelism Composition
 
-# Deep Survey 09: Device Meshes & Multi-Dimensional Parallelism Composition
+# Deep Survey 09: Combining All Five Splitting Methods on One GPU Cluster (Device Meshes)
 
 - **Slug:** `09-device-meshes-and-5d-parallelism-composition`
 - **Primary Local Sources:**
@@ -14,62 +14,68 @@
 
 ---
 
-## 1. First-Principles Problem & Topology Constraints
+## 1. Plain-Language Problem & First-Principles Cause-and-Effect
 
-Scaling a transformer across hundreds or thousands of GPUs requires composing multiple parallelism axes simultaneously: Pipeline Parallelism (`pp`), Data Parallelism replication (`dp_replicate`), Data Parallelism sharding / FSDP (`dp_shard`), Context Parallelism (`cp`), Tensor Parallelism (`tp`), Expert Parallelism (`ep`), and Expert Tensor Parallelism (`etp`).
+Large training runs use five different ways to split work across GPUs at the same time:
+1. **Pipeline Parallelism (`pp`):** Different GPUs hold different layers.
+2. **Data Replication (`dp_replicate`):** Different server groups hold copies of the model and read different text batches.
+3. **Weight Sharding (`dp_shard`):** GPUs split each layer's weights and optimizer states into pieces.
+4. **Context Parallelism (`cp`):** GPUs split long documents along their word-piece (token) length.
+5. **Tensor Parallelism (`tp`):** GPUs split individual matrix multiplications inside each layer.
 
-In `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py`, `ParallelDims` enforces strict divisibility and product invariants over a flat `world_size`:
+On top of those five, sparse Mixture-of-Experts layers need **Expert Parallelism (`ep`)** and **Expert Tensor Parallelism (`etp`)** so different GPUs hold different experts.
 
-1. **Global Product Invariant:**
+This hits a hard **`boundary_constraint`**: all of these splitting counts must multiply together cleanly to match the exact number of GPUs (`world_size`), and every tensor's size must divide evenly without ragged leftovers. If even one number fails to divide evenly—or if a fast-talking split is placed across slow inter-server cables instead of fast intra-server wires—the run either crashes immediately or slows down by $5\times$ to $10\times$.
+
+---
+
+## 2. Verified Local Implementation Details (`torchfeather`)
+
+In `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py`, `ParallelDims` enforces four exact divisibility rules over `world_size`:
+1. **Total GPU Count Rule:**
    `dp_replicate * dp_shard * cp * tp * pp == world_size`
-   (If `dp_shard == -1`, it is inferred as `world_size // (dp_replicate * cp * tp * pp)`.)
-2. **Sequence Length Divisibility Boundary (`seq_len_divisor`):**
-   `seq_len % (tp * cp * 2) == 0` (enforced in `parallelize_deepseekv3` in `parallelize.py`), because Sequence Parallelism shards along `seq_len` by `tp` and Context Parallelism with load balancing splits sequences into `2 * cp` chunks.
-3. **Attention Head Divisibility Boundary:**
-   `n_heads % tp == 0` (enforced in `parallelize_deepseekv3`), preventing ragged head shards across TP ranks.
-4. **Sparse MoE Mesh Borrowing Invariant (when `ep > 1`):**
+   (If `dp_shard == -1`, it is computed as `world_size // (dp_replicate * cp * tp * pp)`.)
+   For example, on `64` GPUs with `pp = 2, dp_replicate = 2, dp_shard = 2, cp = 2, tp = 4`: $2 \times 2 \times 2 \times 2 \times 4 = 64$.
+2. **Sequence Length Rule (`seq_len_divisor`):**
+   `seq_len % (tp * cp * 2) == 0` (checked in `parallelize_deepseekv3` in `parallelize.py`). With `tp = 4` and `cp = 2`, `seq_len` must be a multiple of $4 \times 2 \times 2 = 16$, because Sequence Parallelism splits by `tp` and load-balanced Context Parallelism splits each sequence into `2 * cp` chunks. Any sequence length not divisible by `16` is rejected.
+3. **Attention Head Rule:**
+   `n_heads % tp == 0` (checked in `parallelize_deepseekv3`), so every GPU gets an equal whole number of attention heads.
+4. **Expert Borrowing Rule (when `ep > 1`):**
+   Expert layers borrow GPUs from `dp_shard`, `cp`, and `tp` while keeping the total product unchanged:
+   `dp_shard * cp * tp == efsdp * ep * etp` (for instance, $2 \times 2 \times 4 = 16$).
    `etp` must equal either `tp` or `1`:
-   - If `etp == tp`: `ep % cp == 0` and `(dp_shard * cp) % ep == 0` (EP borrows all `cp` and part of `dp_shard`).
-   - If `etp == 1`: `ep % (cp * tp) == 0` and `(dp_shard * cp * tp) % ep == 0` (EP borrows all `cp`, all `tp`, and part of `dp_shard`).
+   - If `etp == tp` (here `4`): `ep` must divide `dp_shard * cp` and be a multiple of `cp`. With `ep = 2`, `efsdp = 16 // (2 * 4) = 2`.
+   - If `etp == 1`: `ep` must divide `dp_shard * cp * tp` and be a multiple of `cp * tp`. With `ep = 16`, `efsdp = 16 // (16 * 1) = 1`.
+
+**Four Views of the Same GPUs (`ParallelDims.build_mesh()`):**
+Instead of creating separate disconnected GPU lists, `build_mesh()` reshapes the 1D list of all GPUs into synchronized multi-dimensional grids:
+- `dataloading_mesh`: `("pp", "batch", "cp", "tp")` where `batch = dp_replicate * dp_shard` — ensures GPUs working on the same document slice read the same text batch, and `loss_mesh` (`("batch", "cp")`) sums valid tokens globally.
+- `dense_mesh`: `("pp", "dp_replicate", "fsdp", "tp")` where `fsdp = dp_shard * cp` — lets dense layers shard weights across both `dp_shard` and `cp` (`dense_fsdp_degree = 4` in our example).
+- `sparse_mesh`: `("pp", "dp_replicate", "efsdp", "ep", "etp")` — lets expert layers trade `tp` and `cp` GPUs for `ep` GPUs.
+Axes of size `1` use a `"fake"` no-op group, except `"fsdp"` (always kept real so mixed-precision rules apply) and `"efsdp"` when `ep > 1`.
+
+**Strict Order of Application (`parallelize_deepseekv3` in `parallelize.py` and `apply_fsdp` in `model_parallel.py`):**
+1. Apply Tensor + Sequence Parallelism on `tp_mesh` (innermost, fastest intra-node NVLink wires). Attention projections split by head; shared compressed projections (`wkv_a`, `wq_a`, `kv_norm`, `q_norm`) stay unsplit (`NoParallel(use_local_output=False)`).
+2. Apply Expert Parallelism (`ep` / `etp`, plus `ReordererSequenceParallel` on `tp_mesh` when `etp_enabled=False`).
+3. Apply Activation Checkpointing and `torch.compile` per transformer block (`fullgraph=False` on MoE blocks because token counts vary per step).
+4. Apply FSDP / HSDP: dense modules and `router` / `shared_experts` shard over `dp_mesh`; routed `GroupedExperts` shard over `dp_replicate_efsdp_mesh` (switching from `Shard(0)` to `Shard(1)` if `efsdp_degree > num_local_experts` so no GPU gets an empty shard). When `pp_enabled=True`, `reshard_after_forward` defaults to `False`.
 
 ---
 
-## 2. Orthogonal DeviceMesh Views in `ParallelDims.build_mesh()`
+## 3. Three-Lens Reality Check & Gap Diagnosis
 
-Rather than building ad-hoc `ProcessGroup` lists, `ParallelDims.build_mesh()` initializes a 1D `"world"` `DeviceMesh` and unflattens it into **four synchronized multi-dimensional views** over the exact same physical ranks:
-
-| Mesh View | Axes & Degrees | Purpose |
-| :--- | :--- | :--- |
-| `dataloading_mesh` | `("pp", "batch", "cp", "tp")` where `batch = dp_replicate * dp_shard` | Ensures ranks with identical `(batch, cp)` coordinates load identical data batches, while `loss_mesh` flattens `("batch", "cp")` for global valid-token and loss reductions. |
-| `dense_mesh` | `("pp", "dp_replicate", "fsdp", "tp")` where `fsdp = dp_shard * cp` | Maps FSDP (`fully_shard`) across `fsdp = dp_shard * cp` (or HSDP across `["dp_replicate", "fsdp"]`) so context-parallel ranks also shard parameters. |
-| `sparse_mesh` | `("pp", "dp_replicate", "efsdp", "ep", "etp")` where `efsdp = (dp_shard * cp * tp) // (etp * ep)` | Allows MoE experts to borrow parallelism degrees from `dp_shard`, `cp`, and `tp` while keeping `dp_shard * cp * tp == efsdp * ep * etp`. |
-
-Axes of size `1` are overridden with `"fake"` backend (except `"fsdp"`, which is always kept real so `fully_shard()` can apply `MixedPrecisionPolicy` even at degree 1, and `"efsdp"` whenever `ep > 1`).
+| Lens | Verified Finding |
+| :--- | :--- |
+| **Academia** | Multi-dimensional parallelism is a constrained grid-partitioning problem where integer divisibility, group alignment, and per-GPU memory budgets act as hard boundary conditions. |
+| **Industrial Research Labs** | 5D `DeviceMesh` composition (`pp x dp_replicate x dp_shard x cp x tp` plus `ep/etp` borrowing) lets frontier sparse-expert models scale to thousands of GPUs without duplicating weights or leaving ranks idle. |
+| **Industry Production** | Placing `tp` across slow inter-server cables instead of intra-server NVLink, or forgetting `seq_len % (2 * cp * tp) == 0`, causes immediate crashes or $5\times$–$10\times$ slowdowns. |
+| **Gap Diagnosis** | Describing each parallelism method in isolation hides how they constrain each other: `fsdp` must absorb `cp`, `ep` must borrow cleanly from `dp_shard * cp * tp`, and `pp` must disable per-microbatch FSDP resharding. |
 
 ---
 
-## 3. SOTA 5D DeviceMesh Topology Mapping & Application Order
+## 4. Falsifiable Disproof Test
 
-In `parallelize.py` (`parallelize_deepseekv3`) and `model_parallel.py` (`apply_fsdp`), parallelism is applied in a strict compositional order so inner collectives align with faster intra-node interconnects (NVLink) and outer collectives align with inter-node fabrics (InfiniBand/RoCE):
-
-1. **Non-MoE Tensor Parallelism + Sequence Parallelism (`apply_non_moe_tp`):**
-   Applied on `tp_mesh` (innermost dimension, fastest intra-node links). Norms (`attention_norm`, `ffn_norm`, `norm`) use `SequenceParallel()`, attention projections use `ColwiseParallel` / `RowwiseParallel`, and MLA latent projections (`wkv_a`, `wq_a`, `kv_norm`, `q_norm`) use `NoParallel(use_local_output=False)` because they are not per-head.
-2. **MoE Expert Parallelism / ETP (`apply_moe_ep_tp`):**
-   Applied on `ep_mesh` or `["ep", "etp"]` (plus `ReordererSequenceParallel` on `tp_mesh` when `etp_enabled=False`).
-3. **Activation Checkpointing & `torch.compile`:**
-   Applied per `TransformerBlock` (with `fullgraph=False` on MoE blocks due to dynamic token counts).
-4. **FSDP / HSDP (`apply_fsdp`):**
-   - Dense modules and non-routed MoE components (`router`, `shared_experts`) shard over `dp_mesh` (`["dp_replicate", "fsdp"]` for HSDP or `"fsdp"`).
-   - Routed `GroupedExperts` shard over `dp_replicate_efsdp_mesh` (`["dp_replicate", "efsdp"]` or `"efsdp"`). When `efsdp_degree > num_local_experts`, `model_parallel.py` shards along dim 1 instead of dim 0 so no EFSDP rank receives an empty shard.
-   - When `pp_enabled=True`, `reshard_after_forward` defaults to `False` to avoid expensive per-microbatch `AllGather` collectives.
-
----
-
-## 4. 3-Lens Triangulation
-
-- **Academia:** Multi-dimensional parallelism is a constrained tensor-factorization and graph-partitioning problem where divisibility, collective group alignment, and activation/weight memory budgets form hard boundary conditions.
-- **Industrial Lab:** 5D `DeviceMesh` composition (`PP x DP_replicate x DP_shard x CP x TP` with `EP/ETP` borrowing) lets frontier models (e.g., DeepSeek-V3) scale sparse MoE + dense attention without duplicating weights or wasting ranks.
-- **Industry Production:** Misaligned mesh ordering (e.g., placing `TP` across InfiniBand instead of NVLink, or forgetting `seq_len % (2 * cp * tp) == 0`) causes immediate collective stalls, ragged-tensor crashes, or 5–10x step-time regressions.
+On a 64-GPU cluster (`pp=2, dp_replicate=2, dp_shard=2, cp=2, tp=4`), test (1) a sequence length not divisible by `tp * cp * 2 = 16` (such as `seq_len = 24`), and (2) both expert configurations (`etp=4, ep=2 -> efsdp=2` and `etp=1, ep=16 -> efsdp=1`). If `seq_len = 24` passes without failing the divisibility boundary, or if `efsdp * ep * etp` fails to equal `dp_shard * cp * tp = 16`, the boundary explanation is falsified.
 
 ---
 
@@ -86,12 +92,12 @@ You arrange all workers on a single grid so each direction uses the right speed 
 1. **What changed:** ParallelDims builds one flat world grid and unflatten-maps it into four synchronized multi-dimensional DeviceMesh views (dataloading, loss, dense, and sparse) with strict divisibility checks.
 2. **Why it helps:** Each collective operation stays on its own orthogonal axis, placing heavy tensor-slice traffic on fast intra-node links and rare gradient or stage handoffs on slower inter-node links while sharing ranks safely.
 3. **Why that matters:** Removes the boundary constraint where mismatched group sizes, ragged sequence splits, or cross-node tensor collectives stall or crash multi-GPU runs.
-4. **Simple picture:** A factory floor where desks are numbered by aisle, table, and seat so neighbors pass heavy parts across the table while supervisors only walk between aisles once per shift.
+4. **Simple picture:** Sixty-four GPUs are indexed by box and slot so frequent per-layer syncs travel only across short intra-box wires, while infrequent stage and batch-end syncs cross inter-box cables.
 5. **What would disprove it:** If placing tensor parallelism across slow inter-node links or using a sequence length not divisible by tp * 2 * cp ran at the same speed without shape or collective errors, topology alignment and divisibility boundaries would not matter.
 
 ## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** A kitchen brigade organizing cooks by station, shift, and dish so two cooks sharing one cutting board talk constantly while the head chef only checks in between courses.
-- **Where the analogy breaks:** Cooks can improvise when an odd number of carrots arrives, whereas distributed tensor kernels require exact integer divisibility across every mesh axis.
+- **Familiar situation:** A 64-GPU cluster maps 8-way width and sequence splits onto fast intra-box wires while placing 2-way stage handoffs and data-copy syncs onto slower inter-box cables, keeping both standard and specialist layer products equal to 64.
+- **Where the analogy breaks:** This simplified grid layout omits that sequence length must be an exact multiple of tp * 2 * cp and that specialist layers re-map the same 64 GPUs into an independent (efsdp, ep, etp) view.
 - **Boundary / counterexample:** Breaks whenever world_size, attention head count, or sequence length violates exact divisibility, or when efsdp_degree exceeds local experts without switching FSDP sharding from dim 0 to dim 1.
 - **Transfer puzzle:** A warehouse team of 16 packers splits orders by aisle (2), shelf (2), and bin (4), with each bin worker needing an even pair of items per box. *What happens if an order arrives with 10 items instead of a multiple of 16, or if bin partners are placed in separate buildings?*
   - *Strong answer:* Predicts both failures: 10 items violate the exact divisibility boundary leaving uneven or crashed splits, and placing high-frequency bin partners across buildings forces heavy chatter over slow links.

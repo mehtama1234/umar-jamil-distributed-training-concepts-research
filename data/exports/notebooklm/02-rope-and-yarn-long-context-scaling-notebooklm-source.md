@@ -1,6 +1,6 @@
 # umar-jamil-distributed-training-concepts-research — RoPE & YaRN Long-Context Extension
 
-# Deep Survey 02: RoPE & YaRN Long-Context Extension
+# Deep Survey 02: Extending Text Length Beyond Training Limits (RoPE and YaRN)
 
 - **Slug:** `02-rope-and-yarn-long-context-scaling`
 - **Primary Local Sources:**
@@ -13,40 +13,61 @@
 
 ---
 
-## 1. Verified Local Implementation Details (`torchfeather`)
+## 1. Plain-Language Problem & First-Principles Cause-and-Effect
 
-In `raw-material/torchfeather/torchfeather/model/rope.py`, Rotary Position Embeddings (RoPE) and YaRN context extension are implemented in two functions:
+A language model needs to know the order of words in a sentence. To encode position without adding extra lookup tables, the model pairs up the numbers inside each token's vector and rotates each pair by an angle. That method is called **Rotary Position Embedding (RoPE)**.
 
-1. **`precompute_freqs_cis(args: DeepSeekV3ModelArgs)` (`rope.py` lines 8–58):**
-   - Base inverse frequencies (`line 40`):
-     `freqs = 1.0 / (base ** (torch.arange(0, dim, 2, dtype=torch.float32) / dim))` where `dim = args.qk_rope_head_dim` (64) and `base = args.rope_theta` (`10000.0`).
-   - **YaRN NTK-by-parts Frequency Partitioning (`lines 43–48`):** When `seqlen > args.original_seq_len` (e.g., `16384 > 4096`), `find_correction_range(beta_fast=32, beta_slow=1, dim, base, original_seq_len)` computes the wavelength boundary indices `(low, high)` where:
+Each pair $i$ rotates at a different speed $\theta_i$:
+- **Fast pairs** spin many full $360^\circ$ ($2\pi$ radian) circles over a short span of text, so they tell the model whether two words are right next to each other.
+- **Slow pairs** turn less than one full circle across the entire training text length $L_{\text{orig}}$ (for example, `4096` tokens), so they tell the model which broad section of the document a word belongs to.
+
+This creates a hard **`boundary_constraint`**: during initial training up to length $L_{\text{orig}}$, slow pairs only ever see angles inside the range $[0,\; L_{\text{orig}} \cdot \theta_i]$. If you later feed the model a longer text (such as `16384` tokens), slow pairs rotate into larger angles the model has never seen during training, and its predictions break down.
+
+If you try to fix this by slowing down *all* pairs by the same factor (uniform position scaling), slow pairs stay inside their trained angle range, **but fast pairs slow down too**. Neighboring words suddenly appear closer together in angle than they really are, blurring local grammar and word order.
+
+**YaRN** ("Yet another RoPE extensioN") solves this by splitting the pairs into three frequency bands:
+1. **Fast pairs** (which already completed $\ge 32$ full circles inside `original_seq_len`) are left untouched (`scale = 1.0`), preserving sharp local word-order resolution.
+2. **Slow pairs** (which completed $< 1$ full circle inside `original_seq_len`) are slowed down by `1 / rope_factor` (`1 / 40 = 0.025`), keeping their maximum angle inside the trained boundary.
+3. **Middle pairs** blend smoothly along a linear ramp between untouched and slowed down.
+
+Finally, when texts grow longer, each token compares itself to more tokens, which spreads attention weights too thinly. Multiplying the attention score scale by `mscale * mscale` sharpens the focus back to normal.
+
+---
+
+## 2. Verified Local Implementation Details (`torchfeather`)
+
+In `raw-material/torchfeather/torchfeather/model/rope.py` and `model_args.py` (lines 31–37):
+
+1. **`precompute_freqs_cis(args: DeepSeekV3ModelArgs)` (`rope.py`, lines 8–58):**
+   - Computes the base rotation speeds (`line 40`):
+     `freqs = 1.0 / (base ** (torch.arange(0, dim, 2, dtype=torch.float32) / dim))`
+     with `dim = args.qk_rope_head_dim` (`64`, meaning 32 angle pairs) and `base = args.rope_theta` (`10000.0`).
+   - **Three-band frequency split (`lines 43–48`):** When `seqlen > args.original_seq_len` (for example, `16384 > 4096`), `find_correction_range(beta_fast=32, beta_slow=1, dim, base, original_seq_len)` computes the pair indices `(low, high)` using:
      $$\text{find\_correction\_dim}(r) = \frac{d \cdot \ln(L_{\text{orig}} / (2\pi r))}{2 \ln(\text{base})}.$$
-     A linear ramp `smooth = 1 - linear_ramp_factor(low, high, dim // 2)` blends unscaled high-frequency bands (`freqs * smooth`) with linearly interpolated low-frequency bands (`(freqs / factor) * (1 - smooth)`), where `factor = args.rope_factor` (`40`).
-   - Complex exponentials (`lines 51–58`): `freqs = torch.outer(t, freqs)`, `freqs_cis = torch.polar(torch.ones_like(freqs), freqs)`.
-2. **`apply_rotary_emb(x, freqs_cis)` (`rope.py` lines 61–66):**
-   - Casts `x` to `float32`, pairs adjacent channels into complex numbers via `torch.view_as_complex`, multiplies elementwise by `freqs_cis`, and converts back to `x.dtype` via `torch.view_as_real(...).flatten(3)`.
-3. **Attention Temperature Scaling (`model.py` lines 51–53):**
-   - When `max_seq_len > original_seq_len`, `mscale = 0.1 * model_args.mscale * math.log(model_args.rope_factor) + 1.0`, and `self.softmax_scale = self.softmax_scale * mscale * mscale`, counteracting attention entropy growth at extended lengths.
+     With `dim = 64`, `base = 10000.0`, and `original_seq_len = 4096`, this yields `low = 10` and `high = 23`.
+     A ramp `smooth = 1 - linear_ramp_factor(low, high, dim // 2)` blends unscaled fast speeds (`freqs * smooth`) with scaled slow speeds (`(freqs / factor) * (1 - smooth)`), where `factor = args.rope_factor` (`40`).
+   - Builds unit-length 2D rotation vectors (`lines 51–58`): `freqs = torch.outer(t, freqs)`, `freqs_cis = torch.polar(torch.ones_like(freqs), freqs)`.
+2. **`apply_rotary_emb(x, freqs_cis)` (`rope.py`, lines 61–66):**
+   - Converts `x` to 32-bit floating point (`float32`), groups adjacent numbers into 2D pairs (`torch.view_as_complex`), multiplies by `freqs_cis` to rotate each pair, and converts back to `x.dtype` (`torch.view_as_real(...).flatten(3)`).
+3. **Attention Score Sharpening (`model.py`, lines 51–53):**
+   - When `max_seq_len > original_seq_len`, computes `mscale = 0.1 * model_args.mscale * math.log(model_args.rope_factor) + 1.0` (with `mscale = 1.0` and `rope_factor = 40`, this gives `1.3689`), and multiplies `self.softmax_scale` by `mscale * mscale` to prevent attention scores from flattening out over long texts.
 
 ---
 
-## 2. Three-Lens Triangulation & Gap Diagnosis
+## 3. Three-Lens Reality Check & Gap Diagnosis
 
-| Lens | Core Signal |
+| Lens | Verified Finding |
 | :--- | :--- |
-| **Academia** | RoPE encodes relative offset $m - n$ as a 2D rotation $R_\theta^{m-n}$ in the dot product $\langle R_\theta^m q, R_\theta^n k \rangle$. Extrapolating $m - n$ beyond the pretrained boundary $L_{\text{orig}}$ pushes low-frequency phases into unseen angles and blurs high-frequency local resolution if all frequencies are stretched uniformly. |
-| **Industrial Research Labs** | YaRN ("Yet another RoPE extensioN") splits the spectrum into three zones using `beta_fast = 32` and `beta_slow = 1`: high-frequency dimensions (many rotations inside $L_{\text{orig}}$) stay unscaled to preserve local token precision, low-frequency dimensions (fewer than 1 full rotation inside $L_{\text{orig}}$) are scaled by `1 / rope_factor`, and middle dimensions ramp smoothly, paired with `mscale` temperature adjustment. |
-| **Industry Production** | Long-context serving (16K–128K+ tokens) relies on post-training YaRN extension to avoid quadratic pretraining costs at full context, while keeping `qk_rope_head_dim` small (64 in `DeepSeekV3ModelArgs`) and decoupled from compressed KV latents. |
-| **Gap Diagnosis** | Naive linear position interpolation ($t \to t / s$) compresses *every* frequency equally, destroying fine-grained local token ordering; conversely, unscaled RoPE fails catastrophically past $L_{\text{orig}}$ because unseen phase angles violate the pretrained boundary constraint. |
+| **Academia** | Rotating query and key vectors by $R_\theta^m$ and $R_\theta^n$ makes their dot product depend only on the relative distance $m - n$ ($R_\theta^{m-n}$). Pushing $m - n$ past $L_{\text{orig}}$ forces slow pairs into unseen angles, while compressing all pairs equally blurs small $m - n$ differences. |
+| **Industrial Research Labs** | YaRN partitions the 32 angle pairs using `beta_fast = 32` and `beta_slow = 1`: fast pairs stay at `1.0x` speed, slow pairs scale by `1 / 40 = 0.025x`, middle pairs ramp smoothly, and `mscale` restores score sharpness. |
+| **Industry Production** | Teams pretrain at shorter lengths (such as `4096`) to avoid paying quadratic attention costs early, then apply YaRN post-training extension to reach `16384`–`128K+` tokens while keeping the rotated slice small (`qk_rope_head_dim = 64`). |
+| **Gap Diagnosis** | Uniformly dividing all positions by $4$ keeps slow angles inside the trained range, but destroys the model's ability to tell adjacent tokens apart; unscaled RoPE keeps local precision, but fails past `original_seq_len` because slow angles cross their trained boundary. |
 
 ---
 
-## 3. First-Principles Mechanism & Fundamental Limit
+## 4. Falsifiable Disproof Test
 
-- **Fundamental Limit:** `boundary_constraint` — a model pretrained up to `original_seq_len` has only observed phase angles $\theta_i \cdot \Delta$ inside $[0, L_{\text{orig}} \cdot \theta_i]$ for slow frequencies ($\theta_i < 2\pi / L_{\text{orig}}$). Crossing $L_{\text{orig}}$ breaches that angular boundary.
-- **Why YaRN Works:** High-frequency pairs already complete $\ge 32$ full $2\pi$ cycles within `original_seq_len`, so their angles are already densely sampled; leaving them unscaled preserves local syntax. Low-frequency pairs complete $< 1$ cycle, so scaling them by `1 / rope_factor` keeps their total phase sweep inside the pretrained boundary.
-- **Disproof Test:** Evaluate perplexity and needle-in-a-haystack retrieval at $4\times L_{\text{orig}}$ after brief fine-tuning comparing (a) unscaled RoPE, (b) uniform linear interpolation, and (c) YaRN (`beta_fast=32, beta_slow=1` + `mscale`); if uniform scaling matches YaRN on local copy/syntax tasks or unscaled RoPE does not degrade past $L_{\text{orig}}$, the frequency-partitioned boundary explanation fails.
+Measure prediction error and exact-phrase retrieval at $4 \times L_{\text{orig}}$ (`16,384` tokens) after short fine-tuning under three setups: (a) unscaled RoPE, (b) uniform scaling on all pairs, and (c) YaRN (`beta_fast=32, beta_slow=1` plus `mscale`). If uniform scaling matches YaRN on local word-copying tasks, or if unscaled RoPE does not lose accuracy past `4096` tokens, then the frequency-band boundary explanation is wrong.
 
 ---
 
@@ -63,12 +84,12 @@ Position tracking works like a set of clock hands that spin at different speeds 
 1. **What changed:** Added NTK-by-parts frequency-band partitioning (find_correction_range + linear_ramp_factor) and softmax temperature scaling (mscale) in precompute_freqs_cis and Attention.__init__.
 2. **Why it helps:** Dividing slow frequencies by rope_factor keeps their total phase rotation inside the pretrained range, while leaving fast frequencies unscaled preserves fine-grained local token spacing.
 3. **Why that matters:** A model pretrained up to original_seq_len has never seen phase angles beyond that boundary on low-frequency dimensions, causing attention scores to collapse past the limit.
-4. **Simple picture:** On a watch with a second hand and a 12-hour hand, if a race lasts 48 hours instead of 12, you slow down the hour hand by 4x so it stays within one familiar dial turn, while keeping the second hand normal so you can still time sprints.
+4. **Simple picture:** Position tracking uses fast-turning pairs for nearby word order and slow-turning pairs for whole-document distance; stretching only the slow pairs keeps 16K-word turns inside the 4K-word range without blurring adjacent words.
 5. **What would disprove it:** Compare needle-in-a-haystack retrieval and local copy accuracy at 4x original_seq_len between uniform linear scaling and YaRN; if uniform scaling matches YaRN on local syntax without extra training, selective band stretching is unnecessary.
 
 ## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** Adapting a 12-hour analog clock to track a 48-hour trip by gearing down only the hour hand while keeping the minute and second hands running at normal speed.
-- **Where the analogy breaks:** A real clock has discrete gears with fixed ratios, whereas RoPE uses a continuous ramp across 32 frequency pairs plus an attention temperature multiplier (mscale) to keep dot-product sharpness.
+- **Familiar situation:** When a model trained on 4,096-word texts is given 16,384 words, slowing only the long-range position angles by 4x keeps them inside the trained turn range while leaving short-range word-spacing angles untouched.
+- **Where the analogy breaks:** This simplified view omits the smooth ramp across 32 frequency pairs and the attention temperature multiplier (mscale) needed to keep dot-product sharpness steady.
 - **Boundary / counterexample:** Extending context without any brief fine-tuning or exceeding extreme rope_factor values still degrades retrieval because intermediate frequency bands and attention entropy shift slightly.
 - **Transfer puzzle:** A surveyor has a fine-toothed ruler for millimeters and a long tape for kilometers, and must map a 4x larger city without printing new tools. *If the surveyor shrinks both tools by 4x instead of only re-labeling the kilometer tape, what breaks first and why?*
   - *Strong answer:* Predicts fine millimeter measurements blur because the fine-toothed ruler was needlessly compressed, whereas re-labeling only the kilometer tape keeps local precision intact while staying within the long-range boundary.
