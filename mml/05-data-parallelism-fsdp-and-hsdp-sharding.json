@@ -4,28 +4,28 @@
   "kind": "course_lecture",
   "domain_id": "umar-jamil-distributed-training",
   "title": "Data Parallelism, FSDP & HSDP Sharding",
-  "question_and_purpose": "How can a team of workers train a model that is too big for any single worker's desk, without spending all their time passing parts back and forth?",
+  "question_and_purpose": "How can a cluster of GPUs train a model that is too big for any single chip's memory, without spending all their time passing weights over slow cables?",
   "prior_understanding": "unknown",
   "everyday_words": [
     "split",
     "share",
-    "desk",
+    "box",
     "fetch",
     "fast",
     "link"
   ],
-  "layer_1_plain_answer": "Each worker keeps only a small split of the model on their desk and borrows missing pieces right before each step. Once that step ends, they drop the borrowed pieces and share only their updates. If the link between desks is slow, you only split inside a fast room and keep full copies across rooms.",
+  "layer_1_plain_answer": "Each GPU keeps only a small split of the model in its own memory and borrows missing pieces right before each layer runs. Once that step ends, it drops the borrowed pieces and shares only its updates. When the link between boxes is slow, you split weights only inside each fast box and keep full copies across boxes.",
   "why_ladder": {
     "what_changed": "Instead of every GPU storing a full copy of parameters, gradients, and optimizer states, FSDP shards them across ranks, gathers weights right before each layer runs, and scatters summed gradients right after backward; HSDP restricts this sharding to fast intra-node links and replicates across nodes.",
     "why_it_helps": "Sharding cuts static memory per GPU by the shard group size, while keeping sharded gathers inside fast NVLink islands avoids waiting on slow inter-node network links during every layer.",
     "why_that_matters": "Removes the single-GPU memory wall while bounding the network waiting time caused by moving full layer weights across slow inter-node fabrics.",
     "fundamental_limit": "waiting_or_movement",
-    "simple_picture": "Eight cooks share one giant recipe binder by each holding one chapter at their station, grabbing a neighbor's chapter across the counter only when cooking that dish, and returning it right after.",
+    "simple_picture": "Eight GPUs in one box each store one-eighth of the model weights, pull a neighbor's piece across fast local wires just before each layer runs, and drop it right after so memory stays 8x smaller without crossing slow box cables.",
     "disproof_test": "If you run full FSDP across slow inter-node Ethernet on a model that already fits in one node's memory, step time will worsen compared to HSDP or DDP because inter-node AllGather waiting exceeds compute time."
   },
   "familiar_situation": {
-    "example": "A warehouse crew splits a heavy parts catalog across eight tablets on the same fast local Wi-Fi, pulling a page only when scanning that aisle, while two separate buildings keep independent copies of the catalog and sync totals once per shift.",
-    "what_analogy_does_not_preserve": "In a warehouse, reading a catalog page does not change the page; in training, each GPU must also compute, reduce-scatter, and apply optimizer updates to its owned shard, and pipeline microbatching may require keeping gathered weights resident across microbatches."
+    "example": "Eight GPUs inside one server box split a 112 GB model into 14 GB per chip and swap layers over fast 900 GB/s intra-box wires, while separate boxes keep independent copies and sync updates once per step over slower 50 GB/s cables.",
+    "what_analogy_does_not_preserve": "In real training, each GPU does not merely read weights; it must also run backward math, reduce-scatter gradients, and update its owned optimizer state, and pipeline microbatching may hold gathered weights across microbatches."
   },
   "concepts": [
     {

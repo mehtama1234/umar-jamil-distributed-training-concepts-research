@@ -20,12 +20,12 @@
     "why_it_helps": "Column-parallel outputs already align with the row-parallel input dimension, so intermediate non-linearities (SiLU, attention heads) run locally with zero cross-GPU communication until the final Partial sum.",
     "why_that_matters": "Minimizes synchronous cross-GPU data movement per transformer block to one AllGather and one ReduceScatter (one AllReduce equivalent) while also eliminating duplicated norm/residual activations.",
     "fundamental_limit": "waiting_or_movement",
-    "simple_picture": "Two accountants each price half the items on a shopping list (columns) and multiply by their half of the tax rates (rows), only calling each other once at the end to add their two subtotals.",
+    "simple_picture": "Two GPUs each multiply half the columns of the first table and half the rows of the second table locally, then wait just once per block to sum their two partial outputs over fast intra-box wires.",
     "disproof_test": "If you place Tensor Parallelism across slow inter-node InfiniBand links instead of intra-node NVLink, step latency will spike because every single layer waits on synchronous AllGather and ReduceScatter collectives."
   },
   "familiar_situation": {
-    "example": "Two graders splitting a 100-question exam by grading questions 1-50 and 51-100 separately, computing their sub-scores locally, and adding their two subtotals once at the end.",
-    "what_analogy_does_not_preserve": "Graders do not have a sequence-parallel AllGather before grading or a backward pass that flips AllGather and ReduceScatter roles."
+    "example": "Two GPUs split a two-layer block by slicing the first weight table into left/right column halves and the second weight table into top/bottom row halves, so each GPU computes half the middle activation locally and sums only once at the end.",
+    "what_analogy_does_not_preserve": "This simplified two-table view omits sequence-parallel AllGather on layer norms and the backward pass where AllGather and ReduceScatter roles reverse."
   },
   "concepts": [
     {

@@ -11,12 +11,12 @@ A chip can only do math after it finishes the fetch of weights from slow main me
 1. **What changed:** Partitioned model parameters into active vs. sparse sets in get_nparams_and_flops and compared total arithmetic operations (6ND + attention) against memory bytes moved per step.
 2. **Why it helps:** Comparing operations per byte moved against the chip's compute-to-bandwidth ratio tells us whether adding faster math cores or shrinking memory traffic will speed up a step.
 3. **Why that matters:** Every matrix multiply must move weights and activations from slow off-chip memory into fast on-chip buffers before any arithmetic can happen.
-4. **Simple picture:** A chef who walks to a distant pantry for one carrot per dish spends all day walking; bringing a crate of carrots to cook fifty dishes at once keeps the stove busy.
+4. **Simple picture:** A GPU loading a multi-gigabyte weight table across slow memory wires for a single word spends almost all its time waiting on the wires, whereas loading that same table once for thousands of words keeps the math units busy.
 5. **What would disprove it:** Double the batch size during single-token generation while keeping model size fixed; if time per step stays flat instead of barely rising, the step was limited by arithmetic rather than byte movement.
 
 ## Layer 2 — Familiar Example, Break Point & Transfer Check
-- **Familiar situation:** A delivery truck carrying one letter across town spends almost all its time driving rather than handing over mail, while a truck carrying a thousand letters to one office building spends its time delivering.
-- **Where the analogy breaks:** In a real GPU, you cannot infinitely grow the batch size without running out of memory capacity for saved activations and cached past tokens.
+- **Familiar situation:** Reading a 4,096-word page on a GPU reuses every fetched weight 4,096 times, whereas generating 1 reply word fetches the exact same weight table from slow chip memory just to use it once.
+- **Where the analogy breaks:** This simplified contrast assumes batch size can grow freely; on a real GPU, larger batches eventually hit chip memory limits for saved forward activations and cached past-word lists.
 - **Boundary / counterexample:** Counting only FLOPs breaks down at small batch sizes (such as single-request decoding) or for tiny un-fused elementwise kernels where latency is dominated by memory bandwidth and kernel launch overhead.
 - **Transfer puzzle:** A warehouse robot can pack 100 boxes per minute, but its elevator only brings 2 boxes per minute from the basement. *If you buy a robot that packs 500 boxes per minute, how much faster will orders ship, and what change actually fixes the bottleneck?*
   - *Strong answer:* Predicts shipping speed stays stuck at 2 boxes per minute because the elevator (movement) is the limit, and explains that widening the elevator or batching trips fixes it.

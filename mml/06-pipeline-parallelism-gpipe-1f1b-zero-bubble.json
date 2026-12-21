@@ -4,28 +4,28 @@
   "kind": "course_lecture",
   "domain_id": "umar-jamil-distributed-training",
   "title": "Pipeline Parallelism: GPipe, 1F1B & Zero Bubble",
-  "question_and_purpose": "Why do stations on an assembly line sit idle waiting for downstream work to come back, and how can you fill those empty gaps without running out of shelf space?",
+  "question_and_purpose": "Why do GPUs in a staged layer chain sit idle waiting for downstream work to come back, and how can you fill those empty gaps without running out of memory?",
   "prior_understanding": "unknown",
   "everyday_words": [
-    "line",
-    "piece",
+    "chain",
+    "slice",
     "wait",
     "gap",
-    "shelf",
+    "memory",
     "split"
   ],
-  "layer_1_plain_answer": "An assembly line sits idle because later stations must wait for earlier ones to pass a piece forward and send feedback back. Breaking the return job into two parts lets a station do local cleanup during the wait gap instead of sitting still. If you also fold the line into a V shape, you shrink the shelf space needed for half-finished pieces.",
+  "layer_1_plain_answer": "A chain of GPUs sits idle because earlier stages must wait for later ones to pass a slice forward and send error signals back. Splitting the backward job into two parts lets a GPU run local weight nudges during the wait gap instead of sitting still. Folding the chain into a V shape also shrinks the memory needed for half-finished slices.",
   "why_ladder": {
     "what_changed": "1F1B interleaves forward and backward microbatches to bound activation memory at O(P) instead of GPipe's O(M), Zero Bubble splits backward into activation gradient (B) and weight gradient (W) to pack W into idle gaps, and V-schedules fold two stages per device in a symmetric V.",
     "why_it_helps": "Weight gradients (W) do not depend on downstream stages and are not needed by upstream stages, so scheduling W into pipeline bubbles removes idle waiting without breaking synchronous updates.",
     "why_that_matters": "Eliminates the feedback and dependency delay that forces upstream stages to sit idle while waiting for activation gradients to return from the end of the pipeline.",
     "fundamental_limit": "feedback_or_delay",
-    "simple_picture": "A car-wash line where workers cannot dry the next car until the polisher finishes; while waiting for the next car to return, a worker sweeps their own bay (W) instead of standing idle.",
+    "simple_picture": "Four GPUs arranged in a chain pass data slices forward and error signals back; while an earlier GPU waits for the next error signal to return, it computes local weight updates in the empty time slot instead of idling.",
     "disproof_test": "If backward cannot be split into independent B and W kernels, or if W compute takes zero time relative to B, then Zero Bubble scheduling will leave the exact same (P-1)/(M+P-1) idle bubble as 1F1B."
   },
   "familiar_situation": {
-    "example": "A bakery assembly line where one person mixes dough, another bakes, and a third frosts cakes; instead of baking all 20 cakes before frosting any (GPipe), they frost each cake as soon as it cools (1F1B) and wash their own bowls during wait gaps (W).",
-    "what_analogy_does_not_preserve": "Washing bowls does not affect the next batch's recipe, whereas W computes the exact weight gradients required before the optimizer step; also, a V-schedule assigns two non-adjacent stages (e.g., mixing and boxing) to the same worker."
+    "example": "In a 4-GPU layer chain processing 8 data slices, alternating forward and backward slices caps saved inputs at 4 instead of 8, and splitting backward work lets each GPU compute local weight nudges during the 27.27% wait window to cut idle time to 4.0%.",
+    "what_analogy_does_not_preserve": "This simplified count assumes equal forward, activation-backward, and weight-backward step times and ignores inter-stage network latency and memory fragmentation."
   },
   "concepts": [
     {

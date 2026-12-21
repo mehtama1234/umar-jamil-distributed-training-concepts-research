@@ -20,12 +20,12 @@
     "why_it_helps": "Online softmax lets each GPU compute exact attention incrementally without materializing the full SxS matrix, while task decoupling balances causal triangles and variable-length batches across GPUs.",
     "why_that_matters": "Breaks the single-GPU sequence-length memory boundary and fixes the causal load-imbalance boundary where contiguous ring shards leave early ranks idle.",
     "fundamental_limit": "boundary_constraint",
-    "simple_picture": "Four readers each hold a quarter of a long novel and pass summary cards around a circle; reader 1 only checks their own quarter (1 step) while reader 4 checks all four quarters (4 steps), unless chapters are mixed or tasks are rebalanced.",
+    "simple_picture": "Four GPUs connected in a ring pass past-word blocks step by step; under causal rules, early-position GPUs finish quickly and wait on late-position GPUs until uneven triangular work is split into equal tasks.",
     "disproof_test": "If attention is bidirectional (no causal mask) on fixed-length sequences, contiguous Ring Attention already has equal work per rank and LiquidCP task decoupling will show negligible load-balance gain."
   },
   "familiar_situation": {
-    "example": "A timeline fact-checking team where each person only checks events that happened before their assigned year: the person assigned year 1 has almost nothing to check while the person assigned year 4 checks the entire history.",
-    "what_analogy_does_not_preserve": "Fact-checkers do not need online log-sum-exp rescaling to merge partial scores into an exact softmax output."
+    "example": "Four GPUs each hold a quarter of a 32,768-word document and pass key-value blocks around a ring; because causal masking blocks peeking ahead, GPU 0 finishes after 1 block while GPU 3 must score all 4 blocks unless tasks are rebalanced.",
+    "what_analogy_does_not_preserve": "This simplified step count omits online log-sum-exp rescaling needed to merge partial attention scores into an exact softmax output across ring steps."
   },
   "concepts": [
     {

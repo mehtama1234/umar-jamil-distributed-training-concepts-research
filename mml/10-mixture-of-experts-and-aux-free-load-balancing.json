@@ -19,12 +19,12 @@
     "why_it_helps": "Decoupling discrete expert selection from differentiable gating weights prevents balance-correction gradients from fighting the next-token prediction objective while still steering overloaded experts toward equal token counts.",
     "why_that_matters": "Resolves the incentive or proxy gap where auxiliary load-balancing losses act as a competing proxy objective that degrades language-modeling perplexity.",
     "fundamental_limit": "incentive_or_proxy_gap",
-    "simple_picture": "A busy coffee shop adds a small wait-time sign at the door to steer customers to shorter lines, without changing how good each barista's coffee actually tastes.",
+    "simple_picture": "A routing step checks current expert queues and nudges crowded specialists down in the selection ranking, while still blending each chosen specialist's output using its true, unshifted score.",
     "disproof_test": "If replacing auxiliary loss with non-differentiable expert_bias caused higher perplexity at equal token balance, or failed to equalize expert token counts across training steps, the mechanism would be disproved."
   },
   "familiar_situation": {
-    "example": "A hospital triage desk nudging non-urgent patients toward quieter clinics based on current queue length while doctors still treat patients based on medical need.",
-    "what_analogy_does_not_preserve": "Patients do not share fractional weighted outputs from multiple clinics at once, whereas MoE tokens combine top-K expert outputs using continuous router scores."
+    "example": "When a specialist router sends 4x too many words to one popular expert, adding a small negative bias to that expert's selection score steers new words to quieter experts while keeping the final weighted sum tied to the unshifted score.",
+    "what_analogy_does_not_preserve": "This simplified description omits that tokens combine top-K expert outputs with continuous gating weights and that the bias updates via discrete sign steps outside autograd."
   },
   "concepts": [
     {

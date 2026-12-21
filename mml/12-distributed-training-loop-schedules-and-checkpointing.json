@@ -19,12 +19,12 @@
     "why_it_helps": "Offloading checkpoint I/O to a background gloo thread removes synchronous save stalls, synchronized GC prevents random rank pauses, and capturing full Stateful state prevents silent drift after a crash.",
     "why_that_matters": "Minimizes feedback or delay where checkpoint stalls, uncoordinated GC pauses, or delayed crash recovery waste cluster-hours and corrupt optimization trajectories.",
     "fundamental_limit": "feedback_or_delay",
-    "simple_picture": "A marathon relay where a support van photographs the runners' exact positions in motion without stopping the race, so if anyone trips, the team restarts from the exact stride.",
+    "simple_picture": "GPUs hand off a copy of their weights, optimizer states, and data positions to a background CPU thread that writes to disk while the GPUs immediately start the next training step.",
     "disproof_test": "If synchronous checkpointing caused zero step-time spikes, or if resuming without saving optimizer and dataloader state matched continuous training loss, async stateful checkpointing would be unnecessary."
   },
   "familiar_situation": {
-    "example": "Auto-saving a large video game in the background while playing so a power outage only loses a few minutes instead of freezing the screen every five minutes.",
-    "what_analogy_does_not_preserve": "A single-player game has one state file, whereas distributed training must atomically coordinate sharded weights, optimizer moments, LR step, and per-rank dataloader cursors across all GPUs."
+    "example": "Saving a multi-gigabyte training checkpoint on a separate background CPU thread cuts GPU stall time from 7.5% to 0.13% of step time, while saving model weights, optimizer moments, and data cursors together.",
+    "what_analogy_does_not_preserve": "This simplified timing comparison assumes enough host CPU RAM and PCIe bandwidth to stage sharded GPU state without colliding with dataloader prefetching."
   },
   "concepts": [
     {
