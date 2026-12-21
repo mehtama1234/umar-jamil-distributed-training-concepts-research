@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet 03 · Review Queue · umar-jamil-distributed-training-concepts-research S2S</title>
+<meta name="description" content="Interactive Meaning Review queue for umar-jamil-distributed-training-concepts-research.">
+<meta name="theme-color" content="#3a2e26">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/s2s-tokens.css">
+<link rel="stylesheet" href="kit/s2s-platform.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd dk">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">S2S</span>
+      <span>UMAR-JAMIL-DISTRIBUTED-TRAINING-CONCEPTS-RESEARCH</span>
+    </a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav aria-label="Primary">
+      <ul class="nav" id="nav">
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html" aria-current="page">Review queue</a></li><li><a href="test.html">Test</a></li>
+        
+        <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="sec" aria-labelledby="h1-app">
+  <div class="wrap">
+    <p class="eyebrow">Sheet 03 · Human Meaning Review Gate</p>
+    <h1 id="h1-app">Review queue: <em>every draft held at claims_allowed: false</em></h1>
+    <p class="lead">Inspect each 5-Rung Why-Ladder packet before approving it. Decisions save in your browser's local storage and export as a JSON review ledger for CLI commit via <code>why_ladder.py review</code>.</p>
+
+    <div class="sheet" style="margin:20px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div class="btn-row" id="rq-filters">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">All (12)</button>
+        <button class="chip" type="button" data-f="pending" aria-pressed="false">Pending</button>
+        <button class="chip" type="button" data-f="accept" aria-pressed="false">Accepted</button>
+        <button class="chip" type="button" data-f="revise" aria-pressed="false">Revise</button>
+        <button class="chip" type="button" data-f="reject" aria-pressed="false">Rejected</button>
+      </div>
+      <div class="btn-row">
+        <button class="cta rust" id="rq-export" type="button">Export Review Ledger JSON</button>
+        <button class="cta ghost" id="rq-reset" type="button">Reset Local Decisions</button>
+      </div>
+    </div>
+
+    <div class="grid g2" id="rq-list"></div>
+  </div>
+</section>
+
+</main>
+<footer class="ft dk">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">umar-jamil-distributed-training-concepts-research · Plain-Language Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and tool description is built directly from verified local files in <code>umar-jamil-distributed-training-concepts-research</code>. All drafts stay held for human review before public approval.</p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+  </div>
+</footer>
+<script src="kit/s2s-platform.js" defer></script>
+<script>
+(function(){
+  const PACKETS = [{"id": "course_lecture:01-transformer-flops-and-arithmetic-intensity", "slug": "01-transformer-flops-and-arithmetic-intensity", "title": "Model Architecture, Parameters & Arithmetic Intensity", "file": "mml/01-transformer-flops-and-arithmetic-intensity.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "waiting_or_movement", "what_changed": "Partitioned model parameters into active vs. sparse sets in get_nparams_and_flops and compared total arithmetic operations (6ND + attention) against memory bytes moved per step.", "why_it_helps": "Comparing operations per byte moved against the chip's compute-to-bandwidth ratio tells us whether adding faster math cores or shrinking memory traffic will speed up a step.", "why_that_matters": "Every matrix multiply must move weights and activations from slow off-chip memory into fast on-chip buffers before any arithmetic can happen.", "simple_picture": "A GPU loading a multi-gigabyte weight table across slow memory wires for a single word spends almost all its time waiting on the wires, whereas loading that same table once for thousands of words keeps the math units busy.", "disproof_test": "Double the batch size during single-token generation while keeping model size fixed; if time per step stays flat instead of barely rising, the step was limited by arithmetic rather than byte movement.", "plain_answer": "A chip can only do math after it finishes the fetch of weights from slow main memory. When you group many words in a batch, you reuse each fetched weight across many calculations so the math units stay busy. When you generate one word at a time, you fetch the entire weight table just to use it once, so the chip must wait on memory. That changes as soon as you batch enough requests together so reuse outpaces the fetch time.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:02-rope-and-yarn-long-context-scaling", "slug": "02-rope-and-yarn-long-context-scaling", "title": "RoPE & YaRN Long-Context Extension", "file": "mml/02-rope-and-yarn-long-context-scaling.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "boundary_constraint", "what_changed": "Added NTK-by-parts frequency-band partitioning (find_correction_range + linear_ramp_factor) and softmax temperature scaling (mscale) in precompute_freqs_cis and Attention.__init__.", "why_it_helps": "Dividing slow frequencies by rope_factor keeps their total phase rotation inside the pretrained range, while leaving fast frequencies unscaled preserves fine-grained local token spacing.", "why_that_matters": "A model pretrained up to original_seq_len has never seen phase angles beyond that boundary on low-frequency dimensions, causing attention scores to collapse past the limit.", "simple_picture": "Position tracking uses fast-turning pairs for nearby word order and slow-turning pairs for whole-document distance; stretching only the slow pairs keeps 16K-word turns inside the 4K-word range without blurring adjacent words.", "disproof_test": "Compare needle-in-a-haystack retrieval and local copy accuracy at 4x original_seq_len between uniform linear scaling and YaRN; if uniform scaling matches YaRN on local syntax without extra training, selective band stretching is unnecessary.", "plain_answer": "Position tracking works like a set of clock hands that spin at different speeds for each word step. Fast hands track nearby words, while slow hands track where you are in the whole book. If you pass the page edge the model trained on, slow hands enter angles they never saw. You must stretch only the slow hands to stay inside the trained edge while leaving fast hands alone. That changes if you stretch every hand equally, which blurs nearby word order.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:03-multi-head-latent-attention-and-weight-absorption", "slug": "03-multi-head-latent-attention-and-weight-absorption", "title": "Multi-Head Latent Attention (MLA), Decoupled RoPE & Weight Absorption", "file": "mml/03-multi-head-latent-attention-and-weight-absorption.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "waiting_or_movement", "what_changed": "Separated MLA into explicit up-projection (forward) for training, weight absorption (absorb_mla_weights + forward_absorbed) for decode, and latent AllGather (Laga) for sequence-parallel training.", "why_it_helps": "Absorbing W_UK into W_Q and W_UV into W_O shrinks cached KV vectors from n_heads * (d_k + d_v) down to a single shared latent (kv_lora_rank + qk_rope_head_dim), cutting HBM cache reads ~32x during decode while Laga avoids saving n_heads * kv_lora_rank activations during training.", "why_that_matters": "Autoregressive decode is limited by moving cached KV bytes from HBM, while distributed training is limited by both interconnect movement and activation memory.", "simple_picture": "A model generating one word at a time saves memory bandwidth by storing one compact summary per past word, whereas during training it keeps the small summary shared across GPUs and expands only inside each step so backward memory stays small.", "disproof_test": "Measure peak activation memory during backward pass of forward_absorbed vs explicit forward at DeepSeek-V3 dimensions (n_heads=128, kv_lora_rank=512); if forward_absorbed uses less activation memory than explicit forward, the training memory trap is falsified.", "plain_answer": "When generating text one word at a time, you must read a huge folder of past notes from slow memory on every step. Merging two lookup tables lets you store one tiny summary note per word instead of a full folder per head. That cuts slow memory reads when generating text. During training, however, you must save the full expanded notes for the backward pass, so merging the tables early inflates saved memory instead. You switch to explicit expansion during training and merge only for generation.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:04-distributed-autograd-and-collectives", "slug": "04-distributed-autograd-and-collectives", "title": "Distributed Autograd, Process Groups & Collectives", "file": "mml/04-distributed-autograd-and-collectives.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "information", "what_changed": "Added orthogonal DeviceMesh process groups (ParallelDims) with collective reductions (_dist_reduce), synchronized timeout barriers (set_pg_timeouts), and cross-mesh gradient norm clipping (clip_grad_norm_).", "why_it_helps": "Decomposing AllReduce into ReduceScatter + AllGather and reducing partial norms across pp_mesh and ep_params ensures every rank reconstructs exact global gradients and identical clipping scales without redundant traffic.", "why_that_matters": "Each rank only holds local activations and partial gradients; missing cross-rank information causes divergent weights or wrong global gradient norms.", "simple_picture": "Four GPUs each compute a partial update on their own slice of data, sum those slices into one shared total, and apply the exact same global scaling factor so their weights never drift apart.", "disproof_test": "Skip the pp_mesh all_reduce inside clip_grad_norm_ across a 2-stage pipeline with unbalanced layer norms; if the resulting parameter updates match single-GPU training, cross-mesh information exchange was unnecessary.", "plain_answer": "Each chip sees only its own split of the data or layers, so no single chip knows the full update on its own. To learn, each chip must keep its forward answers until the backward pass, then share and sum its partial updates with the other chips. A final check across every group makes sure all chips agree on the same step size and random seeds. That equivalence breaks if even one group is left out of the sum.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:05-data-parallelism-fsdp-and-hsdp-sharding", "slug": "05-data-parallelism-fsdp-and-hsdp-sharding", "title": "Data Parallelism, FSDP & HSDP Sharding", "file": "mml/05-data-parallelism-fsdp-and-hsdp-sharding.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "waiting_or_movement", "what_changed": "Instead of every GPU storing a full copy of parameters, gradients, and optimizer states, FSDP shards them across ranks, gathers weights right before each layer runs, and scatters summed gradients right after backward; HSDP restricts this sharding to fast intra-node links and replicates across nodes.", "why_it_helps": "Sharding cuts static memory per GPU by the shard group size, while keeping sharded gathers inside fast NVLink islands avoids waiting on slow inter-node network links during every layer.", "why_that_matters": "Removes the single-GPU memory wall while bounding the network waiting time caused by moving full layer weights across slow inter-node fabrics.", "simple_picture": "Eight GPUs in one box each store one-eighth of the model weights, pull a neighbor's piece across fast local wires just before each layer runs, and drop it right after so memory stays 8x smaller without crossing slow box cables.", "disproof_test": "If you run full FSDP across slow inter-node Ethernet on a model that already fits in one node's memory, step time will worsen compared to HSDP or DDP because inter-node AllGather waiting exceeds compute time.", "plain_answer": "Each GPU keeps only a small split of the model in its own memory and borrows missing pieces right before each layer runs. Once that step ends, it drops the borrowed pieces and shares only its updates. When the link between boxes is slow, you split weights only inside each fast box and keep full copies across boxes.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:06-pipeline-parallelism-gpipe-1f1b-zero-bubble", "slug": "06-pipeline-parallelism-gpipe-1f1b-zero-bubble", "title": "Pipeline Parallelism: GPipe, 1F1B & Zero Bubble", "file": "mml/06-pipeline-parallelism-gpipe-1f1b-zero-bubble.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "feedback_or_delay", "what_changed": "1F1B interleaves forward and backward microbatches to bound activation memory at O(P) instead of GPipe's O(M), Zero Bubble splits backward into activation gradient (B) and weight gradient (W) to pack W into idle gaps, and V-schedules fold two stages per device in a symmetric V.", "why_it_helps": "Weight gradients (W) do not depend on downstream stages and are not needed by upstream stages, so scheduling W into pipeline bubbles removes idle waiting without breaking synchronous updates.", "why_that_matters": "Eliminates the feedback and dependency delay that forces upstream stages to sit idle while waiting for activation gradients to return from the end of the pipeline.", "simple_picture": "Four GPUs arranged in a chain pass data slices forward and error signals back; while an earlier GPU waits for the next error signal to return, it computes local weight updates in the empty time slot instead of idling.", "disproof_test": "If backward cannot be split into independent B and W kernels, or if W compute takes zero time relative to B, then Zero Bubble scheduling will leave the exact same (P-1)/(M+P-1) idle bubble as 1F1B.", "plain_answer": "A chain of GPUs sits idle because earlier stages must wait for later ones to pass a slice forward and send error signals back. Splitting the backward job into two parts lets a GPU run local weight nudges during the wait gap instead of sitting still. Folding the chain into a V shape also shrinks the memory needed for half-finished slices.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:07-tensor-parallelism-and-block-matmul", "slug": "07-tensor-parallelism-and-block-matmul", "title": "Tensor Parallelism & Block Matrix Multiplication", "file": "mml/07-tensor-parallelism-and-block-matmul.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "waiting_or_movement", "what_changed": "Pairs a column-parallel first linear layer (Shard(0) on weights) with a row-parallel second linear layer (Shard(1) on weights), and keeps norms and residuals sequence-sharded (Shard(1)) via AllGather and ReduceScatter.", "why_it_helps": "Column-parallel outputs already align with the row-parallel input dimension, so intermediate non-linearities (SiLU, attention heads) run locally with zero cross-GPU communication until the final Partial sum.", "why_that_matters": "Minimizes synchronous cross-GPU data movement per transformer block to one AllGather and one ReduceScatter (one AllReduce equivalent) while also eliminating duplicated norm/residual activations.", "simple_picture": "Two GPUs each multiply half the columns of the first table and half the rows of the second table locally, then wait just once per block to sum their two partial outputs over fast intra-box wires.", "disproof_test": "If you place Tensor Parallelism across slow inter-node InfiniBand links instead of intra-node NVLink, step latency will spike because every single layer waits on synchronous AllGather and ReduceScatter collectives.", "plain_answer": "Split the first table by columns so each worker builds half of the middle result independently, then split the second table by rows so each worker finishes a partial total. They only wait to sum those partial totals once after the second step. If the link between workers is slow, that single wait per layer still stalls the whole run.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:08-context-parallelism-ring-attention-and-liquidcp", "slug": "08-context-parallelism-ring-attention-and-liquidcp", "title": "Context Parallelism, Ring Attention & LiquidCP", "file": "mml/08-context-parallelism-ring-attention-and-liquidcp.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "boundary_constraint", "what_changed": "Ring Attention shards Q, K, V along the sequence dimension and rotates K, V blocks around a P-GPU ring using online softmax rescaling; LiquidCP decouples fine-grained attention region tasks from rigid ring steps (MegaRing / MegaDCP).", "why_it_helps": "Online softmax lets each GPU compute exact attention incrementally without materializing the full SxS matrix, while task decoupling balances causal triangles and variable-length batches across GPUs.", "why_that_matters": "Breaks the single-GPU sequence-length memory boundary and fixes the causal load-imbalance boundary where contiguous ring shards leave early ranks idle.", "simple_picture": "Four GPUs connected in a ring pass past-word blocks step by step; under causal rules, early-position GPUs finish quickly and wait on late-position GPUs until uneven triangular work is split into equal tasks.", "disproof_test": "If attention is bidirectional (no causal mask) on fixed-length sequences, contiguous Ring Attention already has equal work per rank and LiquidCP task decoupling will show negligible load-balance gain.", "plain_answer": "Each worker holds one chapter of the book and passes notes around a ring while updating a running score. Because early chapters cannot peek at later chapters, workers holding early chapters finish fast and sit idle waiting at the ring. Splitting the work into balanced regions removes that idle wait when chapters have uneven rules.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:09-device-meshes-and-5d-parallelism-composition", "slug": "09-device-meshes-and-5d-parallelism-composition", "title": "Device Meshes & Multi-Dimensional Parallelism Composition", "file": "mml/09-device-meshes-and-5d-parallelism-composition.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "boundary_constraint", "what_changed": "ParallelDims builds one flat world grid and unflatten-maps it into four synchronized multi-dimensional DeviceMesh views (dataloading, loss, dense, and sparse) with strict divisibility checks.", "why_it_helps": "Each collective operation stays on its own orthogonal axis, placing heavy tensor-slice traffic on fast intra-node links and rare gradient or stage handoffs on slower inter-node links while sharing ranks safely.", "why_that_matters": "Removes the boundary constraint where mismatched group sizes, ragged sequence splits, or cross-node tensor collectives stall or crash multi-GPU runs.", "simple_picture": "Sixty-four GPUs are indexed by box and slot so frequent per-layer syncs travel only across short intra-box wires, while infrequent stage and batch-end syncs cross inter-box cables.", "disproof_test": "If placing tensor parallelism across slow inter-node links or using a sequence length not divisible by tp * 2 * cp ran at the same speed without shape or collective errors, topology alignment and divisibility boundaries would not matter.", "plain_answer": "You arrange all workers on a single grid so each direction uses the right speed of wire. Fast local links carry heavy slice chatter, while slow outer links carry rare summary notes. This works only if every worker count and task size divides cleanly to match the grid.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:10-mixture-of-experts-and-aux-free-load-balancing", "slug": "10-mixture-of-experts-and-aux-free-load-balancing", "title": "Mixture of Experts & Auxiliary-Loss-Free Load Balancing", "file": "mml/10-mixture-of-experts-and-aux-free-load-balancing.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "incentive_or_proxy_gap", "what_changed": "DeepSeek-V3 and torchfeather's MoE router add a non-differentiable expert_bias buffer only during top-K selection while gathering gating weights from unshifted router scores, updating the bias via torch.sign outside the loss graph.", "why_it_helps": "Decoupling discrete expert selection from differentiable gating weights prevents balance-correction gradients from fighting the next-token prediction objective while still steering overloaded experts toward equal token counts.", "why_that_matters": "Resolves the incentive or proxy gap where auxiliary load-balancing losses act as a competing proxy objective that degrades language-modeling perplexity.", "simple_picture": "A routing step checks current expert queues and nudges crowded specialists down in the selection ranking, while still blending each chosen specialist's output using its true, unshifted score.", "disproof_test": "If replacing auxiliary loss with non-differentiable expert_bias caused higher perplexity at equal token balance, or failed to equalize expert token counts across training steps, the mechanism would be disproved.", "plain_answer": "Instead of punishing the router's main goal with an extra balance penalty, you keep a separate nudge for each specialist. The nudge shifts who gets picked when a crowd forms, while the final blend still uses the true score. This keeps everyone busy only when the nudge stays outside the learning gradient.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:11-expert-parallelism-all-to-all-and-etp", "slug": "11-expert-parallelism-all-to-all-and-etp", "title": "Expert Parallelism, All-to-All Dispatch & Expert Tensor Parallelism", "file": "mml/11-expert-parallelism-all-to-all-and-etp.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "waiting_or_movement", "what_changed": "ExpertParallel replaces dense AllReduce with a two-stage variable-split all_to_all_single dispatch/combine, Triton-based _permute alignment to multiples of 8, and optional ExpertTensorParallel (ETP) 2D sharding.", "why_it_helps": "Sharding whole experts across EP ranks eliminates expert-weight duplication while variable-split All-to-All avoids fixed-capacity token drops, and ETP slices oversized experts across a 2D (ep, etp) sub-mesh.", "why_that_matters": "Reduces the waiting or movement limit where cross-rank token transfers, uneven hot-expert queues, and unaligned memory blocks stall distributed MoE execution.", "simple_picture": "GPUs exchange word counts, ship each word directly to the chip holding its assigned specialist, pad each specialist's batch to a multiple of 8 rows for fast matrix math, and ship the answers back.", "disproof_test": "If all ranks had to wait equally long regardless of token skew, or if unaligned token counts ran grouped matrix multiplies at full tensor-core speed without padding, data movement and alignment would not be the bottleneck.", "plain_answer": "Each GPU first trades quick headcounts so everyone knows how many items to send and receive, then ships each word directly to the GPU holding its specialist. After the specialists finish, a second swap returns answers to their senders. Wait time shrinks only when words are balanced across GPUs and packed to hardware alignment.", "analogy_limit": "", "sha256": "", "source": ""}, {"id": "course_lecture:12-distributed-training-loop-schedules-and-checkpointing", "slug": "12-distributed-training-loop-schedules-and-checkpointing", "title": "Distributed Training Loop, Optimizers, LR Schedules & Checkpointing", "file": "mml/12-distributed-training-loop-schedules-and-checkpointing.json", "review_status": "draft_awaiting_meaning_review", "claims_allowed": false, "limit": "feedback_or_delay", "what_changed": "Trainer coordinates global-valid-token normalization across the loss mesh, mesh-grouped AdamW, Warmup-Stable-Decay (WSD) LR scheduling, synchronized GarbageCollection, and async dcp_async_save over a CPU gloo group.", "why_it_helps": "Offloading checkpoint I/O to a background gloo thread removes synchronous save stalls, synchronized GC prevents random rank pauses, and capturing full Stateful state prevents silent drift after a crash.", "why_that_matters": "Minimizes feedback or delay where checkpoint stalls, uncoordinated GC pauses, or delayed crash recovery waste cluster-hours and corrupt optimization trajectories.", "simple_picture": "GPUs hand off a copy of their weights, optimizer states, and data positions to a background CPU thread that writes to disk while the GPUs immediately start the next training step.", "disproof_test": "If synchronous checkpointing caused zero step-time spikes, or if resuming without saving optimizer and dataloader state matched continuous training loss, async stateful checkpointing would be unnecessary.", "plain_answer": "You save snapshots in the background on a separate CPU lane so workers keep computing without a long pause. You also sync cleanup clocks, scale every step by the true global token count, and follow a warmup-stable-decay pace. Progress stays safe only if snapshots capture model, optimizer, and data cursor together.", "analogy_limit": "", "sha256": "", "source": ""}];
+  const STORE_KEY = "s2s_review_queue::umar-jamil-distributed-training-concepts-research";
+  let decisions = {};
+  try { decisions = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch {}
+  let filter = "all";
+  const list = document.getElementById("rq-list");
+
+  function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(decisions)); }
+  function esc(s){ return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+
+  function render(){
+    if (!PACKETS.length) {
+      list.innerHTML = '<div class="card"><span class="ghost-tag">— · No mml/*.json packets wired</span></div>';
+      return;
+    }
+    const items = PACKETS.filter(p => {
+      const d = (decisions[p.slug] || {}).decision || "pending";
+      return filter === "all" || d === filter;
+    });
+    if (!items.length) {
+      list.innerHTML = '<div class="card"><p>No packets match this filter.</p></div>';
+      return;
+    }
+    list.innerHTML = items.map(p => {
+      const cur = decisions[p.slug] || { decision: "pending", note: "" };
+      return `<article class="card ${cur.decision === 'accept' ? '' : 'focus'}">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span class="badge rust">${esc(p.limit)}</span>
+          <span class="badge">${esc(cur.decision.toUpperCase())} · claims_allowed: false</span>
+        </div>
+        <h3>${esc(p.title)}</h3>
+        <p class="mono" style="font-size:12px">${esc(p.file)} · sha256:${esc(p.sha256 || "n/a")}</p>
+        <p><strong>What changed:</strong> ${esc(p.what_changed || "—")}</p>
+        <p><strong>Why it helps:</strong> ${esc(p.why_it_helps || "—")}</p>
+        <p><strong>Simple picture:</strong> ${esc(p.simple_picture || "—")}</p>
+        <p style="color:var(--s2s-rust)"><strong>Disproof test:</strong> ${esc(p.disproof_test || "—")}</p>
+        <div style="margin-top:8px">
+          <input type="text" data-note="${esc(p.slug)}" value="${esc(cur.note)}" placeholder="Reviewer note (optional)..." aria-label="Reviewer note for ${esc(p.title)}">
+        </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="chip" type="button" data-act="accept" data-slug="${esc(p.slug)}" aria-pressed="${cur.decision === 'accept'}">Accept</button>
+          <button class="chip" type="button" data-act="revise" data-slug="${esc(p.slug)}" aria-pressed="${cur.decision === 'revise'}">Revise</button>
+          <button class="chip" type="button" data-act="reject" data-slug="${esc(p.slug)}" aria-pressed="${cur.decision === 'reject'}">Reject</button>
+        </div>
+      </article>`;
+    }).join("");
+
+    list.querySelectorAll("[data-act]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const slug = btn.getAttribute("data-slug");
+        const act = btn.getAttribute("data-act");
+        const noteEl = list.querySelector(`[data-note="${slug}"]`);
+        decisions[slug] = { decision: act, note: noteEl ? noteEl.value : "", decided_at: new Date().toISOString() };
+        save();
+        render();
+      });
+    });
+  }
+
+  document.querySelectorAll("#rq-filters [data-f]").forEach(b => {
+    b.addEventListener("click", () => {
+      filter = b.getAttribute("data-f");
+      document.querySelectorAll("#rq-filters [data-f]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      render();
+    });
+  });
+
+  document.getElementById("rq-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ repo: "umar-jamil-distributed-training-concepts-research", exported_at: new Date().toISOString(), decisions }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "umar-jamil-distributed-training-concepts-research-meaning-review-ledger.json";
+    a.click();
+  });
+
+  document.getElementById("rq-reset").addEventListener("click", () => {
+    decisions = {};
+    save();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

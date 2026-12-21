@@ -1,0 +1,18 @@
+{
+  "handoff": {
+    "schema_version": "mission-spec-handoff.v1",
+    "mission_id": "mission-umar-jamil-distributed-training-concepts-research-s2s",
+    "source_repo": "umar-jamil-distributed-training-concepts-research",
+    "source_path": "signal-desk.json",
+    "source_sha256": "56c42ee94242a2b183d45ad528bf6c0ec251c15852118ee10af2b19252d8e636",
+    "target_product": "citedesk",
+    "fundamental_limit": "waiting_or_movement",
+    "objective": "Four interlocking products built on one shared evidence-pinned kernel for umar-jamil-distributed-training-concepts-research.",
+    "max_budget_usd": 25.0,
+    "max_latency_ms": 5000,
+    "payload_sha256": "28742374d7db76a3a51079253db764c965647f76f60ac82d4b1a758debf38059"
+  },
+  "handoff_b64": "eyJmdW5kYW1lbnRhbF9saW1pdCI6IndhaXRpbmdfb3JfbW92ZW1lbnQiLCJtYXhfYnVkZ2V0X3VzZCI6MjUuMCwibWF4X2xhdGVuY3lfbXMiOjUwMDAsIm1pc3Npb25faWQiOiJtaXNzaW9uLXVtYXItamFtaWwtZGlzdHJpYnV0ZWQtdHJhaW5pbmctY29uY2VwdHMtcmVzZWFyY2gtczJzIiwib2JqZWN0aXZlIjoiRm91ciBpbnRlcmxvY2tpbmcgcHJvZHVjdHMgYnVpbHQgb24gb25lIHNoYXJlZCBldmlkZW5jZS1waW5uZWQga2VybmVsIGZvciB1bWFyLWphbWlsLWRpc3RyaWJ1dGVkLXRyYWluaW5nLWNvbmNlcHRzLXJlc2VhcmNoLiIsInBheWxvYWRfc2hhMjU2IjoiMjg3NDIzNzRkN2RiNzZhM2E1MTA3OTI1M2RiNzY0Yzk2NTY0N2Y3NmY2MGFjODJkNGIxYTc1OGRlYmYzODA1OSIsInNjaGVtYV92ZXJzaW9uIjoibWlzc2lvbi1zcGVjLWhhbmRvZmYudjEiLCJzb3VyY2VfcGF0aCI6InNpZ25hbC1kZXNrLmpzb24iLCJzb3VyY2VfcmVwbyI6InVtYXItamFtaWwtZGlzdHJpYnV0ZWQtdHJhaW5pbmctY29uY2VwdHMtcmVzZWFyY2giLCJzb3VyY2Vfc2hhMjU2IjoiNTZjNDJlZTk0MjQyYTJiMTgzZDQ1YWQ1MjhiZjZjMGVjMjUxYzE1ODUyMTE4ZWUxMGFmMmIxOTI1MmQ4ZTYzNiIsInRhcmdldF9wcm9kdWN0IjoiY2l0ZWRlc2sifQ==",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

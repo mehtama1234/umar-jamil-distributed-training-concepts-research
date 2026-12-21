@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet 02 · Evidence · umar-jamil-distributed-training-concepts-research S2S</title>
+<meta name="description" content="Evidence and SHA-256 provenance register for umar-jamil-distributed-training-concepts-research.">
+<meta name="theme-color" content="#3a2e26">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/s2s-tokens.css">
+<link rel="stylesheet" href="kit/s2s-platform.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd dk">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">S2S</span>
+      <span>UMAR-JAMIL-DISTRIBUTED-TRAINING-CONCEPTS-RESEARCH</span>
+    </a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav aria-label="Primary">
+      <ul class="nav" id="nav">
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html" aria-current="page">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li>
+        
+        <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="sec" aria-labelledby="h1-ev">
+  <div class="wrap">
+    <p class="eyebrow">Sheet 02 · Evidence &amp; Provenance Register</p>
+    <h1 id="h1-ev">Every claim, <em>pinned to a file and SHA-256 hash</em></h1>
+    <p class="lead">Auditable ledger generated directly from <code>papers/findings-ledger.json</code> and <code>data/exports/lab-verification-results.json</code>. No synthetic benchmarks or unverified numbers.</p>
+
+    <div class="grid g4" style="margin:22px 0">
+      <div class="card"><p class="eyebrow">Pinned Papers</p><div class="kpi-val s2s-num">0</div><p>In findings-ledger.json</p></div>
+      <div class="card"><p class="eyebrow">SHA-256 Verified</p><div class="kpi-val s2s-num">0</div><p>Local file hashes pinned</p></div>
+      <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val s2s-num">12</div><p>Deterministic Python PASS</p></div>
+      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust s2s-num">12 / 12</div><p>Held at claims_allowed: false</p></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
+      <input type="search" id="ev-search" placeholder="Filter papers by title, hash, or mechanism..." style="max-width:360px" aria-label="Filter papers">
+      <div class="btn-row" role="group" aria-label="Filter by lens">
+        <button class="chip" type="button" data-lens-filter="all" aria-pressed="true">All lenses</button>
+        <button class="chip" type="button" data-lens-filter="academia" aria-pressed="false">Academia</button>
+        <button class="chip" type="button" data-lens-filter="industrial_lab" aria-pressed="false">Industrial lab</button>
+        <button class="chip" type="button" data-lens-filter="industry" aria-pressed="false">Industry</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="papers-tbl">
+        <thead><tr><th>Paper ID</th><th>Finding &amp; Measured Delta</th><th>Lens</th><th>Limit</th><th>Pinned Source &amp; Hash</th><th>Unlocks</th></tr></thead>
+        <tbody><tr><td colspan="6"><span class="ghost-tag">— · papers/findings-ledger.json not wired</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="labs" style="padding-top:8px" aria-labelledby="h2-labs">
+  <div class="wrap">
+    <p class="eyebrow">Deterministic Verification · data/exports/lab-verification-results.json</p>
+    <h2 id="h2-labs" style="margin:6px 0 16px">Zero-GPU Python labs <em>reproducible in milliseconds</em></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Lab ID</th><th>Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Takeaway</th></tr></thead>
+        <tbody><tr><td class="mono" style="font-size:12px">lab01_transformer_flops_and_arithmetic_intensity</td><td><strong>Model Architecture, Parameters &amp; Arithmetic Intensity</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">linear_flops_per_token=9000000000 · attention_flops_per_token_4k=3397386240 · total_flops_per_token_4k=12397386240 · h100_ridge_point_flops_per_byte=295.22</td><td style="font-size:13.5px;color:var(--s2s-muted)">At M=1 decode, arithmetic intensity is 1.00 FLOP/byte (far below the 295.2 FLOP/byte ridge point), so the chip waits on HBM; at M=4096 training/prefill, intensity reaches 1213.9 FLOP/byte and saturates math units.</td></tr><tr><td class="mono" style="font-size:12px">lab02_rope_and_yarn_long_context_scaling</td><td><strong>RoPE &amp; YaRN Long-Context Extension</strong></td><td><span class="badge rust">boundary_constraint</span></td><td class="mono" style="font-size:12px">correction_low_idx=10 · correction_high_idx=23 · fast_band_scale_ratio=1.0 · slow_band_scale_ratio=0.025</td><td style="font-size:13.5px;color:var(--s2s-muted)">YaRN keeps fast bands at 1.0x while scaling slow bands to 0.025x, keeping 16K slow-band phase (0.055 rad) inside the 4K boundary (0.546 rad) with relative-position error 2.26e-13.</td></tr><tr><td class="mono" style="font-size:12px">lab03_multi_head_latent_attention_and_weight_absorption</td><td><strong>Multi-Head Latent Attention (MLA), Decoupled RoPE &amp; Weight Absorption</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">absorption_equivalence_max_error=3.3306690738754696e-16 · mha_kv_scalars_per_token_v3=32768 · mla_kv_scalars_per_token_v3=576 · decode_kv_cache_compression_ratio=56.89</td><td style="font-size:13.5px;color:var(--s2s-muted)">Absorbed MLA matches explicit MLA to 3.33e-16 error and cuts decode KV cache 56.9x (32768 -&gt; 576 scalars/tok), but inflates per-head training intermediates 4.0x (512 vs 128).</td></tr><tr><td class="mono" style="font-size:12px">lab04_distributed_autograd_and_collectives</td><td><strong>Distributed Autograd, Process Groups &amp; Collectives</strong></td><td><span class="badge rust">information</span></td><td class="mono" style="font-size:12px">dp_allreduce_grad_max_error=8.881784197001252e-16 · ring_allreduce_traffic_mb_per_rank=150.0 · global_pp_grad_norm=5.0 · global_clip_scale=0.5</td><td style="font-size:13.5px;color:var(--s2s-muted)">Summing 4-rank partial gradients via ReduceScatter+AllGather (150.0 MB/rank) matches single-chip autodiff to 8.88e-16; omitting pp_mesh AllReduce in clip_grad_norm_ distorts stage 0 scaling from 0.500 to 0.833.</td></tr><tr><td class="mono" style="font-size:12px">lab05</td><td><strong>Data Parallelism, FSDP &amp; HSDP Sharding</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">ddp_static_gb=112.0 · ddp_fits_80gb=False · fsdp64_static_gb=1.75 · hsdp8x8_static_gb=14.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">DDP (112.0 GB static state) OOMs on 80 GB GPUs; 64-way FSDP fits (1.75 GB) but pays 840.0 ms of inter-node AllGather/ReduceScatter waiting, whereas 8x8 HSDP fits (14.0 GB) and cuts communication to 116.67 ms (7.20x faster) by keeping FSDP inside NVLink.</td></tr><tr><td class="mono" style="font-size:12px">lab06</td><td><strong>Pipeline Parallelism: GPipe, 1F1B &amp; Zero Bubble</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">p_stages=4 · m_microbatches=8 · gpipe_total_slots=33 · gpipe_bubble_ratio=0.2727</td><td style="font-size:13.5px;color:var(--s2s-muted)">1F1B cuts peak activation memory from O(M)=8 to O(P)=4 without shrinking the 27.27% bubble; splitting backward into critical-path B and deferrable W (Zero Bubble) drops the bubble to 4.0%, and V-schedules keep memory capped at 4.</td></tr><tr><td class="mono" style="font-size:12px">lab07</td><td><strong>Tensor Parallelism &amp; Block Matrix Multiplication</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">max_block_matmul_err=0.0 · max_tp_mlp_err=2.220446049250313e-16 · tp8_nvlink_layer_comm_ms=0.0652 · tp16_ib_layer_comm_ms=1.2583</td><td style="font-size:13.5px;color:var(--s2s-muted)">Column-parallel + row-parallel pairing matches monolithic matmul to 0.0 error with only one ReduceScatter+AllGather per block, but crossing InfiniBand (TP=16) slows every layer&#x27;s collective wait by 19.29x versus intra-node NVLink (TP=8).</td></tr><tr><td class="mono" style="font-size:12px">lab08</td><td><strong>Context Parallelism, Ring Attention &amp; LiquidCP</strong></td><td><span class="badge rust">boundary_constraint</span></td><td class="mono" style="font-size:12px">max_ring_online_softmax_err=3.3306690738754696e-16 · contiguous_rank_blocks=[1, 2, 3, 4] · contiguous_imbalance_ratio=4.0 · contiguous_utilization=0.625</td><td style="font-size:13.5px;color:var(--s2s-muted)">Online softmax rescaling makes Ring Attention exact (err &lt; 1e-12), but contiguous causal sharding gives a 4.0x rank imbalance (62.5% utilization); LiquidCP task decoupling restores 1.0x balance while scaling past Ulysses&#x27;s n_kv=8 head ceiling.</td></tr><tr><td class="mono" style="font-size:12px">lab09_device_meshes_and_5d_parallelism_composition</td><td><strong>Device Meshes &amp; Multi-Dimensional Parallelism Composition</strong></td><td><span class="badge rust">boundary_constraint</span></td><td class="mono" style="font-size:12px">world_size=64 · dense_fsdp_degree=4 · seq_len_divisor=16 · etp1_efsdp_degree=2</td><td style="font-size:13.5px;color:var(--s2s-muted)">5D DeviceMesh composition preserves dp_shard * cp * tp == efsdp * ep * etp while enforcing exact divisibility boundaries (seq_len % (tp * 2 * cp) == 0, n_heads % tp == 0).</td></tr><tr><td class="mono" style="font-size:12px">lab10_mixture_of_experts_and_aux_free_load_balancing</td><td><strong>Mixture of Experts &amp; Auxiliary-Loss-Free Load Balancing</strong></td><td><span class="badge rust">incentive_or_proxy_gap</span></td><td class="mono" style="font-size:12px">no_bias_max_to_mean=4.0 · no_bias_min_tokens=0.0 · aux_free_max_to_mean=1.688 · aux_free_min_tokens=19.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">Out-of-graph sign-based expert_bias updates cut max/mean load skew from 4.0x to 1.688x while gathering gating weights strictly from unshifted router scores.</td></tr><tr><td class="mono" style="font-size:12px">lab11_expert_parallelism_all_to_all_and_etp</td><td><strong>Expert Parallelism, All-to-All Dispatch &amp; Expert Tensor Parallelism</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">rank0_input_splits=[8, 8, 10, 6] · received_tokens_per_rank=[31, 29, 35, 33] · straggler_max_tokens=35 · mean_tokens_per_rank=32.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">Even with 32 tokens sent per rank, routing skew forces rank 2 to process 35 tokens (9.38% above mean) and align-8 padding expands rank 0 from 31 to 48 GEMM rows.</td></tr><tr><td class="mono" style="font-size:12px">lab12_distributed_training_loop_schedules_and_checkpointing</td><td><strong>Distributed Training Loop, Optimizers, LR Schedules &amp; Checkpointing</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">wsd_warmup_step49=0.5 · wsd_stable_step500=1.0 · wsd_final_step999=0.1 · pp_vs_non_pp_grad_diff=0.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">WSD holds LR at 1.0 during stable steps before decaying to 0.1, PP post-step token division matches non-PP pre-backward division (diff=0.0), and async DCP cuts checkpoint stall overhead from 7.5% to 0.13%.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="ft dk">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">umar-jamil-distributed-training-concepts-research · Plain-Language Architecture Guide</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every chart, number, and tool description is built directly from verified local files in <code>umar-jamil-distributed-training-concepts-research</code>. All drafts stay held for human review before public approval.</p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="whitepaper.html">Whitepaper</a></li><li><a href="deck.html">Deck</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="test.html">Test</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+  </div>
+</footer>
+<script src="kit/s2s-platform.js" defer></script>
+<script>
+(function(){
+  const q = document.getElementById("ev-search");
+  const rows = Array.from(document.querySelectorAll("#papers-tbl tbody tr"));
+  const chips = Array.from(document.querySelectorAll("[data-lens-filter]"));
+  let activeLens = "all";
+  function apply(){
+    const term = (q ? q.value : "").trim().toLowerCase();
+    rows.forEach(r => {
+      const lens = r.getAttribute("data-lens") || "";
+      const txt = r.textContent.toLowerCase();
+      const okLens = activeLens === "all" || lens === activeLens;
+      const okTerm = !term || txt.includes(term);
+      r.style.display = (okLens && okTerm) ? "" : "none";
+    });
+  }
+  if (q) q.addEventListener("input", apply);
+  chips.forEach(c => c.addEventListener("click", () => {
+    activeLens = c.getAttribute("data-lens-filter");
+    chips.forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+    apply();
+  }));
+})();
+</script>
+</body>
+</html>

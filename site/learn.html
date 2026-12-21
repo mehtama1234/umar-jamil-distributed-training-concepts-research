@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en" data-theme="research">
+<html lang="en" data-theme="research-dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Building a Distributed Training Framework from First Principles — Active Learning Workbench</title>
+<title>umar-jamil-distributed-training-concepts-research — Signal-Desk Active Learning Workbench</title>
 <style>
   :root {
-    --page: #f3ede2; --paper: #fbf7f0; --sand: #ece4d5; --ink: #2b2622; --muted: #5a5047;
-    --line: #d9cdba; --line-strong: #8f7d69; --rust: #9a4a22; --espresso: #3a2e26;
-    --on-espresso: #f3ede2; --selected-fill: rgba(154, 74, 34, 0.10); --radius: 10px;
-    --plate-bg: #f5efe6; --plate-fill: #e3b98f; --plate-top: #f3ede2;
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --plate-bg: #f6f1e9; --plate-fill: #e7ded2; --plate-top: #f2ebe1;
     --font-display: Georgia, "Iowan Old Style", serif;
     --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -23,20 +23,16 @@
   }
   [data-theme="pitch"] {
     color-scheme: light;
-    --page: #fbf7f0; --paper: #fbf7f0; --sand: #f3ede2; --ink: #2b2622; --muted: #5a5047;
-    --line: #d9cdba; --line-strong: #3a2e26; --rust: #9a4a22; --espresso: #3a2e26;
-    --on-espresso: #fbf7f0; --selected-fill: rgba(154, 74, 34, 0.08);
-    --plate-bg: #f5efe6; --plate-fill: #e3b98f; --plate-top: #f3ede2;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+    --plate-bg: #faf9f7; --plate-fill: #ebe6de; --plate-top: #f5f2ec;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.6; }
   .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .brand { font: 600 1.05rem/1.2 var(--font-display); }
   .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
-  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .nav-links a { text-decoration: none; font: 600 12.5px/1 var(--font-body); padding: 8px 12px; border-radius: 7px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--espresso); }
-  .nav-links a.active { background: var(--espresso); color: var(--on-espresso); border-color: var(--espresso); }
-  .nav-links a:hover:not(.active) { border-color: var(--rust); color: var(--rust); }
   .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
   .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
   .themes button:first-child { border-inline-start: 0; }
@@ -51,7 +47,7 @@
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .between { justify-content: space-between; }
   .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
-  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fbf7f0; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
   .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
   .pill--word { cursor: default; background: var(--selected-fill); border-color: var(--rust); color: var(--ink); font-size: 12px; }
   input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
@@ -88,34 +84,19 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">Building a Distributed Training Framework from First Principles<small>Signal-Desk OS · Plain-Language &amp; First-Principles Active Learning Workbench</small></div>
-  <nav class="nav-links" aria-label="Course pages">
-    <a href="index.html">Portal</a>
-    <a href="whitepaper.html">Whitepaper</a>
-    <a href="deck.html">16-Slide Deck</a>
-    <a href="learn.html" class="active">Workbench</a>
-  </nav>
+  <div class="brand">umar-jamil-distributed-training-concepts-research<small>Signal-Desk OS · Plain-Language &amp; First-Principles Active Learning Workbench</small></div>
   <div class="themes" role="group" aria-label="Color theme">
-    <button type="button" data-set-theme="research-dark" aria-pressed="false">Dark</button>
-    <button type="button" data-set-theme="research" aria-pressed="true">Paper</button>
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
     <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
   </div>
 </header>
 <main class="wrap">
   <section class="panel panel--accent">
-    <p class="eyebrow">Umar Jamil · Plain Words First · 5-Rung Why-Ladder · Zero-GPU Labs</p>
-    <h1>Building a Distributed Training Framework — Active Learning Workbench</h1>
+    <p class="eyebrow">Generated 2026-12-21 · Plain Words First · 5-Rung Why-Ladder · Zero-GPU Labs</p>
+    <h1>umar-jamil-distributed-training-concepts-research — Active Learning Workbench</h1>
     <div class="meta" id="summary-line">12 validated MML packets · 12 Zero-GPU labs · Press / to search</div>
     <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
-  </section>
-  <section class="panel">
-    <p class="eyebrow">2.5D Coffee &amp; Cream Architecture Diagrams</p>
-    <div class="split" style="margin-top:10px;margin-bottom:0">
-      <figure class="box" style="margin:0"><img src="assets/diagrams/diag_01_roofline_mla.svg" alt="Roofline &amp; MLA Weight Absorption" style="width:100%;height:auto;border-radius:6px"><figcaption class="meta" style="margin-top:6px">1. Roofline &amp; MLA Weight Absorption</figcaption></figure>
-      <figure class="box" style="margin:0"><img src="assets/diagrams/diag_02_5d_device_mesh.svg" alt="5D DeviceMesh Composition" style="width:100%;height:auto;border-radius:6px"><figcaption class="meta" style="margin-top:6px">2. 5D DeviceMesh Composition</figcaption></figure>
-      <figure class="box" style="margin:0"><img src="assets/diagrams/diag_03_zero_bubble_pipeline.svg" alt="Zero-Bubble Pipeline Schedule" style="width:100%;height:auto;border-radius:6px"><figcaption class="meta" style="margin-top:6px">3. Zero-Bubble Pipeline (B/W Split)</figcaption></figure>
-      <figure class="box" style="margin:0"><img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="Aux-Free MoE &amp; Expert Parallelism" style="width:100%;height:auto;border-radius:6px"><figcaption class="meta" style="margin-top:6px">4. Aux-Free MoE &amp; Expert Parallelism</figcaption></figure>
-    </div>
   </section>
   <section class="panel">
     <div class="row">
