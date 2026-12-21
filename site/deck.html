@@ -453,7 +453,7 @@
     align-items: center;
     font: 700 11px/1 var(--font-mono);
     text-transform: uppercase;
-    color: #F4C2A3;
+    color: #f3ede2;
     margin-bottom: 6px;
   }
   .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
@@ -481,6 +481,9 @@
     }
     .slide:last-child { page-break-after: auto; break-after: auto; }
   }
+
+  .sd-ico { flex-shrink: 0; vertical-align: middle; }
+  h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
 </style>
 </head>
 <body>
@@ -582,7 +585,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Signal-Desk XrLimit Board · First-Principles Taxonomy · Slide 02</p>
-        <h2>The 6 Fundamental Limits &amp; 5-Whys Lens</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>The 6 Fundamental Limits &amp; 5-Whys Lens</span></h2>
         <p class="dek">Every distributed training choice exists to remove or ease one of six physical, information, or incentive limits.</p>
       </div>
       <span class="limit-pill">XrLimit · 12 / 12 Mapped</span>
@@ -606,7 +609,7 @@
       <div class="xr-card">
         <div class="xr-top"><code>information</code><span class="xr-count">1 / 12 Labs</span></div>
         <div class="xr-bar"><span style="width:20%;background:var(--teal)"></span></div>
-        <p style="font-size:0.84rem;line-height:1.45;margin:0;"><strong>Lab 04:</strong> GPUs hold partial weight nudges; skipping cross-stage <code>pp_mesh</code> sums shifts Stage 0 nudge scaling from 0.500 to 0.8333.</p>
+        <p style="font-size:0.84rem;line-height:1.45;margin:0;"><strong>Lab 04:</strong> GPUs hold partial weight nudges; skipping cross-stage pipeline GPU group sums shifts Stage 0 nudge scaling from 0.500 to 0.8333.</p>
       </div>
       <div class="xr-card copper">
         <div class="xr-top"><code>incentive_or_proxy_gap</code><span class="xr-count">1 / 12 Labs</span></div>
@@ -634,7 +637,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 01 · Math Steps &amp; Wire Movement · Slide 03</p>
-        <h2>Math Steps vs. Memory Wire Speed</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>Math Steps vs. Memory Wire Speed</h2>
         <p class="dek">Why a fast GPU sits mostly idle writing one word at a time, yet stays busy during batched training.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -680,7 +683,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 02 · RoPE &amp; YaRN Long-Input Extension · Slide 04</p>
-        <h2>Long Inputs: RoPE, YaRN &amp; Angle Limits</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>Long Inputs: RoPE, YaRN &amp; Angle Limits</span></span></h2>
         <p class="dek">RoPE marks word order by turning number pairs by an angle (in radians, rad). YaRN stretches 4K inputs to 16K+ by slowing only slow-turning pairs.</p>
       </div>
       <span class="limit-pill limit-pill--navy">boundary_constraint</span>
@@ -691,14 +694,14 @@
           <div class="kpi"><span>Fast Pair Scale</span><strong class="teal">1.0x (Unchanged)</strong></div>
           <div class="kpi"><span>Slow Pair Scale</span><strong class="copper">0.025x</strong></div>
           <div class="kpi"><span>16K Slow Angle</span><strong class="teal">0.0546 rad</strong></div>
-          <div class="kpi"><span>YaRN mscale</span><strong>1.3689</strong></div>
+          <div class="kpi"><span>YaRN focus multiplier</span><strong>1.3689</strong></div>
         </div>
         <div class="card card--navy">
           <h3>Why Uniform Scaling Breaks</h3>
           <ul>
             <li><strong>Angle Limit Failure:</strong> Unscaled 16K slow pairs reach <strong>2.1848 rad</strong> — 4x past the 4K trained limit (<strong>0.5462 rad</strong>), breaking word-matching scores.</li>
             <li><strong>Selective Blend:</strong> Between pair indices <code>10</code> and <code>23</code>, YaRN blends fast pairs (1.0x) to slow pairs (0.025x), keeping 16K slow angle at <strong>0.0546 rad</strong>.</li>
-            <li><strong>Exact Math:</strong> Relative-position turn error stays at <strong>2.26e-13</strong>, and score multiplier <code>mscale=1.3689</code> keeps attention focus sharp.</li>
+            <li><strong>Exact Math:</strong> Relative-position turn error stays at <strong>2.26e-13</strong>, and score-focus multiplier <strong>1.3689</strong> keeps attention focus sharp.</li>
           </ul>
         </div>
       </div>
@@ -741,7 +744,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 03 · Compressed Past Lists (MLA) &amp; Laga · Slide 05</p>
-        <h2>MLA Weight Merging &amp; The Laga Training Memory Trap</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>MLA Weight Merging &amp; The Laga Training Memory Trap</span></h2>
         <p class="dek">Compressing saved Query/Key/Value lists cuts decode memory 56.89x — yet widens training memory 4.0x per head if copied directly.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -752,7 +755,7 @@
           <h3>Decode Mode: Weight Merging Wins</h3>
           <p>Standard attention saves full Key (label) and Value (answer) lists: <strong>32,768</strong> numbers per word at DeepSeek-V3 size. MLA shrinks each word into a 512-wide summary + 64-wide position slice = <strong>576 numbers/word</strong> (<strong>56.89x</strong> smaller).</p>
           <ul>
-            <li>Matrix order lets <code>(Q @ W_UK) @ c_KV</code> merge key expansion table <code>W_UK</code> into <code>W_Q</code> and <code>W_UV</code> into <code>W_O</code>.</li>
+            <li>Matrix order lets matrix regrouping merge the key-expansion table into the query weights and the value-expansion table into the output weights.</li>
             <li>Math error vs. unmerged run: <strong>3.33e-16</strong>.</li>
           </ul>
         </div>
@@ -766,7 +769,7 @@
           <h3>Training Mode: The 4.0x Width Trap &amp; Laga Fix</h3>
           <p>Training must save attention inputs for the backward error-nudging pass. Merged MLA forces each head to save width <code>512</code> instead of <code>128</code> — a <strong>4.0x</strong> jump (+20–34% / 9.2 GB peak memory).</p>
           <ul>
-            <li><strong>Laga (arXiv:2607.17644v1):</strong> Share the small summary <code>c_KV</code> across GPUs (<strong>1.98x</strong> less cable traffic), then expand <code>K, V</code> locally in <code>128</code> width.</li>
+            <li><strong>Laga (arXiv:2607.17644v1):</strong> Share the small 512-number summary vector across GPUs (<strong>1.98x</strong> less cable traffic), then expand <code>K, V</code> locally in <code>128</code> width.</li>
           </ul>
         </div>
         <div class="kpi-row">
@@ -790,7 +793,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 04 · Distributed Backward Pass &amp; Sums · Slide 06</p>
-        <h2>Distributed Backward Pass &amp; Sum Exchanges</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>Distributed Backward Pass &amp; Sum Exchanges</span></h2>
         <p class="dek">How many GPUs rebuild exact single-GPU weight nudges — and how one missed sum breaks nudge-size scaling.</p>
       </div>
       <span class="limit-pill">information</span>
@@ -801,14 +804,14 @@
           <h3>Exact Math Match</h3>
           <ul>
             <li>The backward pass saves forward inputs <code>X</code> to compute weight nudges <code>∇W = Xᵀ∇Y</code>.</li>
-            <li>Splitting a full group sum (<code>AllReduce</code>) into split-and-sum (<code>ReduceScatter</code>) + share-out (<code>AllGather</code>) moves <strong>150.0 MB/GPU</strong> across 4 GPUs and matches single-GPU nudges to <strong>8.88e-16</strong> max error.</li>
+            <li>Splitting a full group sum into split-and-sum followed by share-out moves <strong>150.0 MB/GPU</strong> across 4 GPUs and matches single-GPU nudges to <strong>8.88e-16</strong> max error.</li>
           </ul>
         </div>
         <div class="card card--accent">
           <h3>The Silent Stage Clipping Bug</h3>
           <ul>
             <li>Global total nudge size (gradient norm) = <strong>5.0</strong> → true global clip scale = <strong>0.500</strong>.</li>
-            <li>Skipping the staged layer group (<code>pp_mesh</code>) sum leaves Stage 0 at <strong>0.8333</strong> and Stage 1 at <strong>0.625</strong> (<strong>0.3333</strong> mismatch), causing stages to drift apart.</li>
+            <li>Skipping the pipeline GPU group sum leaves Stage 0 at <strong>0.8333</strong> and Stage 1 at <strong>0.625</strong> (<strong>0.3333</strong> mismatch), causing stages to drift apart.</li>
           </ul>
         </div>
       </div>
@@ -829,7 +832,7 @@
           <circle cx="210" cy="64" r="9" fill="#3a2e26"/><text x="210" y="68" text-anchor="middle" font-family="monospace" font-size="10" fill="#fff" font-weight="700">2</text>
         </svg>
         <ol class="callout-list">
-          <li><span class="cnum cnum--teal">1</span><span>Cross-stage <code>pp_mesh</code> sum gives the exact <strong>0.500</strong> clip scale across all GPUs.</span></li>
+          <li><span class="cnum cnum--teal">1</span><span>Cross-stage pipeline GPU group sum gives the exact <strong>0.500</strong> clip scale across all GPUs.</span></li>
           <li><span class="cnum cnum--copper">2</span><span>Without it, Stage 0 scales nudges by <strong>0.3333</strong> too much relative to the global size.</span></li>
         </ol>
       </div>
@@ -845,7 +848,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 05 · Data Splitting, FSDP &amp; HSDP · Slide 07</p>
-        <h2>DP, FSDP &amp; HSDP: Keeping Heavy Traffic Inside NVLink</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>DP, FSDP &amp; HSDP: Keeping Heavy Traffic Inside NVLink</span></h2>
         <p class="dek">Why splitting weights across all 64 GPUs (FSDP) waits on slow inter-box cables, and how 8×8 Hybrid Sharding (HSDP) cuts wait time 7.2x.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -862,7 +865,7 @@
           <h3>Mechanism &amp; Staged-Layer Rule</h3>
           <ul>
             <li><strong>HSDP Wire Match:</strong> Splits weights, nudges, and optimizer history across 8 fast inside-box <code>NVLink</code> GPUs (14.0 GB/GPU &lt; 80 GB), and syncs nudges once per step across 8 boxes.</li>
-            <li><strong>Staged Reshard Rule:</strong> Keeping weights until backward (<code>reshard_after_forward=False</code>) when staged layers are active cuts per-step gather volume from <strong>56.0 GB</strong> to <strong>14.0 GB</strong>.</li>
+            <li><strong>Staged Reshard Rule:</strong> Keeping weights until backward (keeping weights assembled until the backward pass) when staged layers are active cuts per-step gather volume from <strong>56.0 GB</strong> to <strong>14.0 GB</strong>.</li>
           </ul>
         </div>
       </div>
@@ -901,7 +904,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 06 · Staged Layers: GPipe, 1F1B &amp; Zero Bubble · Slide 08</p>
-        <h2>Staged Layers: GPipe, 1F1B &amp; Zero Bubble B/W Split</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>Staged Layers: GPipe, 1F1B &amp; Zero Bubble B/W Split</span></h2>
         <p class="dek">Splitting backward into urgent input error signals (B) and local weight nudges (W) cuts idle time from 27.27% to 4.0%.</p>
       </div>
       <span class="limit-pill">feedback_or_delay</span>
@@ -951,7 +954,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 07 · Layer-Width Splitting (TP) · Slide 09</p>
-        <h2>Tensor Parallelism &amp; Block MatMul: Why TP Stops at Box Boundaries</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>Tensor Parallelism &amp; Block MatMul: Why TP Stops at Box Boundaries</span></h2>
         <p class="dek">Column-split + row-split pairing halves syncs per block, but per-layer syncs make crossing inter-box cables 19.29x slower.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -967,7 +970,7 @@
         <div class="card card--accent">
           <h3>Mechanism</h3>
           <ul>
-            <li><strong>Column → Row Pairing:</strong> Split first table by columns (element-wise step runs locally) and second table by rows, needing just <strong>one ReduceScatter + AllGather</strong> per block.</li>
+            <li><strong>Column → Row Pairing:</strong> Split first table by columns (element-wise step runs locally) and second table by rows, needing just <strong>one split-and-sum + one share-out</strong> per block.</li>
             <li><strong>Hard Wire Limit:</strong> Every layer blocks on this sync. Moving from 8-GPU inside-box NVLink (900 GB/s) to 16-GPU inter-box InfiniBand (50 GB/s) multiplies wait time by <strong>19.29x</strong>.</li>
           </ul>
         </div>
@@ -1006,7 +1009,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 08 · Long-Document Splitting, Ring &amp; LiquidCP · Slide 10</p>
-        <h2>Context Parallelism: Ring Attention vs. LiquidCP</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>Context Parallelism: Ring Attention vs. LiquidCP</span></h2>
         <p class="dek">Earlier words cannot look at future words (causal masking), creating a 4.0x work skew across GPUs; task scheduling restores 100% active use.</p>
       </div>
       <span class="limit-pill limit-pill--navy">boundary_constraint</span>
@@ -1017,14 +1020,14 @@
           <div class="kpi"><span>Ring Softmax Err</span><strong class="teal">3.33e-16</strong></div>
           <div class="kpi"><span>Contiguous Skew</span><strong class="copper">4.0x (62.5% active)</strong></div>
           <div class="kpi"><span>LiquidCP Skew</span><strong class="teal">1.0x (100% active)</strong></div>
-          <div class="kpi"><span>Ulysses @ P=16, n_kv=8</span><strong class="copper">Invalid</strong></div>
+          <div class="kpi"><span>Ulysses at 16 GPUs, 8 key/value heads</span><strong class="copper">Invalid</strong></div>
         </div>
         <div class="card card--navy">
           <h3>Mechanism &amp; Tradeoff</h3>
           <ul>
             <li><strong>Ring Attention:</strong> Passes <code>K, V</code> word chunks around a ring using step-by-step scoring (online softmax rescaling, <code>err &lt; 1e-12</code>).</li>
             <li><strong>Causal Skew:</strong> Contiguous splitting gives GPUs <code>[1, 2, 3, 4]</code> causal blocks — GPU 0 finishes 4x early and sits idle (<strong>62.5%</strong> active use).</li>
-            <li><strong>LiquidCP (arXiv:2611.04401v1):</strong> Schedules small attention tasks to reach <strong>1.0x</strong> balance while scaling past DeepSpeed-Ulysses's <code>n_kv=8</code> head-count limit.</li>
+            <li><strong>LiquidCP (arXiv:2611.04401v1):</strong> Schedules small attention tasks to reach <strong>1.0x</strong> balance while scaling past DeepSpeed-Ulysses's 8-head ceiling.</li>
           </ul>
         </div>
       </div>
@@ -1059,7 +1062,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 09 · Device Meshes &amp; 5-Axis Splitting · Slide 11</p>
-        <h2>5-Axis DeviceMesh: Matching Splits to Hardware Wires</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>5-Axis DeviceMesh: Matching Splits to Hardware Wires</span></h2>
         <p class="dek">Shaping 64 GPUs into dense and sparse coordinate grid views while enforcing strict integer divisibility rules.</p>
       </div>
       <span class="limit-pill limit-pill--navy">boundary_constraint</span>
@@ -1075,7 +1078,7 @@
         <div class="card card--navy">
           <h3>Exact Grid Rules</h3>
           <ul>
-            <li><strong>Product Rule:</strong> <code>dp_shard × cp × tp == efsdp × ep × etp</code> keeps dense and sparse specialist layers aligned on the same 64 GPUs.</li>
+            <li><strong>Product Rule:</strong> <strong>data-shard × document-split × width-split = expert-shard × expert-split × expert-width</strong> keeps dense and sparse specialist layers aligned on the same 64 GPUs.</li>
             <li><strong>Divisibility Rule:</strong> Rejects uneven inputs unless word count divides by <code>tp × 2 × cp</code> and attention head count divides by <code>tp</code>.</li>
             <li><strong>Wire Rule:</strong> Frequent syncs (<code>TP</code>, <code>CP</code>, <code>FSDP</code>) stay inside 8-GPU box <code>NVLink</code>; rare syncs (<code>PP</code>, <code>DP_replicate</code>) cross inter-box <code>InfiniBand</code>.</li>
           </ul>
@@ -1100,7 +1103,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 10 · Specialist Tables (MoE) &amp; Aux-Free Balancing · Slide 12</p>
-        <h2>MoE &amp; DeepSeek-V3 Auxiliary-Loss-Free Load Balancing</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>MoE &amp; DeepSeek-V3 Auxiliary-Loss-Free Load Balancing</span></h2>
         <p class="dek">Mixture of Experts (MoE) picks top specialist tables per word. Moving load nudges outside the error-nudging math cuts skew from 4.0x to 1.688x.</p>
       </div>
       <span class="limit-pill limit-pill--copper">incentive_or_proxy_gap</span>
@@ -1116,7 +1119,7 @@
           <h3>Fixing the Proxy-Goal Gap</h3>
           <ul>
             <li><strong>The Proxy Problem:</strong> Adding a balance penalty to the training error forces router nudges to trade off next-word accuracy for even load.</li>
-            <li><strong>DeepSeek-V3 Fix:</strong> Add <code>expert_bias</code> only to top-k choice scores, take blending weights from <strong>unshifted</strong> scores, and update <code>expert_bias</code> outside the error-nudging math by <code>sign(mean - load)</code>.</li>
+            <li><strong>DeepSeek-V3 Fix:</strong> Add a per-specialist offset only when picking top-k choices, take blending weights from <strong>unshifted</strong> scores, and nudge that offset outside the error-nudging math based on whether each specialist is above or below average load.</li>
           </ul>
         </div>
       </div>
@@ -1153,7 +1156,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 11 · Specialist Shipping (All-to-All &amp; ETP) · Slide 13</p>
-        <h2>Expert Parallelism, All-to-All &amp; Align-8 Padding</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>Expert Parallelism, All-to-All &amp; Align-8 Padding</span></h2>
         <p class="dek">Why balanced 32-word sends still cause 9.38% straggler waits and 54.84% extra padded matrix rows.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -1169,7 +1172,7 @@
         <div class="card card--accent">
           <h3>Two Hidden Shipping Costs</h3>
           <ul>
-            <li><strong>Straggler Wait:</strong> GPU 0 sends <code>[8, 8, 10, 6]</code>; GPUs receive <code>[31, 29, 35, 33]</code>. All GPUs wait for GPU 2 (35 words) before the return <code>AllToAll</code>.</li>
+            <li><strong>Straggler Wait:</strong> GPU 0 sends <code>[8, 8, 10, 6]</code>; GPUs receive <code>[31, 29, 35, 33]</code>. All GPUs wait for GPU 2 (35 words) before the return all-to-all exchange.</li>
             <li><strong>Align-8 Padding:</strong> Fast matrix hardware requires multiples of 8 rows per expert, padding GPU 0's 31 real words to <strong>48 rows (+54.84%)</strong>.</li>
           </ul>
         </div>
@@ -1193,7 +1196,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Lab 12 · Training Loop, Step Size &amp; Async Saves · Slide 14</p>
-        <h2>Training Loop, WSD Schedules &amp; Async DCP Checkpointing</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>Training Loop, WSD Schedules &amp; Async DCP Checkpointing</span></h2>
         <p class="dek">Keeping 64+ GPUs busy over multi-week runs with flexible step-size schedules, exact error scaling, and background disk saves.</p>
       </div>
       <span class="limit-pill">feedback_or_delay</span>
@@ -1211,7 +1214,7 @@
           <ul>
             <li><strong>WSD Schedule:</strong> Avoids locking total steps upfront; holds <code>1.0</code> step size so runs can branch into decay (<code>0.1</code>) at any point.</li>
             <li><strong>Exact Stage Scaling:</strong> Post-step division by global real words matches 1-stage pre-backward division (<strong>0.0</strong> difference).</li>
-            <li><strong>Async DCP:</strong> Copies sharded state to CPU memory and writes on a background CPU <code>gloo</code> thread while the next step runs, cutting stall time <strong>57.7x</strong> (7.5% → <strong>0.13%</strong>).</li>
+            <li><strong>Async DCP:</strong> Copies sharded state to CPU memory and writes on a background CPU save thread while the next step runs, cutting stall time <strong>57.7x</strong> (7.5% → <strong>0.13%</strong>).</li>
           </ul>
         </div>
       </div>
@@ -1246,7 +1249,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Signal-Desk Summary Table · All 12 Mechanisms · Slide 15</p>
-        <h2>Before vs. After Summary Table</h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Before vs. After Summary Table</h2>
         <p class="dek">Each limit paired with its exact fix and verified Zero-GPU lab number.</p>
       </div>
       <span class="limit-pill">12 / 12 Verified</span>
@@ -1260,12 +1263,12 @@
           <tr><td>01</td><td>Math vs Wires (<code>waiting</code>)</td><td class="ba-before">M=1 decode 0.999 F/B (&lt; 295.22 balance)</td><td class="ba-after">M=4096 batching hits 1213.89 F/B (math-bound)</td></tr>
           <tr><td>02</td><td>RoPE / YaRN (<code>boundary</code>)</td><td class="ba-before">Unscaled 16K slow angle 2.1848 rad</td><td class="ba-after">YaRN 0.025x slow pair → 0.0546 rad (err 2.26e-13)</td></tr>
           <tr><td>03</td><td>MLA + Laga (<code>waiting</code>)</td><td class="ba-before">32,768 KV/word; merged train 4.0x width</td><td class="ba-after">576 KV/word (56.89x); Laga cuts traffic 1.98x</td></tr>
-          <tr><td>04</td><td>Autograd (<code>information</code>)</td><td class="ba-before">Missing PP sum → Stage 0 clip 0.8333</td><td class="ba-after">ReduceScatter+AllGather (8.88e-16); exact 0.500 clip</td></tr>
+          <tr><td>04</td><td>Autograd (<code>information</code>)</td><td class="ba-before">Missing PP sum → Stage 0 clip 0.8333</td><td class="ba-after">Split-and-sum + share-out (8.88e-16); exact 0.500 clip</td></tr>
           <tr><td>05</td><td>FSDP / HSDP (<code>waiting</code>)</td><td class="ba-before">DDP 112 GB crash; FSDP64 840.0 ms IB wait</td><td class="ba-after">8×8 HSDP 14.0 GB &amp; 116.67 ms (7.2x faster)</td></tr>
           <tr><td>06</td><td>Staged Layers (<code>feedback</code>)</td><td class="ba-before">GPipe 8 saved &amp; 27.27% idle</td><td class="ba-after">Zero-Bubble V: 4 saved &amp; 4.0% idle (25 slots)</td></tr>
           <tr><td>07</td><td>Width Split TP (<code>waiting</code>)</td><td class="ba-before">TP=16 over IB: 1.2583 ms/layer (19.29x)</td><td class="ba-after">TP=8 inside NVLink: 0.0652 ms/layer, 0.0 matmul err</td></tr>
           <tr><td>08</td><td>Doc Split CP (<code>boundary</code>)</td><td class="ba-before">Contiguous causal [1,2,3,4]: 4.0x skew</td><td class="ba-after">LiquidCP: 1.0x balance, 100% active (err 3.33e-16)</td></tr>
-          <tr><td>09</td><td>5-Axis Mesh (<code>boundary</code>)</td><td class="ba-before">Uneven seq / mismatched sparse-dense</td><td class="ba-after">Exact <code>dp_shard·cp·tp == efsdp·ep·etp</code> (div 16)</td></tr>
+          <tr><td>09</td><td>5-Axis Mesh (<code>boundary</code>)</td><td class="ba-before">Uneven seq / mismatched sparse-dense</td><td class="ba-after">Exact <strong>data-shard × document-split × width-split = expert-shard × expert-split × expert-width</strong> (div 16)</td></tr>
           <tr><td>10</td><td>MoE Aux-Free (<code>proxy</code>)</td><td class="ba-before">No-bias 4.0x skew &amp; 0-word unused experts</td><td class="ba-after">Out-of-graph bias → 1.688x skew, min 19 words</td></tr>
           <tr><td>11</td><td>EP All-to-All (<code>waiting</code>)</td><td class="ba-before">35-word straggler (+9.38%), 54.84% pad rows</td><td class="ba-after">EP+ETP grid bounds skew &amp; multiple-of-8 padding</td></tr>
           <tr><td>12</td><td>Loop &amp; DCP (<code>feedback</code>)</td><td class="ba-before">Sync disk saves stall cluster 7.5%</td><td class="ba-after">WSD + Async DCP cuts stall to 0.13% (0.0 grad diff)</td></tr>
@@ -1283,7 +1286,7 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Signal-Desk Constellation · Related Courses · Slide 16</p>
-        <h2>Related Courses &amp; Next Steps</h2>
+        <h2>Related Courses &amp; Next Steps</span></h2>
         <p class="dek">How Umar Jamil's distributed training codebase connects to six university courses.</p>
       </div>
       <span class="limit-pill">6 Companion Courses</span>

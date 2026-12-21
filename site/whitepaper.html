@@ -14,12 +14,12 @@
       --bg-card: #fbf7f0;
       --ink-primary: #2b2622;
       --ink-heading: #3a2e26;
-      --ink-muted: #57504B;
+      --ink-muted: #5c5149;
       --accent-copper: #9a4a22;
       --accent-terracotta: #9a4a22;
       --accent-teal: #8f7d69;
-      --border-warm: #E5DDD0;
-      --border-strong: #D2C6B4;
+      --border-warm: #e2d8cc;
+      --border-strong: #c8bbae;
       --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -249,16 +249,16 @@
       font-weight: 600;
       padding: 0.18rem 0.55rem;
       border-radius: 999px;
-      background: #F4E7DE;
+      background: #f3ede2;
       color: var(--accent-copper);
-      border: 1px solid #E3C7B5;
+      border: 1px solid #c8bbae;
       vertical-align: middle;
       margin-left: 0.35rem;
     }
     .limit-badge.teal {
-      background: #E2F0ED;
+      background: #ece4d5;
       color: var(--accent-teal);
-      border-color: #BBDAD4;
+      border-color: #c8bbae;
     }
 
     /* Metric Strip */
@@ -400,7 +400,7 @@
 
     /* Causal takeaway box */
     .causal-note {
-      background: #F4EFE7;
+      background: #f3ede2;
       border-left: 3px solid var(--accent-teal);
       padding: 0.85rem 1.1rem;
       border-radius: 0 6px 6px 0;
@@ -476,7 +476,10 @@
       .visual-block { box-shadow: none; border-color: #CCC; }
       a { color: var(--ink-heading); text-decoration: none; }
     }
-  </style>
+  
+  .sd-ico { flex-shrink: 0; vertical-align: middle; }
+  h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+</style>
 </head>
 <body>
 
@@ -503,7 +506,7 @@
     </section>
 
     <section class="abstract-box">
-      <h2>Starting from Zero</h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Starting from Zero</h2>
       <p>
         A <strong>language model</strong> is a stack of giant tables of learned numbers that turn input words into next-word guesses.
         <strong>Training</strong> that model means feeding in text, making a next-word guess, measuring how wrong the guess was (the <strong>error</strong>), and nudging every number in those tables slightly to shrink the error next time.
@@ -538,7 +541,7 @@
 
     <!-- SECTION 1 -->
     <section id="sec-1">
-      <h2>1. The Single-Chip Limit: Math Steps vs. Wire Movement <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. The Single-Chip Limit: Math Steps vs. Wire Movement <span class="limit-badge">waiting_or_movement</span></span></span></h2>
       <p>
         Before splitting a model across GPUs, we must see why one GPU runs fast during batched training yet sits mostly idle when writing one word at a time. A chip can multiply and add numbers only after it copies weight tables from its large, slower main memory (<code>HBM</code>) into its tiny, fast on-chip workspace (<code>SRAM</code>).
       </p>
@@ -574,8 +577,8 @@
         <div class="visual-media">
           <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arithmetic Intensity Chart">
             <rect x="0" y="0" width="820" height="265" fill="#fbf7f0"/>
-            <rect x="190" y="25" width="442" height="190" fill="#FDF3EE" rx="4"/>
-            <rect x="632" y="25" width="158" height="190" fill="#EDF6F4" rx="4"/>
+            <rect x="190" y="25" width="442" height="190" fill="#fbf7f0" rx="4"/>
+            <rect x="632" y="25" width="158" height="190" fill="#ece4d5" rx="4"/>
             <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">WAITING ON MEMORY WIRES (&lt; 295.22 FLOP/B)</text>
             <text x="711" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">MATH-BOUND</text>
 
@@ -612,7 +615,7 @@
 
     <!-- SECTION 2 -->
     <section id="sec-2">
-      <h2>2. RoPE &amp; YaRN Long-Input Extension <span class="limit-badge">boundary_constraint</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>2. RoPE &amp; YaRN Long-Input Extension <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
         <strong>RoPE</strong> (Rotary Position Embedding) marks each word's place in a sentence by turning pairs of numbers in its list by a fixed angle per word step (measured in <strong>radians</strong>, <code>rad</code>, where a full circle is <code>6.2832 rad</code>). Fast-turning pairs change angle quickly between nearby words, while slow-turning pairs change angle slowly across thousands of words. When a 4K-trained model reads 16K words, the slow pair's angle reaches <code>2.1848 rad</code>—four times past its trained <code>0.5462 rad</code> limit.
       </p>
@@ -623,7 +626,7 @@
 
     <!-- SECTION 3 -->
     <section id="sec-3">
-      <h2>3. Compressed Past Lists (MLA), Weight Merging &amp; Laga <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>3. Compressed Past Lists (MLA), Weight Merging &amp; Laga <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         To look back at earlier words, a model builds three short lists for each word: a <strong>Query</strong> (<code>Q</code>, what the current word asks for), a <strong>Key</strong> (<code>K</code>, the label each earlier word offers), and a <strong>Value</strong> (<code>V</code>, the information copied from matching earlier words). Saving full per-head <code>K</code> and <code>V</code> lists (the <strong>KV cache</strong>) takes <code>32,768</code> numbers per word at DeepSeek-V3 size, forcing math units to wait on <code>HBM</code> reads. <strong>MLA</strong> (Multi-Head Latent Attention, <code>lab03</code>) shrinks each word into one shared compressed summary (<code>512</code> numbers) plus a separate position slice (<code>64</code> numbers), totaling <code>576</code> numbers per word—a <strong>56.89x</strong> reduction in saved memory.
       </p>
@@ -653,7 +656,7 @@
 
     <!-- SECTION 4 -->
     <section id="sec-4">
-      <h2>4. Distributed Backward Pass, GPU Groups &amp; Sum Exchanges <span class="limit-badge">information</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>4. Distributed Backward Pass, GPU Groups &amp; Sum Exchanges <span class="limit-badge">information</span></span></h2>
       <p>
         During training, the <strong>forward pass</strong> runs words through layers to make a guess and measure the error, while the <strong>backward pass</strong> walks backward to compute each weight's nudge (<strong>gradient</strong>). When a model spans many GPUs, each GPU holds only partial forward inputs and partial weight nudges. In <code>lab04</code>, splitting a full group sum (<code>AllReduce</code>, where every GPU gets the total) into a split-and-sum step (<code>ReduceScatter</code>, where each GPU keeps one summed slice) plus a share-out step (<code>AllGather</code>, where each GPU shares its slice, moving <code>150.0 MB/GPU</code> across 4 GPUs) matches single-GPU math to <code>8.88e-16</code> error.
       </p>
@@ -664,7 +667,7 @@
 
     <!-- SECTION 5 -->
     <section id="sec-5">
-      <h2>5. Data Splitting, FSDP &amp; HSDP Sharding <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>5. Data Splitting, FSDP &amp; HSDP Sharding <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         Plain replicated data parallelism (<strong>DDP</strong>) stores a full copy of weights, nudges, and optimizer history (<code>16 * weight_count</code> bytes) on every GPU—<code>112.0 GB</code> in our 7-billion-weight test (<code>lab05</code>), crashing <code>80 GB</code> GPUs. <strong>64-way FSDP</strong> (Fully Sharded Data Parallel) splits weights, nudges, and optimizer history down to <code>1.75 GB/GPU</code>, borrowing missing weights before each layer and returning summed nudge slices right after. Across 8 server boxes, pure 64-way FSDP sends per-layer weight swaps over slow inter-box <code>InfiniBand</code> cables, costing <code>840.0 ms</code> of waiting per step.
       </p>
@@ -697,7 +700,7 @@
             <rect x="110" y="148" width="31" height="22" fill="#8f7d69" rx="3"/>
             <text x="149" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">14.0 GB (Fits)</text>
 
-            <line x1="435" y1="20" x2="435" y2="215" stroke="#E5DDD0" stroke-width="1.5"/>
+            <line x1="435" y1="20" x2="435" y2="215" stroke="#e2d8cc" stroke-width="1.5"/>
 
             <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Per-Step Wire Wait (ms)</text>
 
@@ -709,7 +712,7 @@
             <rect x="538" y="126" width="32" height="26" fill="#8f7d69" rx="3"/>
             <text x="578" y="143" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">116.67 ms (7.20x faster)</text>
 
-            <rect x="538" y="172" width="245" height="32" fill="#ece4d5" stroke="#E5DDD0" rx="5"/>
+            <rect x="538" y="172" width="245" height="32" fill="#ece4d5" stroke="#e2d8cc" rx="5"/>
             <text x="660" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26">PP reshard=False: 14 GB vs 56 GB</text>
           </svg>
         </div>
@@ -726,7 +729,7 @@
 
     <!-- SECTION 6 -->
     <section id="sec-6">
-      <h2>6. Staged Layers (Pipeline Parallelism): GPipe, 1F1B &amp; Zero Bubble <span class="limit-badge teal">feedback_or_delay</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>6. Staged Layers (Pipeline Parallelism): GPipe, 1F1B &amp; Zero Bubble <span class="limit-badge teal">feedback_or_delay</span></span></h2>
       <p>
         <strong>Pipeline Parallelism</strong> splits model layers in order across <code>P = 4</code> GPU stages, sending <code>M = 8</code> small batch slices (<strong>microbatches</strong>) through one after another (<code>lab06</code>). <strong>GPipe</strong> runs all 8 forward slices before starting backward, saving <code>8</code> slices of inputs and leaving <code>27.27%</code> of cluster time idle (<code>33</code> total slots). <strong>1F1B</strong> (one-forward, one-backward) alternates forward and backward slices to halve peak saved inputs (<code>4</code>), yet leaves the same <code>27.27%</code> idle gap because earlier stages still wait on downstream backward signals.
       </p>
@@ -776,7 +779,7 @@
             <rect x="135" y="144" width="32" height="24" fill="#8f7d69" rx="3"/>
             <text x="175" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4.0% (6.8x lower)</text>
 
-            <line x1="445" y1="18" x2="445" y2="195" stroke="#E5DDD0" stroke-width="1.5"/>
+            <line x1="445" y1="18" x2="445" y2="195" stroke="#e2d8cc" stroke-width="1.5"/>
 
             <text x="630" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Peak Saved Inputs (Slices)</text>
 
@@ -805,7 +808,7 @@
 
     <!-- SECTION 7 & 8 -->
     <section id="sec-7">
-      <h2>7. Layer-Width Splitting (Tensor &amp; Sequence Parallelism) <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>7. Layer-Width Splitting (Tensor &amp; Sequence Parallelism) <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         <strong>Tensor Parallelism (TP)</strong> splits single weight tables across GPUs by pairing a column-split first table (<code>Shard(0)</code>) with a row-split second table (<code>Shard(1)</code>). Element-by-element steps run locally with zero cable traffic, matching single-GPU math to <code>0.0</code> error (<code>2.22e-16</code> across the TP block, <code>lab07</code>). <strong>Sequence Parallelism</strong> (<code>Shard(1)</code> on <code>RMSNorm</code> normalization and skip-add steps) splits words across <code>TP</code> GPUs between matrix multiplies, cutting norm memory by <code>TP</code> count with identical bytes sent.
       </p>
@@ -815,7 +818,7 @@
     </section>
 
     <section id="sec-8">
-      <h2>8. Long-Document Splitting (Context Parallelism): Ring Attention &amp; LiquidCP <span class="limit-badge">boundary_constraint</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>8. Long-Document Splitting (Context Parallelism): Ring Attention &amp; LiquidCP <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
         When long documents outgrow one GPU's memory, <strong>Context Parallelism (CP)</strong> splits the word sequence across <code>P</code> GPUs. <strong>DeepSpeed Ulysses</strong> uses an <code>AllToAll</code> swap to switch from word-split to attention-head-split, but hits a hard head-count limit: at <code>P = 16</code> GPUs with <code>n_kv = 8</code> key-value heads, Ulysses is invalid (<code>ulysses_valid_at_p16_nkv8 = false</code>, <code>lab08</code>).
       </p>
@@ -826,7 +829,7 @@
 
     <!-- SECTION 9 -->
     <section id="sec-9">
-      <h2>9. Composing the 5-Axis GPU Grid (<code>ParallelDims</code>) <span class="limit-badge">boundary_constraint</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>9. Composing the 5-Axis GPU Grid (<code>ParallelDims</code>) <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
         <code>ParallelDims</code> (<code>lab09</code>) shapes a 64-GPU cluster into synchronized coordinate grid views (<strong>DeviceMesh</strong>): <strong>dataloading</strong>, <strong>loss</strong>, <strong>dense</strong> <code>(pp, dp_replicate, fsdp, tp)</code>, and <strong>sparse</strong> <code>(pp, dp_replicate, efsdp, ep, etp)</code>. Frequent-sync axes (<code>tp = 4</code>, <code>cp = 2</code>) sit on innermost <code>NVLink</code> wires, enforcing exact integer division: <code>seq_len % (tp * 2 * cp) == 0</code> (divisor <code>16</code>; uneven sequences rejected). Sparse Mixture-of-Experts layers borrow GPU counts while keeping <code>dp_shard * cp * tp == efsdp * ep * etp</code> exact (shifting <code>efsdp_degree</code> from <code>2</code> at <code>etp=1</code> to <code>1</code> at <code>etp=4</code>).
       </p>
@@ -853,14 +856,14 @@
 
     <!-- SECTION 10 & 11 -->
     <section id="sec-10">
-      <h2>10. DeepSeek-V3 Auxiliary-Loss-Free Specialist Routing (MoE) <span class="limit-badge">incentive_or_proxy_gap</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>10. DeepSeek-V3 Auxiliary-Loss-Free Specialist Routing (MoE) <span class="limit-badge">incentive_or_proxy_gap</span></span></h2>
       <p>
         <strong>Mixture of Experts (MoE)</strong> replaces one giant table with many smaller specialist tables (<strong>experts</strong>) and a <strong>router</strong> that picks only the top few experts (<code>torch.topk</code>) per word. Routers collapse onto popular experts because early leads give them more updates. Adding a load-balance penalty to the training error fixes skew, but creates an <strong>incentive/proxy gap</strong> whose nudges fight next-word accuracy. <strong>DeepSeek-V3 Aux-Free Balancing</strong> (<code>lab10</code>) adds an <code>expert_bias</code> nudge <em>only</em> inside <code>torch.topk</code> selection while taking blending weights from unshifted scores (<code>unshifted_gate_weight_preserved = true</code>). Updating <code>expert_bias</code> outside the error-nudging math via <code>sign(mean - count)</code> cuts max/mean skew from <strong>4.0x</strong> (<code>0.0</code> min words) to <strong>1.688x</strong> (<code>19.0</code> min words) with zero gradient interference.
       </p>
     </section>
 
     <section id="sec-11">
-      <h2>11. Specialist Shipping (Expert Parallelism), All-to-All &amp; ETP <span class="limit-badge">waiting_or_movement</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>11. Specialist Shipping (Expert Parallelism), All-to-All &amp; ETP <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         When specialist tables are split across <code>EP</code> (Expert Parallel) GPUs (<code>lab11</code>), a tiny count exchange precedes variable-split <strong>AllToAll</strong> (<code>all_to_all_single_autograd</code>, where each GPU ships words directly to the GPU owning its chosen expert) so zero words drop. Even with <code>32</code> words sent per GPU, routing skew leaves GPUs receiving <code>[31, 29, 35, 33]</code> words—forcing all GPUs to wait on GPU 2's <code>35</code> words (<strong>9.38% extra wait</strong>). Meanwhile, <strong>align-8</strong> padding (adding blank zero-rows so each local expert's row count is a multiple of <code>8</code> for fast matrix hardware) expands GPU 0 from <code>31</code> words to <code>48</code> matrix rows (<strong>54.84% extra padded rows</strong>). Oversized experts add 2D <strong>ETP</strong> (Expert Tensor Parallelism) splitting across <code>(ep, etp)</code>.
       </p>
@@ -903,18 +906,18 @@
             <rect x="120" y="105" width="93" height="24" fill="#8f7d69" rx="3"/>
             <text x="221" y="122" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">1.688x (min 19.0)</text>
 
-            <rect x="65" y="152" width="305" height="44" fill="#ece4d5" stroke="#E5DDD0" rx="6"/>
+            <rect x="65" y="152" width="305" height="44" fill="#ece4d5" stroke="#e2d8cc" rx="6"/>
             <text x="217" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3a2e26">Unshifted gate weights kept = True</text>
-            <text x="217" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">Zero proxy-loss gradient interference</text>
+            <text x="217" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">Zero proxy-loss gradient interference</text>
 
-            <line x1="425" y1="18" x2="425" y2="205" stroke="#E5DDD0" stroke-width="1.5"/>
+            <line x1="425" y1="18" x2="425" y2="205" stroke="#e2d8cc" stroke-width="1.5"/>
 
             <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Words &amp; Align-8 Padding (Lab 11)</text>
             <line x1="662" y1="42" x2="662" y2="168" stroke="#3a2e26" stroke-width="1.5" stroke-dasharray="4,3"/>
             <text x="662" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3a2e26">Mean: 32.0</text>
 
             <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">GPU 0</text>
-            <rect x="515" y="50" width="221" height="18" fill="#E3C7B5" rx="2"/>
+            <rect x="515" y="50" width="221" height="18" fill="#c8bbae" rx="2"/>
             <rect x="515" y="50" width="143" height="18" fill="#8f7d69" rx="2"/>
             <text x="742" y="63" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9a4a22">31 &rarr; 48 (+54.8%)</text>
 
@@ -943,7 +946,7 @@
 
     <!-- SECTION 12 -->
     <section id="sec-12">
-      <h2>12. Training Loop, Step-Size Schedule &amp; Async Checkpointing <span class="limit-badge teal">feedback_or_delay</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>12. Training Loop, Step-Size Schedule &amp; Async Checkpointing <span class="limit-badge teal">feedback_or_delay</span></span></h2>
       <p>
         In <code>train.py</code> (<code>lab12</code>), four pieces keep multi-week runs exact and crash-safe:
         <strong>Global Valid Token Normalization</strong> (dividing error by non-padding word count after the step with PP matches pre-backward non-PP division with <code>0.0</code> diff);
@@ -962,11 +965,11 @@
           <svg viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WSD LR Schedule and Async DCP Stall Chart">
             <rect x="0" y="0" width="820" height="210" fill="#fbf7f0"/>
             <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Warmup-Stable-Decay (WSD) Step-Size Multiplier</text>
-            <line x1="65" y1="165" x2="395" y2="165" stroke="#57504B" stroke-width="1.5"/>
-            <line x1="65" y1="45" x2="65" y2="165" stroke="#57504B" stroke-width="1.5"/>
-            <text x="58" y="57" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">1.0</text>
-            <text x="58" y="110" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">0.5</text>
-            <text x="58" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#57504B">0.1</text>
+            <line x1="65" y1="165" x2="395" y2="165" stroke="#5c5149" stroke-width="1.5"/>
+            <line x1="65" y1="45" x2="65" y2="165" stroke="#5c5149" stroke-width="1.5"/>
+            <text x="58" y="57" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">1.0</text>
+            <text x="58" y="110" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">0.5</text>
+            <text x="58" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">0.1</text>
 
             <polyline points="65,165 95,110 125,53 315,53 385,154" fill="none" stroke="#8f7d69" stroke-width="3"/>
             <circle cx="95" cy="110" r="4" fill="#9a4a22"/>
@@ -976,7 +979,7 @@
             <text x="220" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#8f7d69">step 500: 1.0 (Stable)</text>
             <text x="380" y="143" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9a4a22">step 999: 0.1</text>
 
-            <line x1="435" y1="18" x2="435" y2="195" stroke="#E5DDD0" stroke-width="1.5"/>
+            <line x1="435" y1="18" x2="435" y2="195" stroke="#e2d8cc" stroke-width="1.5"/>
 
             <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Checkpoint Stall Time (% Step Time)</text>
 
@@ -988,7 +991,7 @@
             <rect x="540" y="116" width="5" height="24" fill="#8f7d69" rx="2"/>
             <text x="553" y="133" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">0.13% (57.7x lower)</text>
 
-            <rect x="540" y="156" width="245" height="30" fill="#ece4d5" stroke="#E5DDD0" rx="5"/>
+            <rect x="540" y="156" width="245" height="30" fill="#ece4d5" stroke="#e2d8cc" rx="5"/>
             <text x="662" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26">PP vs non-PP token norm diff: 0.0</text>
           </svg>
         </div>
@@ -1004,7 +1007,7 @@
 
     <!-- SUMMARY TABLE -->
     <section id="sec-summary">
-      <h2>Master Verification Table (All 12 Pillars)</h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Master Verification Table (All 12 Pillars)</span></h2>
       <div class="table-wrap">
         <table>
           <thead>

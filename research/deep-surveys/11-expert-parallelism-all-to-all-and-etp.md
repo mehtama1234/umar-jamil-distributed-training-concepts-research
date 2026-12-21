@@ -1,4 +1,4 @@
-# Deep Survey 11: Expert Parallelism, All-to-All Dispatch & Expert Tensor Parallelism
+# Deep Survey 11: Sending Tokens to Experts Across GPUs (Expert Parallelism and All-to-All)
 
 - **Slug:** `11-expert-parallelism-all-to-all-and-etp`
 - **Primary Local Sources:**
@@ -13,40 +13,51 @@
 
 ---
 
-## 1. Why Expert Parallelism Hits the `waiting_or_movement` Limit
+## 1. Plain-Language Problem & First-Principles Cause-and-Effect
 
-In dense models, Tensor Parallelism (`TP`) slices every FFN layer across ranks and requires an `AllReduce` per block. In MoE models with `num_experts` experts (e.g., 12 to 256+), replicating all experts on every rank wastes HBM, while pure `TP` slices each small expert into tiny, bandwidth-starved GEMMs.
+In a Mixture-of-Experts (MoE) layer with dozens or hundreds of experts, storing all experts on every GPU wastes memory. On the other hand, slicing each small expert across GPUs with Tensor Parallelism shrinks each matrix multiply into tiny pieces that starve the math circuits.
 
-**Expert Parallelism (`EP`)** shards experts along the expert dimension (`Shard(0)` in `ExpertParallel._partition_fn`) so each EP rank holds `num_local_experts = num_experts // ep_degree` whole experts. Because any token on any rank can route to an expert living on any other rank, `EP` replaces `AllReduce` with **two dynamic `AllToAll` collectives** (`_token_dispatch` before `GroupedExperts`, `_token_combine` after `GroupedExperts`). The fundamental bottleneck is **data movement across the interconnect** and **straggler waiting** when hot experts receive more tokens than other ranks.
+**Expert Parallelism (EP)** puts whole experts on different GPUs: each EP GPU holds `num_local_experts = num_experts // ep_degree` complete experts. Because a token sitting on GPU 0 might need an expert living on GPU 3, every MoE layer performs **two all-to-all exchanges**:
+1. **Dispatch (`_token_dispatch`):** Every GPU sends each token to whichever GPU owns its chosen expert.
+2. **Combine (`_token_combine`):** After the experts finish, every GPU sends the processed tokens back to their original GPUs.
 
----
-
-## 2. Exact Two-Stage All-to-All & Alignment Mechanics in `torchfeather`
-
-In `raw-material/torchfeather/torchfeather/distributed/expert_parallel.py` and `model/moe/utils.py`, `torchfeather` avoids fixed-capacity token dropping by using **variable-split `all_to_all_single_autograd`**:
-
-1. **Sequence-Parallel Token Splitting (`ReordererSequenceParallel`):**
-   When `ep_mesh` is enabled and `etp_enabled=False`, `EP` borrows from `TP`. `ReordererSequenceParallel` splits `(batch_size * seq_len, top_k)` across `tp_mesh` so each rank processes `batch_size * seq_len // tp_degree` tokens before `TokenReorderer` sorts them by global expert ID.
-2. **Metadata All-to-All (`_token_dispatch`):**
-   Each rank sends its `num_tokens_per_expert` histogram (`ep_degree * num_local_experts`) via `all_to_all_single` (awaited with `wait_tensor`) to learn `output_splits`—the exact number of rows it will receive from every peer rank. In the `expert_parallel.py` worked example (`dp_shard=4, tp=2, ep=4, top_k=4, 16 tokens, 12 experts`), each rank sends 32 local rows, but ranks 0–3 receive **31, 29, 35, and 33** rows respectively—demonstrating how routing skew creates unequal rank workloads.
-3. **Payload All-to-All + Local Permutation & Alignment (`_permute`):**
-   `all_to_all_single_autograd` moves the hidden states in source-major order. `_permute` (using Triton kernel `generate_permute_indices`) reorders rows into **local-expert-major** order and pads each local expert's token count to a multiple of `TOKEN_GROUP_ALIGN_SIZE_M = 8` (appending a dummy zero row at index `-1` for padding).
-4. **Grouped GEMM & Unpermute + Combine (`_token_combine`):**
-   `GroupedExperts` runs `torch._grouped_mm` over the aligned local experts. `_unpermute` scatters outputs back to source-major order (dropping the dummy zero row), and a symmetric `all_to_all_single_autograd` with swapped splits (`self.input_splits`, `self.output_splits`) returns results to the originating ranks.
+This hits the **`waiting_or_movement`** limit in two ways:
+1. **Dynamic network traffic:** Every GPU must send and receive variable numbers of tokens on every step.
+2. **Straggler waiting from skew:** Even if the average GPU receives $32$ tokens, one GPU holding a popular expert might receive $35$ tokens while another receives $29$. Because all GPUs must wait at the combine step, the entire cluster runs at the speed of the busiest GPU ($9.38\%$ straggler overhead in our lab example).
+3. **Tile alignment padding:** Fast GPU grouped matrix-multiply kernels (`torch._grouped_mm`) require each expert's row count to be a multiple of $8$. Padding irregular token counts up to multiples of $8$ adds dummy zero rows ($48$ aligned rows vs $31$ real tokens on GPU 0 in our lab—a $54.84\%$ padding overhead at small batch sizes).
 
 ---
 
-## 3. Composing `EP` with Expert Tensor Parallelism (`ETP`) & `FSDP`
+## 2. Verified Local Implementation Details (`torchfeather`)
 
-`apply_moe_ep_tp` in `expert_parallel.py` supports three modes:
-- **TP-only (`ep_mesh=None`):** `TensorParallel` slices `w1`/`w3` (`Shard(1)`) and `w2` (`Shard(2)`) across `tp_mesh`.
-- **EP without ETP (`etp_enabled=False`):** `ExpertParallel` shards experts across `ep_mesh` (`Shard(0)`), while `ReordererSequenceParallel` splits tokens across `tp_mesh`.
-- **EP + ETP (`ExpertTensorParallel`):** Uses the 2D `("ep", "etp")` sub-mesh (`Shard(0)` on `ep`, `Shard(1)`/`Shard(2)` on `etp`), enabling experts too large for a single GPU's HBM to be both distributed across EP ranks and sliced across ETP ranks, while marking `routed_input` as `Partial()` in backward so gradients reduce cleanly across `etp_mesh`.
+In `raw-material/torchfeather/torchfeather/distributed/expert_parallel.py`, `model/moe/utils.py`, and `model/moe/kernels.py`, `torchfeather` avoids dropping tokens by using variable-length `all_to_all_single_autograd`:
+
+1. **Splitting Tokens Across Tensor GPUs (`ReordererSequenceParallel`):**
+   When `ep_mesh` is active and `etp_enabled=False`, EP borrows GPUs from Tensor Parallelism. `ReordererSequenceParallel` splits `(batch_size * seq_len, top_k)` across `tp_mesh` so each GPU handles `batch_size * seq_len // tp_degree` tokens before `TokenReorderer` sorts them by global expert ID.
+2. **Exchanging Row Counts First (`_token_dispatch`):**
+   Each GPU sends its `num_tokens_per_expert` counts (`ep_degree * num_local_experts`) via `all_to_all_single` (awaited with `wait_tensor`) so every GPU learns `output_splits`—the exact number of token rows it will receive from each peer. In the `expert_parallel.py` worked example (`dp_shard=4, tp=2, ep=4, top_k=4, 16 tokens, 12 experts`), GPU 0 sends `[8, 8, 10, 6]` ($32$ rows), while GPUs 0–3 receive **`31, 29, 35, and 33`** rows respectively.
+3. **Moving Tokens, Reordering, and Padding to Multiples of 8 (`_permute`):**
+   `all_to_all_single_autograd` moves the token vectors grouped by *sender GPU*. A Triton GPU kernel (`generate_permute_indices` in `kernels.py`) reorders those rows so they are grouped by *local expert ID*, and pads each local expert's row count to a multiple of `TOKEN_GROUP_ALIGN_SIZE_M = 8` (pointing padding slots to a dummy zero row at index `-1`).
+4. **Grouped Multiply, Unpad, and Return (`_token_combine`):**
+   `GroupedExperts` runs `torch._grouped_mm` across the aligned local experts. `_unpermute` strips the dummy zero rows and puts tokens back in sender order, and a second `all_to_all_single_autograd` (with swapped `input_splits` and `output_splits`) returns every result to its home GPU.
+5. **Combining EP with Expert Tensor Parallelism (`apply_moe_ep_tp` in `expert_parallel.py`):**
+   - **TP-only (`ep_mesh=None`):** Slices `w1`/`w3` (`Shard(1)`) and `w2` (`Shard(2)`) across `tp_mesh`.
+   - **EP without ETP (`etp_enabled=False`):** Splits experts across `ep_mesh` (`Shard(0)`), and splits tokens across `tp_mesh`.
+   - **EP + ETP (`ExpertTensorParallel`):** Uses the 2D `("ep", "etp")` sub-grid (`Shard(0)` on `ep`, `Shard(1)`/`Shard(2)` on `etp`), allowing very large experts to be both spread across EP GPUs and sliced across ETP GPUs, while marking `routed_input` as `Partial()` in backward so gradients sum across `etp_mesh`.
 
 ---
 
-## 4. 3-Lens Triangulation
+## 3. Three-Lens Reality Check & Gap Diagnosis
 
-- **Academia:** Variable-length `AllToAll` dispatch is isomorphic to distributed hash-join / MapReduce shuffle (`mit-65840`: `sharding-and-hot-key-skew`), where tail latency is bounded by $\max_r \text{tokens}(r)$ rather than the mean.
-- **Industrial Lab:** DeepSeek-V3 overlaps `AllToAll` dispatch/combine with computation (e.g., shared-expert FFN and dual-pipe communication-computation overlap) and pairs `EP` with aux-free balancing to bound skew without dropping tokens.
-- **Industry Production:** Without `TOKEN_GROUP_ALIGN_SIZE_M` alignment, grouped GEMM kernels cannot hit tensor-core tile boundaries; without `input_splits`/`output_splits` D2H sync awareness (`non_blocking=True` vs `False`), CPU-GPU synchronization bubbles stall the dispatch pipeline.
+| Lens | Verified Finding |
+| :--- | :--- |
+| **Academia** | Variable-length `AllToAll` token dispatch has the same tail-latency physics as a distributed database shuffle (`mit-65840`): total step time is governed by $\max_r \text{tokens}(r)$, not the mean. |
+| **Industrial Research Labs** | DeepSeek-V3 overlaps `AllToAll` dispatch/combine with shared-expert math and dual-microbatch pipelines, pairing EP with aux-free balancing to bound skew without dropping tokens. |
+| **Industry Production** | Without `TOKEN_GROUP_ALIGN_SIZE_M = 8` padding, grouped matrix-multiply kernels miss hardware tile boundaries; without careful `non_blocking` handling of `input_splits`/`output_splits` CPU-GPU syncs, the CPU stalls the dispatch pipeline. |
+| **Gap Diagnosis** | Textbook diagrams often show `AllToAll` sending equal-sized blocks. In real routed MoE layers, variable routing splits force a two-step metadata-then-payload exchange, row-count padding to multiples of 8, and straggler waiting on the hottest rank. |
+
+---
+
+## 4. Falsifiable Disproof Test
+
+Replay the `expert_parallel.py` 4-GPU routing matrix (`[8, 8, 10, 6]` from GPU 0; received totals `[31, 29, 35, 33]`), and pad each local expert's token count to a multiple of `8`. Measure straggler wait (`(max - mean) / mean`) and alignment padding overhead (`(aligned - real) / real`). If every GPU finishes in `32` tokens of time (`0%` skew overhead) or requires `0` padding rows, the `waiting_or_movement` skew-and-alignment explanation is falsified.
