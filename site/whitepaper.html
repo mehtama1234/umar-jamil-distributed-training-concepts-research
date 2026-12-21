@@ -48,7 +48,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(250, 248, 244, 0.94);
+      background: rgba(243, 237, 226, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-warm);
       padding: 0.75rem 1.5rem;
@@ -473,7 +473,7 @@
         break-after: avoid;
         page-break-after: avoid;
       }
-      .visual-block { box-shadow: none; border-color: #CCC; }
+      .visual-block { box-shadow: none; border-color: #c8bbae; }
       a { color: var(--ink-heading); text-decoration: none; }
     }
   
@@ -486,6 +486,8 @@
   <header class="topbar">
     <div class="topbar-brand">Signal-Desk Monograph &middot; Distributed Training First Principles</div>
     <div class="topbar-actions">
+      <a class="btn-link" href="index.html">Portal</a>
+      <a class="btn-link" href="deck.html">16-Slide Deck</a>
       <a class="btn-link" href="learn.html">Interactive Workbench</a>
       <button class="btn-print" onclick="window.print()">Export PDF / Print</button>
     </div>
@@ -506,7 +508,7 @@
     </section>
 
     <section class="abstract-box">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Starting from Zero</h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Starting from Zero</span></h2>
       <p>
         A <strong>language model</strong> is a stack of giant tables of learned numbers that turn input words into next-word guesses.
         <strong>Training</strong> that model means feeding in text, making a next-word guess, measuring how wrong the guess was (the <strong>error</strong>), and nudging every number in those tables slightly to shrink the error next time.
@@ -541,7 +543,7 @@
 
     <!-- SECTION 1 -->
     <section id="sec-1">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. The Single-Chip Limit: Math Steps vs. Wire Movement <span class="limit-badge">waiting_or_movement</span></span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. The Single-Chip Limit: Math Steps vs. Wire Movement <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         Before splitting a model across GPUs, we must see why one GPU runs fast during batched training yet sits mostly idle when writing one word at a time. A chip can multiply and add numbers only after it copies weight tables from its large, slower main memory (<code>HBM</code>) into its tiny, fast on-chip workspace (<code>SRAM</code>).
       </p>
@@ -628,7 +630,7 @@
     <section id="sec-3">
       <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>3. Compressed Past Lists (MLA), Weight Merging &amp; Laga <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
-        To look back at earlier words, a model builds three short lists for each word: a <strong>Query</strong> (<code>Q</code>, what the current word asks for), a <strong>Key</strong> (<code>K</code>, the label each earlier word offers), and a <strong>Value</strong> (<code>V</code>, the information copied from matching earlier words). Saving full per-head <code>K</code> and <code>V</code> lists (the <strong>KV cache</strong>) takes <code>32,768</code> numbers per word at DeepSeek-V3 size, forcing math units to wait on <code>HBM</code> reads. <strong>MLA</strong> (Multi-Head Latent Attention, <code>lab03</code>) shrinks each word into one shared compressed summary (<code>512</code> numbers) plus a separate position slice (<code>64</code> numbers), totaling <code>576</code> numbers per word—a <strong>56.89x</strong> reduction in saved memory.
+        To look back at earlier words, a model builds three short lists for each word: a <strong>Query</strong> (<code>Q</code>, what the current word asks for), a <strong>Key</strong> (<code>K</code>, the label each earlier word offers), and a <strong>Value</strong> (<code>V</code>, the information copied from matching earlier words). Saving full per-head <code>K</code> and <code>V</code> lists (the <strong>KV cache</strong>) takes <code>32,768</code> numbers per word (<code>128</code> heads &times; <code>128</code> width &times; <code>2</code> for <code>K</code> and <code>V</code>) at DeepSeek-V3 size, forcing math units to wait on <code>HBM</code> reads. <strong>MLA</strong> (Multi-Head Latent Attention, <code>lab03</code>) shrinks each word into one shared compressed summary (<code>512</code> numbers) plus a separate position slice (<code>64</code> numbers), totaling <code>576</code> numbers per word—a <strong>56.89x</strong> reduction in saved memory.
       </p>
       <p>
         During decode, matrix multiplication order lets us <strong>merge</strong> key expansion table <code>W_UK</code> into <code>W_Q</code> and value expansion table <code>W_UV</code> into <code>W_O</code> (exact to <code>3.33e-16</code> error), so the chip reads only the 576-wide summary. <strong>However</strong>, using merged MLA in training creates a memory trap: the backward pass must save attention inputs in width <code>512</code> instead of head width <code>128</code>, making saved training inputs <strong>4.0x</strong> wider (a <code>20–34%</code> or <code>9.2 GB</code> peak memory jump). <strong>Laga</strong> (<code>arXiv:2607.17644v1</code>) solves this by sharing the small summary across GPUs (<code>1.98x</code> less data sent) and expanding to <code>128</code> locally.
@@ -661,7 +663,7 @@
         During training, the <strong>forward pass</strong> runs words through layers to make a guess and measure the error, while the <strong>backward pass</strong> walks backward to compute each weight's nudge (<strong>gradient</strong>). When a model spans many GPUs, each GPU holds only partial forward inputs and partial weight nudges. In <code>lab04</code>, splitting a full group sum (<code>AllReduce</code>, where every GPU gets the total) into a split-and-sum step (<code>ReduceScatter</code>, where each GPU keeps one summed slice) plus a share-out step (<code>AllGather</code>, where each GPU shares its slice, moving <code>150.0 MB/GPU</code> across 4 GPUs) matches single-GPU math to <code>8.88e-16</code> error.
       </p>
       <p>
-        Global checks cannot run on one GPU alone. Measuring the total size of all weight nudges across the model (<strong>gradient norm</strong>) and scaling them down if too big (<code>clip_grad_norm_</code>) must sum across staged layer groups (<code>pp_mesh</code>). Skipping the <code>pp_mesh</code> sum leaves Stage 0 scaling updates by <code>0.8333</code> and Stage 1 by <code>0.625</code> instead of the true global scale of <code>0.500</code> (<code>global_pp_grad_norm = 5.0</code>)—a <code>0.3333</code> mismatch that silently diverges weights across stages.
+        Global checks cannot run on one GPU alone. Measuring the total size of all weight nudges across the model (<strong>gradient norm</strong>) and scaling them down if too big (<code>clip_grad_norm_</code>, so one spiky batch cannot throw weights off course) must sum across staged layer groups (<code>pp_mesh</code>). Skipping the <code>pp_mesh</code> sum leaves Stage 0 scaling updates by <code>0.8333</code> and Stage 1 by <code>0.625</code> instead of the true global scale of <code>0.500</code> (<code>global_pp_grad_norm = 5.0</code>)—a <code>0.3333</code> mismatch that silently diverges weights across stages.
       </p>
     </section>
 
@@ -831,7 +833,7 @@
     <section id="sec-9">
       <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>9. Composing the 5-Axis GPU Grid (<code>ParallelDims</code>) <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
-        <code>ParallelDims</code> (<code>lab09</code>) shapes a 64-GPU cluster into synchronized coordinate grid views (<strong>DeviceMesh</strong>): <strong>dataloading</strong>, <strong>loss</strong>, <strong>dense</strong> <code>(pp, dp_replicate, fsdp, tp)</code>, and <strong>sparse</strong> <code>(pp, dp_replicate, efsdp, ep, etp)</code>. Frequent-sync axes (<code>tp = 4</code>, <code>cp = 2</code>) sit on innermost <code>NVLink</code> wires, enforcing exact integer division: <code>seq_len % (tp * 2 * cp) == 0</code> (divisor <code>16</code>; uneven sequences rejected). Sparse Mixture-of-Experts layers borrow GPU counts while keeping <code>dp_shard * cp * tp == efsdp * ep * etp</code> exact (shifting <code>efsdp_degree</code> from <code>2</code> at <code>etp=1</code> to <code>1</code> at <code>etp=4</code>).
+        <code>ParallelDims</code> (<code>lab09</code>) shapes a 64-GPU cluster into synchronized coordinate grid views (<strong>DeviceMesh</strong>): <strong>dataloading</strong>, <strong>loss</strong>, <strong>dense</strong> <code>(pp, dp_replicate, fsdp, tp)</code>, and <strong>sparse</strong> <code>(pp, dp_replicate, efsdp, ep, etp)</code>. Frequent-sync axes (<code>tp = 4</code>, <code>cp = 2</code>) sit on innermost <code>NVLink</code> wires, enforcing exact integer division: <code>seq_len % (tp * 2 * cp) == 0</code> (divisor <code>16</code>, where the <code>2</code> splits each CP GPU's slice into 2 halves for causal load balance; uneven sequences rejected). Sparse Mixture-of-Experts layers borrow GPU counts while keeping <code>dp_shard * cp * tp == efsdp * ep * etp</code> exact (shifting <code>efsdp_degree</code> from <code>2</code> at <code>etp=1</code> to <code>1</code> at <code>etp=4</code>).
       </p>
 
       <!-- ILLUSTRATION 3: ISO 5D DEVICE MESH -->
@@ -858,7 +860,7 @@
     <section id="sec-10">
       <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>10. DeepSeek-V3 Auxiliary-Loss-Free Specialist Routing (MoE) <span class="limit-badge">incentive_or_proxy_gap</span></span></h2>
       <p>
-        <strong>Mixture of Experts (MoE)</strong> replaces one giant table with many smaller specialist tables (<strong>experts</strong>) and a <strong>router</strong> that picks only the top few experts (<code>torch.topk</code>) per word. Routers collapse onto popular experts because early leads give them more updates. Adding a load-balance penalty to the training error fixes skew, but creates an <strong>incentive/proxy gap</strong> whose nudges fight next-word accuracy. <strong>DeepSeek-V3 Aux-Free Balancing</strong> (<code>lab10</code>) adds an <code>expert_bias</code> nudge <em>only</em> inside <code>torch.topk</code> selection while taking blending weights from unshifted scores (<code>unshifted_gate_weight_preserved = true</code>). Updating <code>expert_bias</code> outside the error-nudging math via <code>sign(mean - count)</code> cuts max/mean skew from <strong>4.0x</strong> (<code>0.0</code> min words) to <strong>1.688x</strong> (<code>19.0</code> min words) with zero gradient interference.
+        <strong>Mixture of Experts (MoE)</strong> replaces one giant table with many smaller specialist tables (<strong>experts</strong>) and a <strong>router</strong> that picks only the top few highest-scoring experts (<code>torch.topk</code>) per word. Routers collapse onto popular experts because early leads give them more updates. Adding a load-balance penalty to the training error fixes skew, but creates an <strong>incentive/proxy gap</strong> whose nudges fight next-word accuracy. <strong>DeepSeek-V3 Aux-Free Balancing</strong> (<code>lab10</code>) adds an <code>expert_bias</code> nudge <em>only</em> inside <code>torch.topk</code> selection while taking blending weights from unshifted scores (<code>unshifted_gate_weight_preserved = true</code>). Updating <code>expert_bias</code> outside the error-nudging math via <code>sign(mean - count)</code> cuts max/mean skew from <strong>4.0x</strong> (<code>0.0</code> min words) to <strong>1.688x</strong> (<code>19.0</code> min words) with zero gradient interference.
       </p>
     </section>
 
@@ -949,10 +951,10 @@
       <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>12. Training Loop, Step-Size Schedule &amp; Async Checkpointing <span class="limit-badge teal">feedback_or_delay</span></span></h2>
       <p>
         In <code>train.py</code> (<code>lab12</code>), four pieces keep multi-week runs exact and crash-safe:
-        <strong>Global Valid Token Normalization</strong> (dividing error by non-padding word count after the step with PP matches pre-backward non-PP division with <code>0.0</code> diff);
+        <strong>Global Valid Token Normalization</strong> (dividing error by real word count, excluding blank filler padding, after the step with PP matches pre-backward non-PP division with <code>0.0</code> diff);
         <strong>Mesh-Grouped AdamW</strong> (the weight-nudging optimizer, separating FSDP and EP weights);
         the <strong>Warmup-Stable-Decay (WSD)</strong> step-size schedule (<code>0.5</code> at step 49, steady at <code>1.0</code> at step 500, decaying to <code>0.1</code> at step 999); and
-        <strong>Async DCP</strong> (<code>dcp_async_save</code>, copying sharded weight and optimizer snapshots to CPU memory and writing to disk on a background CPU <code>gloo</code> thread with <code>keep_latest_k &ge; 2</code>), cutting checkpoint stall time from <strong>7.5%</strong> down to <strong>0.13%</strong>.
+        <strong>Async DCP</strong> (<code>dcp_async_save</code>, copying sharded weight and optimizer snapshots to CPU memory and writing to disk on a background CPU <code>gloo</code> network thread with <code>keep_latest_k &ge; 2</code>), cutting checkpoint stall time from <strong>7.5%</strong> down to <strong>0.13%</strong>.
       </p>
 
       <!-- SVG CHART 5: WSD & ASYNC DCP -->
