@@ -455,17 +455,59 @@
       gap: 0.75rem;
     }
 
+    /* Horizon & Opportunity Cards */
+    .outlook-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0 1.75rem;
+    }
+    .outlook-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-copper);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .outlook-card.teal { border-left-color: var(--accent-teal); }
+    .outlook-card h3 {
+      margin: 0 0 0.45rem 0;
+      font-size: 1.1rem;
+      color: var(--ink-heading);
+    }
+    .outlook-card p {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.93rem;
+      line-height: 1.55;
+    }
+    .outlook-card p:last-child { margin-bottom: 0; }
+    .trap-note {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.87rem;
+      color: var(--ink-primary);
+    }
+    .trap-note strong { color: var(--accent-copper); }
+
     /* Print / PDF export rules */
     @media print {
       @page {
         size: letter;
         margin: 0.6in 0.65in;
       }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
       html { font-size: 10.5pt; background: #fbf7f0; }
       body { background: #fbf7f0; }
       .topbar { display: none !important; }
       .container { max-width: 100%; padding: 0; }
-      figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap {
+      figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap, .outlook-card {
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -487,9 +529,9 @@
     <div class="topbar-brand">Signal-Desk Monograph &middot; Distributed Training First Principles</div>
     <div class="topbar-actions">
       <a class="btn-link" href="index.html">Portal</a>
-      <a class="btn-link" href="deck.html">16-Slide Deck</a>
+      <a class="btn-link" href="deck.html">18-Slide Deck</a>
       <a class="btn-link" href="learn.html">Interactive Workbench</a>
-      <button class="btn-print" onclick="window.print()">Export PDF / Print</button>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
     </div>
   </header>
 
@@ -550,6 +592,8 @@
         <li><a href="#sec-10">10. No-Penalty Specialist Routing (MoE)</a></li>
         <li><a href="#sec-11">11. Specialist Shipping (Expert &amp; Expert-Tensor Splitting)</a></li>
         <li><a href="#sec-12">12. Step-Size Schedule &amp; Background Disk Saves</a></li>
+        <li><a href="#sec-13">13. Where the Field Is Headed: Next 3–5 Years (2027–2030)</a></li>
+        <li><a href="#sec-14">14. Commercial &amp; Product Opportunities</a></li>
       </ol>
     </nav>
 
@@ -1047,6 +1091,107 @@
             <tr><td>12</td><td><strong>Step Schedule &amp; Async Saves (WSD/DCP)</strong></td><td><code>feedback_or_delay</code></td><td>Sync save 7.5% &rarr; Async DCP 0.13%; staged/1-stage grad diff 0.0</td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- SECTION 13 -->
+    <section id="sec-13">
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>13. Where the Field Is Headed: Next 3–5 Years (2027–2030)</span></h2>
+      <p>
+        As language models grow larger and run across tens of thousands of chips, the limits measured in the 12 labs above shift from minor slowdowns to hard walls. Four structural shifts define what breaks next between 2027 and 2030.
+      </p>
+      <div class="outlook-grid">
+        <article class="outlook-card">
+          <h3>1. Memory-Wire Dominance During Reply Writing</h3>
+          <p>
+            Reading a prompt or training a large batch reuses every weight table hundreds of times, reaching <code>1,213.89</code> math steps per byte on an H100. Writing replies one word at a time (called <strong>decode</strong>) uses each copied weight only once, dropping to <code>0.999</code> math steps per byte.
+          </p>
+          <p>
+            Over 2027–2030, chip math speed grows faster than chip memory-wire speed, while longer user conversations enlarge the saved past-word notes (<code>KV cache</code>). Chips spend most of their time waiting for bytes from main chip memory rather than multiplying numbers. Systems respond by compressing past-word notes (<code>56.89x</code> smaller with latent summaries), storing weights in fewer bits, and placing larger memory stacks closer to math units.
+          </p>
+        </article>
+        <article class="outlook-card teal">
+          <h3>2. Inter-Box Cable Bottlenecks</h3>
+          <p>
+            Wires inside an 8-chip server box move data at <code>900 GB/s</code> per chip, while cables linking separate server boxes move data at <code>50 GB/s</code>—<code>18x</code> slower. Splitting a single layer's width across boxes slows every layer wait by <code>19.29x</code>.
+          </p>
+          <p>
+            As training clusters scale from 64 chips to tens of thousands of chips, slow cross-box cables limit how many chips can coordinate on each step. Future software keeps dense, every-layer exchanges inside each fast server box and restricts cross-box cables to larger, less frequent transfers that overlap with ongoing math.
+          </p>
+        </article>
+        <article class="outlook-card teal">
+          <h3>3. Asynchronous &amp; Split Training and Serving</h3>
+          <p>
+            Prompt reading is math-bound (<code>394.82</code> steps per byte), while reply writing is memory-wire-bound (<code>0.999</code> steps per byte). Running both on the same chip forces two mismatched jobs to fight over the same memory wires.
+          </p>
+          <p>
+            Between 2027 and 2030, serving splits into separate chip pools—one pool reads prompts and ships compressed past-word notes to a second pool built for fast memory reads during reply writing. Training likewise moves slow steps—such as disk saves (<code>7.5%</code> down to <code>0.13%</code> stall with background CPU writes) and error-sum exchanges—off the main compute path so chips do not sit idle.
+          </p>
+        </article>
+        <article class="outlook-card">
+          <h3>4. Routing &amp; Hardware Co-Design</h3>
+          <p>
+            Models that activate only a few specialist tables per word (<strong>Mixture of Experts</strong>) cut total math per word, yet uneven word routing creates straggler chips (<code>+9.38%</code> wait on a 35-word chip) and hardware multiple-of-8 padding inflates rows by <code>+54.84%</code>.
+          </p>
+          <p>
+            Upcoming routers and chips are designed together: routers adjust chip load outside the error graph (<code>4.0x</code> down to <code>1.688x</code> skew) without hurting word accuracy, while hardware adds smaller matrix tiles, direct word shipping across chips, and dynamic task splitting for long documents.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 14 -->
+    <section id="sec-14">
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2M3 11h18" stroke="#9a4a22"/></svg><span>14. Commercial &amp; Product Opportunities</span></h2>
+      <p>
+        Every physical bottleneck in distributed training and serving creates a concrete software or infrastructure market. Each opportunity also carries a <strong>proxy trap</strong> (optimizing a dashboard metric that hurts real user results) and a <strong>moat erosion</strong> risk as base tools standardize.
+      </p>
+      <div class="outlook-grid">
+        <article class="outlook-card">
+          <h3>1. Inference-Cost Compression</h3>
+          <p>
+            <strong>Product:</strong> Serving engines that shrink saved past-word notes (<code>56.89x</code> compression), merge expansion tables during reply writing, and pack weights into fewer bits so one chip serves far more concurrent users.
+          </p>
+          <p class="trap-note">
+            <strong>Proxy Trap &amp; Moat Erosion:</strong> Benchmarking raw words per second on short prompts hides accuracy drops on long documents. As open-source engines adopt compressed note formats, thin serving wrappers lose pricing power unless they own workload-aware memory management.
+          </p>
+        </article>
+        <article class="outlook-card teal">
+          <h3>2. Disaggregated Serving &amp; Training Schedulers</h3>
+          <p>
+            <strong>Product:</strong> Cluster schedulers that separate prompt-reading pools from reply-writing pools, and place 5-axis splits (<code>data</code>, <code>long-document</code>, <code>layer-width</code>, <code>staged-layer</code>, and <code>specialist</code>) inside fast server boxes rather than across slow inter-box cables.
+          </p>
+          <p class="trap-note">
+            <strong>Proxy Trap &amp; Moat Erosion:</strong> Chasing 100% chip math utilization can worsen time-to-first-word if cross-box note transfers stall. Cloud providers bundle basic placement tools, compressing standalone schedulers that lack deep network-fabric telemetry.
+          </p>
+        </article>
+        <article class="outlook-card teal">
+          <h3>3. Compiler &amp; Kernel Automation</h3>
+          <p>
+            <strong>Product:</strong> Automated code generators that fuse memory reads, keep intermediate values inside fast on-chip workspace (<code>SRAM</code>), and adapt matrix tile sizes when specialist row counts or compressed widths change.
+          </p>
+          <p class="trap-note">
+            <strong>Proxy Trap &amp; Moat Erosion:</strong> Hand-tuning kernels for one fixed shape breaks on variable-length documents and sparse routing. Chip vendors ship free standard kernel libraries, eroding static kernel shops unless automation spans multiple chip architectures.
+          </p>
+        </article>
+        <article class="outlook-card">
+          <h3>4. Cluster Fault-Tolerance &amp; Async Checkpointing</h3>
+          <p>
+            <strong>Product:</strong> Reliability layers for multi-week runs: background CPU-memory snapshots (<code>7.5%</code> &rarr; <code>0.13%</code> stall), rapid bad-chip isolation, and exact mathematical replay (<code>0.0</code> gradient difference) after hardware resets.
+          </p>
+          <p class="trap-note">
+            <strong>Proxy Trap &amp; Moat Erosion:</strong> Optimizing only snapshot write speed misses silent math corruption and slow multi-terabyte reloads. Once frameworks standardize background saves, durable value moves to zero-downtime node replacement and silent-error detection.
+          </p>
+        </article>
+        <article class="outlook-card">
+          <h3>5. Sparse Routing &amp; Balance Tooling</h3>
+          <p>
+            <strong>Product:</strong> Profilers, out-of-graph load balancers, and padding-aware dispatchers for specialist models that cut straggler waits (<code>+9.38%</code>) and multiple-of-8 padding waste (<code>+54.84%</code>) without distorting training error.
+          </p>
+          <p class="trap-note">
+            <strong>Proxy Trap &amp; Moat Erosion:</strong> Forcing flat <code>1.0x</code> specialist counts with heavy training penalties degrades next-word accuracy. Native dynamic-routing hardware can absorb simple dispatchers, leaving lasting value in combined training-and-serving observability.
+          </p>
+        </article>
       </div>
     </section>
 
