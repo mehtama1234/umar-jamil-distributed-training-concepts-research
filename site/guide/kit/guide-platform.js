@@ -1,7 +1,7 @@
-/* Sense-to-Silicon Platform Drawing Set — interactive controls */
+/* Platform Drawing Set — interactive controls */
 (function(){
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem("s2s_platform_theme");
+  const savedTheme = localStorage.getItem("guide_platform_theme");
   if (savedTheme === "dark" || savedTheme === "light") {
     root.setAttribute("data-theme", savedTheme);
   } else {
@@ -17,7 +17,7 @@
     themeBtn.addEventListener("click", () => {
       const next = (root.getAttribute("data-theme") || "light") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      localStorage.setItem("s2s_platform_theme", next);
+      localStorage.setItem("guide_platform_theme", next);
       syncLabel();
     });
   }
