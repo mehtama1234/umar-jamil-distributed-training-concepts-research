@@ -1,7 +1,7 @@
 {
   "handoff": {
     "schema_version": "mission-spec-handoff.v1",
-    "mission_id": "mission-umar-jamil-distributed-training-concepts-research-s2s",
+    "mission_id": "mission-umar-jamil-distributed-training-concepts-research-guide",
     "source_repo": "umar-jamil-distributed-training-concepts-research",
     "source_path": "signal-desk.json",
     "source_sha256": "56c42ee94242a2b183d45ad528bf6c0ec251c15852118ee10af2b19252d8e636",
