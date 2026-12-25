@@ -1,0 +1,59 @@
+/* house-site/site.css: this repo's thin layer on top of the house kit (site/house-kit). Link it after the kit.
+   It self-hosts the two faces the kit names for labels and figures (Inter Tight and JetBrains Mono, both SIL OFL 1.1,
+   licences in fonts/) and holds layout only: every colour, size and space is a kit token.
+   The Signal-Desk engine copies this folder next to the pages it writes, so the weekly pages share it. */
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/inter-tight-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Inter Tight";font-style:normal;font-weight:500 700;font-display:swap;src:url("fonts/inter-tight-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500 700;font-display:swap;src:url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2")}
+:root{--font-ui:"Inter Tight",Inter,"Helvetica Neue",Arial,sans-serif;--hs-wrap:1240px}
+
+/* links are ink with an underline, never blue and never rust */
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+
+/* the app bar: italic serif brand; a long nav scrolls inside itself, never the page */
+.hk-appbar.hs-bar{gap:var(--s2);padding:0 var(--s3)}
+.hs-bar .hk-appbar__brand{font:italic 400 var(--t-lede)/1 var(--font-display);text-transform:none;letter-spacing:.005em;color:var(--on-bar)}
+.hs-nav{display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--bar-line) transparent;min-width:0;flex:1;align-self:stretch}
+.hs-nav a{display:inline-flex;align-items:center;min-height:var(--bar-h);padding:0 var(--s15);font:400 var(--t-body)/1 var(--font-ui);color:var(--on-bar-mute);white-space:nowrap;text-decoration:none;text-transform:none;letter-spacing:0;border:0;box-shadow:inset 0 -2px 0 transparent}
+.hs-nav a:hover{color:var(--on-bar)}
+.hs-nav a[aria-current],.hs-nav a.active{color:var(--on-bar);font-weight:400;box-shadow:inset 0 -2px 0 var(--on-bar);padding-bottom:0;border:0}
+@media (max-width:760px){
+  .hk-appbar.hs-bar{flex-wrap:wrap;gap:0 var(--s15);padding:0 var(--gutter)}
+  .hs-nav{display:flex;flex-basis:100%;order:3;margin:0 calc(-1 * var(--gutter));padding:0 var(--s1)}
+  .hs-nav a{min-height:var(--hit)}
+}
+
+/* the opening: kicker, headline with an italic turn, lede, and the signature drawing beside it */
+.hs-open{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--s5);align-items:center;max-width:var(--hs-wrap);margin:0 auto;padding:var(--s5) var(--s4) var(--s3)}
+.hs-open__text{min-width:0}
+.hs-open .hk-kicker{margin-bottom:var(--s2)}
+.hs-open h1{margin:0 0 var(--s2);font:400 var(--t-board)/1.1 var(--font-display);letter-spacing:-.015em;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}
+.hs-open h1 em{font-style:italic}
+.hs-open .hs-lede{margin:0;max-width:62ch;font:400 var(--t-read)/1.55 var(--font-read);color:var(--mute)}
+.hs-open .hk-figure{min-width:0}
+@media (max-width:980px){.hs-open{grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:var(--s4) var(--gutter) var(--s3)}}
+
+/* a count row under the opening, at the page's width */
+.hs-counts{max-width:var(--hs-wrap);margin:0 auto var(--s3);padding:0 var(--s4)}
+.hs-counts .hk-fig{font-size:var(--t-panel);line-height:1.15}
+@media (max-width:980px){.hs-counts{padding:0 var(--gutter)}}
+
+/* a label note under a figure or a count row: one short line saying where the numbers come from */
+.hs-note{margin:var(--s1) 0 0;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+
+/* every legacy chart: a calm sheet, never wider than its column */
+main svg:not(.dk):not(.hs-chart):not(.hs-hbars__b){max-width:100%;height:auto}
+
+/* a hand-made bar chart: HTML words (14px at any width), each bar a small SVG stretched to its track, drawn to scale */
+.hs-hbars{padding:var(--s2) 0 0;border-top:1px solid var(--line)}
+.hs-hbars__t{margin:0 0 var(--s15);font:400 var(--t-h3)/1.3 var(--font-display);color:var(--ink)}
+.hs-hbars ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s1)}
+.hs-hbars li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3ch;align-items:center;gap:var(--s15);font:400 var(--t-label)/1.3 var(--font-ui)}
+.hs-hbars__b{display:block;width:100%;height:18px}
+.hs-hbars__b .hs-track{fill:var(--sand)}
+.hs-hbars__b .hs-bar{fill:var(--face-right);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.hs-hbars__n{font:500 var(--t-label)/1 var(--font-mono);font-variant-numeric:tabular-nums}
+.hs-hbars__src{margin:var(--s15) 0 0;font:400 var(--t-label)/1.45 var(--font-ui);color:var(--mute)}
+@media (max-width:520px){.hs-hbars li{grid-template-columns:minmax(0,1fr) 3ch;row-gap:var(--s0)}.hs-hbars__k{grid-column:1/-1}}
