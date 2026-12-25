@@ -8,22 +8,80 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+
     :root {
-      --bg-paper: #f3ede2;
-      --bg-surface: #ece4d5;
-      --bg-card: #fbf7f0;
-      --ink-primary: #2b2622;
-      --ink-heading: #3a2e26;
-      --ink-muted: #5c5149;
-      --accent-copper: #9a4a22;
-      --accent-terracotta: #9a4a22;
-      --accent-teal: #8f7d69;
-      --border-warm: #e2d8cc;
-      --border-strong: #c8bbae;
-      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #f4ede1;
+      --surface: #fbf8f2;
+      --surface-alt: #ece4d5;
+      --line: #dccfba;
+      --ink: #211a16;
+      --muted: #54493f;
+      --line-strong: #8f7d69;
+      --espresso: #3a2e26;
+      --sand: #e3b98f;
+      --accent: #9b4019;
+      --rust: #9b4019;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-paper: var(--bg);
+      --bg-surface: var(--surface-alt);
+      --bg-card: var(--surface);
+      --ink-primary: var(--ink);
+      --ink-heading: var(--espresso);
+      --ink-muted: var(--muted);
+      --accent-copper: var(--accent);
+      --accent-terracotta: var(--rust);
+      --accent-teal: var(--line-strong);
+      --border-warm: var(--line);
+      --border-strong: var(--line-strong);
+      --font-serif: var(--font-display);
+      --font-sans: var(--font-body);
     }
+  h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+
 
     * { box-sizing: border-box; }
 
@@ -77,7 +135,7 @@
       font-family: var(--font-sans);
       font-size: 0.82rem;
       font-weight: 600;
-      color: #f3ede2;
+      color: #f4ede1;
       background-color: var(--ink-heading);
       border: 1px solid var(--ink-heading);
       padding: 0.42rem 0.9rem;
@@ -249,16 +307,16 @@
       font-weight: 600;
       padding: 0.18rem 0.55rem;
       border-radius: 999px;
-      background: #f3ede2;
+      background: #f4ede1;
       color: var(--accent-copper);
-      border: 1px solid #c8bbae;
+      border: 1px solid #8f7d69;
       vertical-align: middle;
       margin-left: 0.35rem;
     }
     .limit-badge.teal {
       background: #ece4d5;
       color: var(--accent-teal);
-      border-color: #c8bbae;
+      border-color: #8f7d69;
     }
 
     /* Metric Strip */
@@ -332,7 +390,7 @@
 
     .visual-media {
       padding: 1rem 1.25rem 0.5rem;
-      background: #fbf7f0;
+      background: #fbf8f2;
       text-align: center;
     }
 
@@ -390,7 +448,7 @@
       height: 1.35rem;
       border-radius: 50%;
       background: var(--accent-copper);
-      color: #f3ede2;
+      color: #f4ede1;
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
@@ -400,7 +458,7 @@
 
     /* Causal takeaway box */
     .causal-note {
-      background: #f3ede2;
+      background: #f4ede1;
       border-left: 3px solid var(--accent-teal);
       padding: 0.85rem 1.1rem;
       border-radius: 0 6px 6px 0;
@@ -503,8 +561,8 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      html { font-size: 10.5pt; background: #fbf7f0; }
-      body { background: #fbf7f0; }
+      html { font-size: 10.5pt; background: #fbf8f2; }
+      body { background: #fbf8f2; }
       .topbar { display: none !important; }
       .container { max-width: 100%; padding: 0; }
       figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap, .outlook-card {
@@ -515,7 +573,7 @@
         break-after: avoid;
         page-break-after: avoid;
       }
-      .visual-block { box-shadow: none; border-color: #c8bbae; }
+      .visual-block { box-shadow: none; border-color: #8f7d69; }
       a { color: var(--ink-heading); text-decoration: none; }
     }
   
@@ -538,7 +596,7 @@
   <main class="container">
     <section class="hero">
       <div class="kicker">First-Principles Systems Whitepaper &middot; 12 Core Mechanisms</div>
-      <h1>From One Matrix Multiply to a 64-Chip Cluster</h1>
+      <h1>From One Matrix Multiply to a <em>64-Chip Cluster</em></h1>
       <p class="subtitle">
         A plain-language guide to what happens inside a distributed training codebase—starting from what a language model is, to why one chip runs out of memory and time, to splitting work across 64 wired graphics chips.
       </p>
@@ -550,7 +608,7 @@
     </section>
 
     <section class="abstract-box">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Why Single-Chip Training Overflows Memory and Stalls—and How 64-Chip Splitting Fixes It</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Why Single-Chip Training Overflows Memory and Stalls—and How 64-Chip Splitting Fixes It</span></h2>
       <p>
         A <strong>language model</strong> is a stack of giant tables of learned numbers that turn input words into next-word guesses.
         <strong>Training</strong> that model means feeding in text, making a next-word guess, measuring how wrong the guess was (the <strong>error</strong>), and nudging every number in those tables slightly to shrink the error next time.
@@ -599,7 +657,7 @@
 
     <!-- SECTION 1 -->
     <section id="sec-1">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. One-Word Decode Stalls on Memory Wires (0.999 Steps/Byte) While Batching Reaches 1213.89 <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. One-Word Decode Stalls on Memory Wires (0.999 Steps/Byte) While Batching Reaches 1213.89 <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         Before splitting a model across chips, we must see why one chip runs fast during batched training yet sits mostly idle when writing one word at a time. A chip can multiply and add numbers only after it copies weight tables from its large, slower main chip memory (<code>HBM</code>) into its tiny, fast on-chip workspace (<code>SRAM</code>).
       </p>
@@ -634,28 +692,28 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Math Steps per Byte Chart">
-            <rect x="0" y="0" width="820" height="265" fill="#fbf7f0"/>
-            <rect x="190" y="25" width="442" height="190" fill="#fbf7f0" rx="4"/>
+            <rect x="0" y="0" width="820" height="265" fill="#fbf8f2"/>
+            <rect x="190" y="25" width="442" height="190" fill="#fbf8f2" rx="4"/>
             <rect x="632" y="25" width="158" height="190" fill="#ece4d5" rx="4"/>
-            <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9a4a22">WAITING ON MEMORY WIRES (&lt; 295.22 steps/B)</text>
+            <text x="411" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#9b4019">WAITING ON MEMORY WIRES (&lt; 295.22 steps/B)</text>
             <text x="711" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#8f7d69">MATH-BOUND</text>
 
             <line x1="632" y1="25" x2="632" y2="220" stroke="#3a2e26" stroke-width="2" stroke-dasharray="5,4"/>
             <text x="632" y="236" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#3a2e26">H100 Balance: 295.22</text>
 
-            <text x="180" y="79" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 1 (Decode)</text>
-            <rect x="190" y="63" width="33" height="22" fill="#9a4a22" rx="3"/>
-            <text x="231" y="79" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a4a22">0.999 steps/B  [1]</text>
+            <text x="180" y="79" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">M = 1 (Decode)</text>
+            <rect x="190" y="63" width="33" height="22" fill="#9b4019" rx="3"/>
+            <text x="231" y="79" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9b4019">0.999 steps/B  [1]</text>
 
-            <text x="180" y="119" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 32 (Batch Decode)</text>
-            <rect x="190" y="103" width="281" height="22" fill="#9a4a22" rx="3"/>
-            <text x="479" y="119" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a4a22">31.42 steps/B  [2]</text>
+            <text x="180" y="119" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">M = 32 (Batch Decode)</text>
+            <rect x="190" y="103" width="281" height="22" fill="#9b4019" rx="3"/>
+            <text x="479" y="119" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9b4019">31.42 steps/B  [2]</text>
 
-            <text x="180" y="159" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 512 (Prompt)</text>
+            <text x="180" y="159" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">M = 512 (Prompt)</text>
             <rect x="190" y="143" width="463" height="22" fill="#8f7d69" rx="3"/>
             <text x="661" y="159" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f7d69">394.82 steps/B</text>
 
-            <text x="180" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">M = 4096 (Train)</text>
+            <text x="180" y="199" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">M = 4096 (Train)</text>
             <rect x="190" y="183" width="544" height="22" fill="#8f7d69" rx="3"/>
             <text x="742" y="199" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#8f7d69">1213.89  [3]</text>
           </svg>
@@ -673,7 +731,7 @@
 
     <!-- SECTION 2 -->
     <section id="sec-2">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>2. Selective Angle Slowing Stretches 4K Inputs to 16K Without Blurring Nearby Words <span class="limit-badge">boundary_constraint</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>2. Selective Angle Slowing Stretches 4K Inputs to 16K Without Blurring Nearby Words <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
         To track where each word sits in a sentence, the model turns pairs of numbers in each word's list by a fixed angle per word step (measured in <strong>radians</strong>, <code>rad</code>, where a full circle is <code>6.2832 rad</code>)—a method called <strong>Rotary Position Embedding (RoPE)</strong>. Fast-turning pairs change angle quickly between nearby words, while slow-turning pairs change angle slowly across thousands of words. When a 4K-trained model reads 16K words, the slow pair's angle reaches <code>2.1848 rad</code>—four times past its trained <code>0.5462 rad</code> limit.
       </p>
@@ -684,7 +742,7 @@
 
     <!-- SECTION 3 -->
     <section id="sec-3">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>3. Compressed Past Lists Cut Decode 56.89x—and Break Training Without Summary Sharing <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>3. Compressed Past Lists Cut Decode 56.89x—and Break Training Without Summary Sharing <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         To look back at earlier words, a model builds three short lists for each word: a <strong>Query</strong> (<code>Q</code>, what the current word asks for), a <strong>Key</strong> (<code>K</code>, the label each earlier word offers), and a <strong>Value</strong> (<code>V</code>, the information copied from matching earlier words). Saving full per-head <code>K</code> and <code>V</code> lists (the saved past-word notes, or <strong>KV cache</strong>) takes <code>32,768</code> numbers per word (<code>128</code> heads &times; <code>128</code> width &times; <code>2</code> for <code>K</code> and <code>V</code>) at DeepSeek-V3 size, forcing math units to wait on main chip memory (<code>HBM</code>) reads. Compressing those lists—called <strong>Multi-Head Latent Attention (MLA)</strong> (<code>lab03</code>)—shrinks each word into one shared summary (<code>512</code> numbers) plus a separate position slice (<code>64</code> numbers), totaling <code>576</code> numbers per word—a <strong>56.89x</strong> reduction in saved memory.
       </p>
@@ -714,7 +772,7 @@
 
     <!-- SECTION 4 -->
     <section id="sec-4">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>4. Skipping Stage Sums Skews Nudge Scaling (0.8333 vs. 0.500); Split-and-Sum Matches 1-Chip Math <span class="limit-badge">information</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9b4019"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>4. Skipping Stage Sums Skews Nudge Scaling (0.8333 vs. 0.500); Split-and-Sum Matches 1-Chip Math <span class="limit-badge">information</span></span></h2>
       <p>
         During training, the <strong>forward pass</strong> runs words through layers to make a guess and measure the error, while the <strong>backward pass</strong> walks backward to compute each weight's nudge (<strong>gradient</strong>). When a model spans many chips, each chip holds only partial forward inputs and partial weight nudges. In <code>lab04</code>, splitting a full group sum (<strong>sum-and-share</strong>, called <code>AllReduce</code>, where every chip gets the total) into a <strong>sum-and-split</strong> step (<code>ReduceScatter</code>, where each chip keeps one summed slice) plus a <strong>gather-pieces</strong> step (<code>AllGather</code>, where each chip shares its slice, moving <code>150.0 MB/chip</code> across 4 chips) matches single-chip math to <code>8.88e-16</code> error.
       </p>
@@ -725,7 +783,7 @@
 
     <!-- SECTION 5 -->
     <section id="sec-5">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>5. Box-First Weight Splitting (HSDP) Cuts Cable Wait 7.20x Over 64-Way Splitting <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>5. Box-First Weight Splitting (HSDP) Cuts Cable Wait 7.20x Over 64-Way Splitting <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         Full-copy data splitting—called <strong>Distributed Data Parallel (DDP)</strong>—stores a complete copy of weights, nudges, and optimizer history (<code>16 * weight_count</code> bytes) on every chip: <code>112.0 GB</code> in our 7-billion-weight test (<code>lab05</code>), crashing <code>80 GB</code> chips. <strong>64-way split-and-borrow</strong>—called <strong>Fully Sharded Data Parallel (FSDP)</strong>—splits weights, nudges, and optimizer history down to <code>1.75 GB/chip</code>, borrowing missing weights before each layer and returning summed nudge slices right after. Across 8 server boxes, pure 64-way FSDP sends per-layer weight swaps over slower cross-box cables (<code>InfiniBand</code>), costing <code>840.0 ms</code> of waiting per step.
       </p>
@@ -741,36 +799,36 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Box-First HSDP vs 64-Way FSDP Memory and Wire Wait Chart">
-            <rect x="0" y="0" width="820" height="240" fill="#fbf7f0"/>
+            <rect x="0" y="0" width="820" height="240" fill="#fbf8f2"/>
             <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Static Memory per Chip (80 GB Limit)</text>
-            <line x1="283" y1="42" x2="283" y2="195" stroke="#9a4a22" stroke-width="2" stroke-dasharray="5,4"/>
-            <text x="283" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">80 GB Memory Limit</text>
+            <line x1="283" y1="42" x2="283" y2="195" stroke="#9b4019" stroke-width="2" stroke-dasharray="5,4"/>
+            <text x="283" y="212" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">80 GB Memory Limit</text>
 
-            <text x="102" y="72" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">Full-Copy (DDP)</text>
-            <rect x="110" y="56" width="243" height="22" fill="#9a4a22" rx="3"/>
-            <text x="359" y="72" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">112.0 GB (Crash)</text>
+            <text x="102" y="72" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Full-Copy (DDP)</text>
+            <rect x="110" y="56" width="243" height="22" fill="#9b4019" rx="3"/>
+            <text x="359" y="72" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">112.0 GB (Crash)</text>
 
-            <text x="102" y="118" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">64-Split (FSDP)</text>
-            <rect x="110" y="102" width="6" height="22" fill="#9a4a22" rx="2"/>
-            <text x="124" y="118" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#2b2622">1.75 GB</text>
+            <text x="102" y="118" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">64-Split (FSDP)</text>
+            <rect x="110" y="102" width="6" height="22" fill="#9b4019" rx="2"/>
+            <text x="124" y="118" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#211a16">1.75 GB</text>
 
-            <text x="102" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">8&times;8 Box (HSDP)</text>
+            <text x="102" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">8&times;8 Box (HSDP)</text>
             <rect x="110" y="148" width="31" height="22" fill="#8f7d69" rx="3"/>
             <text x="149" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">14.0 GB (Fits)</text>
 
-            <line x1="435" y1="20" x2="435" y2="215" stroke="#e2d8cc" stroke-width="1.5"/>
+            <line x1="435" y1="20" x2="435" y2="215" stroke="#dccfba" stroke-width="1.5"/>
 
             <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Per-Step Wire Wait (ms)</text>
 
-            <text x="530" y="88" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">FSDP-64 (Cross-Box)</text>
-            <rect x="538" y="72" width="230" height="26" fill="#9a4a22" rx="3"/>
-            <text x="653" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#fbf7f0">840.0 ms</text>
+            <text x="530" y="88" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">FSDP-64 (Cross-Box)</text>
+            <rect x="538" y="72" width="230" height="26" fill="#9b4019" rx="3"/>
+            <text x="653" y="89" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#fbf8f2">840.0 ms</text>
 
-            <text x="530" y="142" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2b2622">HSDP-8&times;8 (In-Box)</text>
+            <text x="530" y="142" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">HSDP-8&times;8 (In-Box)</text>
             <rect x="538" y="126" width="32" height="26" fill="#8f7d69" rx="3"/>
             <text x="578" y="143" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">116.67 ms (7.20x faster)</text>
 
-            <rect x="538" y="172" width="245" height="32" fill="#ece4d5" stroke="#e2d8cc" rx="5"/>
+            <rect x="538" y="172" width="245" height="32" fill="#ece4d5" stroke="#dccfba" rx="5"/>
             <text x="660" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26">Staged reshard=False: 14 GB vs 56 GB</text>
           </svg>
         </div>
@@ -787,7 +845,7 @@
 
     <!-- SECTION 6 -->
     <section id="sec-6">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>6. Splitting Backward Error Signals from Weight Nudges Cuts Pipeline Idle Time to 4.0% <span class="limit-badge teal">feedback_or_delay</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9b4019"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>6. Splitting Backward Error Signals from Weight Nudges Cuts Pipeline Idle Time to 4.0% <span class="limit-badge teal">feedback_or_delay</span></span></h2>
       <p>
         <strong>Staged-layer splitting (Pipeline Parallelism)</strong> places model layers in order across <code>P = 4</code> chip stages, sending <code>M = 8</code> small batch slices (<strong>microbatches</strong>) through one after another (<code>lab06</code>). A <strong>wait-first schedule</strong> (called <strong>GPipe</strong>) runs all 8 forward slices before starting backward, saving <code>8</code> slices of inputs and leaving <code>27.27%</code> of cluster time idle (<code>33</code> total slots). An <strong>alternating forward-backward schedule</strong> (called <strong>1F1B</strong>, for one-forward, one-backward) alternates forward and backward slices to halve peak saved inputs (<code>4</code>), yet leaves the same <code>27.27%</code> idle gap because earlier stages still wait on downstream backward signals.
       </p>
@@ -822,34 +880,34 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Staged-Layer Idle Time and Memory Comparison Chart">
-            <rect x="0" y="0" width="820" height="215" fill="#fbf7f0"/>
+            <rect x="0" y="0" width="820" height="215" fill="#fbf8f2"/>
             <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Idle Stage Time (%)</text>
 
-            <text x="125" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Wait-First (GPipe)</text>
-            <rect x="135" y="52" width="218" height="24" fill="#9a4a22" rx="3"/>
-            <text x="361" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">27.27%</text>
+            <text x="125" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">Wait-First (GPipe)</text>
+            <rect x="135" y="52" width="218" height="24" fill="#9b4019" rx="3"/>
+            <text x="361" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">27.27%</text>
 
-            <text x="125" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Alternating (1F1B)</text>
-            <rect x="135" y="98" width="218" height="24" fill="#9a4a22" rx="3"/>
-            <text x="361" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">27.27%</text>
+            <text x="125" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">Alternating (1F1B)</text>
+            <rect x="135" y="98" width="218" height="24" fill="#9b4019" rx="3"/>
+            <text x="361" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">27.27%</text>
 
-            <text x="125" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Split-Back (ZB-V)</text>
+            <text x="125" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">Split-Back (ZB-V)</text>
             <rect x="135" y="144" width="32" height="24" fill="#8f7d69" rx="3"/>
             <text x="175" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4.0% (6.8x lower)</text>
 
-            <line x1="445" y1="18" x2="445" y2="195" stroke="#e2d8cc" stroke-width="1.5"/>
+            <line x1="445" y1="18" x2="445" y2="195" stroke="#dccfba" stroke-width="1.5"/>
 
             <text x="630" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Peak Saved Inputs (Slices)</text>
 
-            <text x="550" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">GPipe O(M)</text>
-            <rect x="560" y="52" width="180" height="24" fill="#9a4a22" rx="3"/>
-            <text x="748" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">8</text>
+            <text x="550" y="68" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">GPipe O(M)</text>
+            <rect x="560" y="52" width="180" height="24" fill="#9b4019" rx="3"/>
+            <text x="748" y="69" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">8</text>
 
-            <text x="550" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">1F1B O(P)</text>
+            <text x="550" y="114" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">1F1B O(P)</text>
             <rect x="560" y="98" width="90" height="24" fill="#8f7d69" rx="3"/>
             <text x="658" y="115" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4</text>
 
-            <text x="550" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">ZB-V Schedule</text>
+            <text x="550" y="160" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">ZB-V Schedule</text>
             <rect x="560" y="144" width="90" height="24" fill="#8f7d69" rx="3"/>
             <text x="658" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">4 (Low Mem + 4% Idle)</text>
           </svg>
@@ -866,7 +924,7 @@
 
     <!-- SECTION 7 & 8 -->
     <section id="sec-7">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>7. Layer-Width Splitting Stalls 19.29x Across Boxes—Keep It Inside Fast 8-Chip Boxes <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>7. Layer-Width Splitting Stalls 19.29x Across Boxes—Keep It Inside Fast 8-Chip Boxes <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         <strong>Layer-width splitting</strong>—called <strong>Tensor Parallelism (TP)</strong>—splits single weight tables across chips by pairing a column-split first table (<code>Shard(0)</code>) with a row-split second table (<code>Shard(1)</code>), tracked automatically by a split-table wrapper (<code>DTensor</code>). Element-by-element steps run locally with zero cable traffic, matching single-chip math to <code>0.0</code> error (<code>2.22e-16</code> across the TP block, <code>lab07</code>). <strong>Sequence-slice splitting (Sequence Parallelism)</strong> (<code>Shard(1)</code> on <code>RMSNorm</code> normalization and skip-add steps) splits words across <code>TP</code> chips between matrix multiplies, cutting norm memory by <code>TP</code> count with identical bytes sent.
       </p>
@@ -876,7 +934,7 @@
     </section>
 
     <section id="sec-8">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>8. Dynamic Task Splitting Removes 4.0x Causal Skew on Long Documents <span class="limit-badge">boundary_constraint</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9b4019"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9b4019"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>8. Dynamic Task Splitting Removes 4.0x Causal Skew on Long Documents <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
         When long documents outgrow one chip's memory, <strong>long-document splitting</strong>—called <strong>Context Parallelism (CP)</strong>—splits the word sequence across <code>P</code> chips. <strong>DeepSpeed Ulysses</strong> uses a direct-swap exchange (<code>AllToAll</code>) to switch from word-split to attention-head-split, but hits a hard head-count limit: at <code>P = 16</code> chips with <code>n_kv = 8</code> key-value heads, Ulysses is invalid (<code>ulysses_valid_at_p16_nkv8 = false</code>, <code>lab08</code>).
       </p>
@@ -887,7 +945,7 @@
 
     <!-- SECTION 9 -->
     <section id="sec-9">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>9. 5-Axis GPU Grids Enforce Product Alignment and Word-Count Divisibility <span class="limit-badge">boundary_constraint</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9b4019"/></svg><span>9. 5-Axis GPU Grids Enforce Product Alignment and Word-Count Divisibility <span class="limit-badge">boundary_constraint</span></span></h2>
       <p>
         <code>ParallelDims</code> (<code>lab09</code>) shapes a 64-chip cluster into synchronized coordinate grid views (<strong>DeviceMesh</strong>): <strong>dataloading</strong>, <strong>loss</strong>, <strong>dense</strong> <code>(pp, dp_replicate, fsdp, tp)</code>, and <strong>sparse</strong> <code>(pp, dp_replicate, efsdp, ep, etp)</code>. Frequent-sync axes (<code>tp = 4</code>, <code>cp = 2</code>) sit on innermost intra-box <code>NVLink</code> wires, enforcing exact integer division: <code>seq_len % (tp * 2 * cp) == 0</code> (divisor <code>16</code>, where the <code>2</code> splits each CP chip's slice into 2 halves for causal load balance; uneven sequences rejected). Sparse specialist layers borrow chip counts while keeping <code>dp_shard * cp * tp == efsdp * ep * etp</code> exact (shifting <code>efsdp_degree</code> from <code>2</code> at <code>etp=1</code> to <code>1</code> at <code>etp=4</code>).
       </p>
@@ -914,14 +972,14 @@
 
     <!-- SECTION 10 & 11 -->
     <section id="sec-10">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>10. Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Penalty Loss <span class="limit-badge">incentive_or_proxy_gap</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>10. Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Penalty Loss <span class="limit-badge">incentive_or_proxy_gap</span></span></h2>
       <p>
         <strong>Specialist routing</strong>—called <strong>Mixture of Experts (MoE)</strong>—replaces one giant table with many smaller specialist tables (<strong>experts</strong>) and a <strong>router</strong> that picks only the top few highest-scoring experts (<code>torch.topk</code>) per word. Routers collapse onto popular experts because early leads give them more updates. Adding a load-balance penalty to the training error fixes skew, but creates an <strong>incentive/proxy gap</strong> whose nudges fight next-word accuracy. <strong>DeepSeek-V3 Aux-Free Balancing</strong> (<code>lab10</code>) adds an <code>expert_bias</code> nudge <em>only</em> inside <code>torch.topk</code> selection while taking blending weights from unshifted scores (<code>unshifted_gate_weight_preserved = true</code>). Updating <code>expert_bias</code> outside the error-nudging math via <code>sign(mean - count)</code> cuts max/mean skew from <strong>4.0x</strong> (<code>0.0</code> min words) to <strong>1.688x</strong> (<code>19.0</code> min words) with zero gradient interference.
       </p>
     </section>
 
     <section id="sec-11">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>11. Specialist Shipping Pays +9.38% Straggler Wait and +54.84% Multiple-of-8 Padding <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>11. Specialist Shipping Pays +9.38% Straggler Wait and +54.84% Multiple-of-8 Padding <span class="limit-badge">waiting_or_movement</span></span></h2>
       <p>
         When specialist tables are split across chips—called <strong>Expert Parallelism (EP)</strong> (<code>lab11</code>)—a tiny count exchange precedes a variable-split <strong>direct-swap</strong> (<code>AllToAll</code> / <code>all_to_all_single_autograd</code>, where each chip ships words directly to the chip owning its chosen expert) so zero words drop. Even with <code>32</code> words sent per chip, routing skew leaves chips receiving <code>[31, 29, 35, 33]</code> words—forcing all chips to wait on chip 2's <code>35</code> words (<strong>9.38% extra wait</strong>). Meanwhile, <strong>align-8</strong> padding (adding blank zero-rows so each local expert's row count is a multiple of <code>8</code> for fast matrix hardware) expands chip 0 from <code>31</code> words to <code>48</code> matrix rows (<strong>54.84% extra padded rows</strong>). Oversized experts add 2D <strong>Expert Tensor Parallelism (ETP)</strong> splitting across <code>(ep, etp)</code>.
       </p>
@@ -953,43 +1011,43 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MoE Skew and EP Straggler Chart">
-            <rect x="0" y="0" width="820" height="225" fill="#fbf7f0"/>
+            <rect x="0" y="0" width="820" height="225" fill="#fbf8f2"/>
             <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Router Max/Mean Skew</text>
 
-            <text x="110" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">No Bias</text>
-            <rect x="120" y="58" width="220" height="24" fill="#9a4a22" rx="3"/>
-            <text x="348" y="75" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">4.00x (min 0.0)</text>
+            <text x="110" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">No Bias</text>
+            <rect x="120" y="58" width="220" height="24" fill="#9b4019" rx="3"/>
+            <text x="348" y="75" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">4.00x (min 0.0)</text>
 
-            <text x="110" y="122" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Aux-Free</text>
+            <text x="110" y="122" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">Aux-Free</text>
             <rect x="120" y="105" width="93" height="24" fill="#8f7d69" rx="3"/>
             <text x="221" y="122" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">1.688x (min 19.0)</text>
 
-            <rect x="65" y="152" width="305" height="44" fill="#ece4d5" stroke="#e2d8cc" rx="6"/>
+            <rect x="65" y="152" width="305" height="44" fill="#ece4d5" stroke="#dccfba" rx="6"/>
             <text x="217" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3a2e26">Unshifted gate weights kept = True</text>
-            <text x="217" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">Zero proxy-loss gradient interference</text>
+            <text x="217" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#54493f">Zero proxy-loss gradient interference</text>
 
-            <line x1="425" y1="18" x2="425" y2="205" stroke="#e2d8cc" stroke-width="1.5"/>
+            <line x1="425" y1="18" x2="425" y2="205" stroke="#dccfba" stroke-width="1.5"/>
 
             <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Words &amp; Align-8 Padding</text>
             <line x1="662" y1="42" x2="662" y2="168" stroke="#3a2e26" stroke-width="1.5" stroke-dasharray="4,3"/>
             <text x="662" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3a2e26">Mean: 32.0</text>
 
-            <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Chip 0</text>
-            <rect x="515" y="50" width="221" height="18" fill="#c8bbae" rx="2"/>
+            <text x="507" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">Chip 0</text>
+            <rect x="515" y="50" width="221" height="18" fill="#8f7d69" rx="2"/>
             <rect x="515" y="50" width="143" height="18" fill="#8f7d69" rx="2"/>
-            <text x="742" y="63" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9a4a22">31 &rarr; 48 (+54.8%)</text>
+            <text x="742" y="63" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#9b4019">31 &rarr; 48 (+54.8%)</text>
 
-            <text x="507" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Chip 1</text>
+            <text x="507" y="94" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">Chip 1</text>
             <rect x="515" y="80" width="133" height="18" fill="#8f7d69" rx="2"/>
-            <text x="655" y="93" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2b2622">29</text>
+            <text x="655" y="93" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#211a16">29</text>
 
-            <text x="507" y="124" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9a4a22">Chip 2</text>
-            <rect x="515" y="110" width="161" height="18" fill="#9a4a22" rx="2"/>
-            <text x="683" y="123" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9a4a22">35 (+9.38% wait)</text>
+            <text x="507" y="124" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">Chip 2</text>
+            <rect x="515" y="110" width="161" height="18" fill="#9b4019" rx="2"/>
+            <text x="683" y="123" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">35 (+9.38% wait)</text>
 
-            <text x="507" y="154" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#2b2622">Chip 3</text>
+            <text x="507" y="154" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#211a16">Chip 3</text>
             <rect x="515" y="140" width="152" height="18" fill="#8f7d69" rx="2"/>
-            <text x="674" y="153" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#2b2622">33</text>
+            <text x="674" y="153" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#211a16">33</text>
           </svg>
         </div>
         <figcaption class="callout-panel">
@@ -1004,7 +1062,7 @@
 
     <!-- SECTION 12 -->
     <section id="sec-12">
-      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>12. Background Disk Saves Cut Checkpoint Stall 7.5% → 0.13% While Matching 1-Stage Math <span class="limit-badge teal">feedback_or_delay</span></span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9b4019"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>12. Background Disk Saves Cut Checkpoint Stall 7.5% → 0.13% While Matching 1-Stage Math <span class="limit-badge teal">feedback_or_delay</span></span></h2>
       <p>
         In <code>train.py</code> (<code>lab12</code>), four pieces keep multi-week ru
         <strong>Global Valid Token Normalization</strong> (dividing error by real word count, excluding blank filler padding, after the step with staged layers matches pre-backward single-stage division with <code>0.0</code> diff);
@@ -1021,35 +1079,35 @@
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WSD Step-Size Schedule and Async DCP Stall Chart">
-            <rect x="0" y="0" width="820" height="210" fill="#fbf7f0"/>
+            <rect x="0" y="0" width="820" height="210" fill="#fbf8f2"/>
             <text x="215" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Warmup-Stable-Decay (WSD) Step-Size Multiplier</text>
-            <line x1="65" y1="165" x2="395" y2="165" stroke="#5c5149" stroke-width="1.5"/>
-            <line x1="65" y1="45" x2="65" y2="165" stroke="#5c5149" stroke-width="1.5"/>
-            <text x="58" y="57" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">1.0</text>
-            <text x="58" y="110" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">0.5</text>
-            <text x="58" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5c5149">0.1</text>
+            <line x1="65" y1="165" x2="395" y2="165" stroke="#54493f" stroke-width="1.5"/>
+            <line x1="65" y1="45" x2="65" y2="165" stroke="#54493f" stroke-width="1.5"/>
+            <text x="58" y="57" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#54493f">1.0</text>
+            <text x="58" y="110" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#54493f">0.5</text>
+            <text x="58" y="158" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#54493f">0.1</text>
 
             <polyline points="65,165 95,110 125,53 315,53 385,154" fill="none" stroke="#8f7d69" stroke-width="3"/>
-            <circle cx="95" cy="110" r="4" fill="#9a4a22"/>
+            <circle cx="95" cy="110" r="4" fill="#9b4019"/>
             <circle cx="220" cy="53" r="4" fill="#8f7d69"/>
-            <circle cx="385" cy="154" r="4" fill="#9a4a22"/>
-            <text x="102" y="114" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9a4a22">step 49: 0.5</text>
+            <circle cx="385" cy="154" r="4" fill="#9b4019"/>
+            <text x="102" y="114" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">step 49: 0.5</text>
             <text x="220" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#8f7d69">step 500: 1.0 (Stable)</text>
-            <text x="380" y="143" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9a4a22">step 999: 0.1</text>
+            <text x="380" y="143" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="#9b4019">step 999: 0.1</text>
 
-            <line x1="435" y1="18" x2="435" y2="195" stroke="#e2d8cc" stroke-width="1.5"/>
+            <line x1="435" y1="18" x2="435" y2="195" stroke="#dccfba" stroke-width="1.5"/>
 
             <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Checkpoint Stall Time (% Step Time)</text>
 
-            <text x="530" y="82" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Sync Save</text>
-            <rect x="540" y="66" width="210" height="24" fill="#9a4a22" rx="3"/>
-            <text x="758" y="83" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9a4a22">7.5%</text>
+            <text x="530" y="82" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">Sync Save</text>
+            <rect x="540" y="66" width="210" height="24" fill="#9b4019" rx="3"/>
+            <text x="758" y="83" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#9b4019">7.5%</text>
 
-            <text x="530" y="132" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">Async DCP</text>
+            <text x="530" y="132" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#211a16">Async DCP</text>
             <rect x="540" y="116" width="5" height="24" fill="#8f7d69" rx="2"/>
             <text x="553" y="133" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#8f7d69">0.13% (57.7x lower)</text>
 
-            <rect x="540" y="156" width="245" height="30" fill="#ece4d5" stroke="#e2d8cc" rx="5"/>
+            <rect x="540" y="156" width="245" height="30" fill="#ece4d5" stroke="#dccfba" rx="5"/>
             <text x="662" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26">Staged vs 1-stage grad diff: 0.0</text>
           </svg>
         </div>
@@ -1065,7 +1123,7 @@
 
     <!-- SUMMARY TABLE -->
     <section id="sec-summary">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Reproducible Verification Ledger Across All 12 Cluster Mechanisms</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9b4019"/></svg><span>Reproducible Verification Ledger Across All 12 Cluster Mechanisms</span></h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1096,7 +1154,7 @@
 
     <!-- SECTION 13 -->
     <section id="sec-13">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>13. 2027–2030 Outlook: Memory-Wire Limits, Box-Bound Cables, and Split Serving</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>13. 2027–2030 Outlook: Memory-Wire Limits, Box-Bound Cables, and Split Serving</span></h2>
       <p>
         As language models grow larger and run across tens of thousands of chips, the limits measured in the 12 labs above shift from minor slowdowns to hard walls. Four structural shifts define what breaks next between 2027 and 2030.
       </p>
@@ -1142,7 +1200,7 @@
 
     <!-- SECTION 14 -->
     <section id="sec-14">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2M3 11h18" stroke="#9a4a22"/></svg><span>14. Five Commercial Product Wedges—and Where Proxy Traps Erode Thin Wrappers</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2M3 11h18" stroke="#9b4019"/></svg><span>14. Five Commercial Product Wedges—and Where Proxy Traps Erode Thin Wrappers</span></h2>
       <p>
         Every physical bottleneck in distributed training and serving creates a concrete software or infrastructure market. Each opportunity also carries a <strong>proxy trap</strong> (optimizing a dashboard metric that hurts real user results) and a <strong>moat erosion</strong> risk as base tools standardize.
       </p>
