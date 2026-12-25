@@ -7,30 +7,30 @@
   
   <style>
     :root, [data-theme="paper"] {
-      --st-bg: #f8f6f1;
-      --st-surface: #ffffff;
-      --st-surface-2: #f1eee7;
-      --st-ink: #17181c;
-      --st-muted: #525660;
-      --st-line: #dcd7cc;
-      --st-band-bg: #14161a;
-      --st-band-ink: #f8f6f1;
-      --st-accent: #1d4ed8;
-      --st-gold: #f6d38b;
-      --st-warn-bg: #fffbeb;
-      --st-warn-ink: #5c4308;
-      --st-kill-bg: #fef2f2;
-      --st-kill-ink: #7f1d1d;
+      --st-bg: #f3ede2;
+      --st-surface: #fbf7f0;
+      --st-surface-2: #ece4d5;
+      --st-ink: #2b2622;
+      --st-muted: #5a5047;
+      --st-line: #d9cdba;
+      --st-band-bg: #3a2e26;
+      --st-band-ink: #f3ede2;
+      --st-accent: #9a4a22;
+      --st-gold: #e3b98f;
+      --st-warn-bg: #f5efe6;
+      --st-warn-ink: #3a2e26;
+      --st-kill-bg: #f5e6df;
+      --st-kill-ink: #7f291d;
     }
     [data-theme="light"] {
-      --st-bg: #ffffff;
-      --st-surface: #ffffff;
-      --st-surface-2: #f4f5f7;
-      --st-ink: #111827;
-      --st-muted: #4b5563;
-      --st-line: #e5e7eb;
-      --st-band-bg: #0f172a;
-      --st-band-ink: #f8fafc;
+      --st-bg: #fbf7f0;
+      --st-surface: #fbf7f0;
+      --st-surface-2: #ece4d5;
+      --st-ink: #2b2622;
+      --st-muted: #5a5047;
+      --st-line: #d9cdba;
+      --st-band-bg: #3a2e26;
+      --st-band-ink: #f3ede2;
     }
     [data-theme="dark"] {
       --st-bg: #0e1014;
@@ -67,16 +67,16 @@
       padding: 10px 24px;
       background: var(--st-band-bg);
       color: var(--st-band-ink);
-      border-bottom: 1px solid #2b2f38;
+      border-bottom: 1px solid #8f7d69;
       font-family: "IBM Plex Sans Condensed", system-ui, sans-serif;
     }
     .st-topbar a {
-      color: #d7d2c7;
+      color: #e3b98f;
       text-decoration: none;
       margin-right: 14px;
       font-size: 0.9rem;
     }
-    .st-topbar a:hover { color: #fff; text-decoration: underline; }
+    .st-topbar a:hover { color: #fbf7f0; text-decoration: underline; }
     .st-topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .st-btn {
       padding: 5px 11px;
@@ -217,9 +217,9 @@
       color: var(--st-ink);
       border: 1px solid var(--st-line);
     }
-    .st-pill--academia { background: #ccfbf1; color: #115e59; border-color: #99f6e4; }
-    .st-pill--industrial_lab { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .st-pill--industry { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .st-pill--academia { background: #ece4d5; color: #3a2e26; border-color: #8f7d69; }
+    .st-pill--industrial_lab { background: #f5efe6; color: #9a4a22; border-color: #e3b98f; }
+    .st-pill--industry { background: #e3b98f; color: #2b2622; border-color: #9a4a22; }
     .st-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.76rem; color: var(--st-muted); }
     .st-kill {
       font-size: 0.86rem;
@@ -347,9 +347,10 @@
 <body>
   <nav class="st-topbar" aria-label="Course Studio Navigation">
     <div>
-      <a href="index.html">← Course Home</a>
+      <a href="index.html">← Course Portal</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="deck.html">18-Slide Deck</a>
       <a href="learn.html">Workbench</a>
-      <a href="sources.html">Sources</a>
       <a href="guide/index.html">Drawing Set</a>
       <a href="https://drive.google.com/drive/folders/1fzFZSJhFz-h1J4_0EHeHaxXmof0kxmMW" target="_blank" rel="noopener">NotebookLM Drive ↗</a>
     </div>
@@ -750,7 +751,7 @@
           const h80 = -Math.log(0.8) / lam;
           const h95 = -Math.log(0.95) / lam;
           document.getElementById('chart-cliff').innerHTML = svgBars([
-            { label: '50% Reliability Horizon', val: h50, display: h50.toFixed(1) + ' min', color: '#1d4ed8' },
+            { label: '50% Reliability Horizon', val: h50, display: h50.toFixed(1) + ' min', color: '#9a4a22' },
             { label: '80% Reliability Horizon', val: h80, display: h80.toFixed(1) + ' min', color: '#d97706' },
             { label: '95% Reliability Horizon', val: h95, display: h95.toFixed(1) + ' min', color: '#dc2626' },
           ], 120);
@@ -830,7 +831,7 @@
           const markup = (1 / (n + 1)) * 100;
           const deltaStar = ((n + 1) * (n + 1)) / ((n + 1) * (n + 1) + 4 * n) * 100;
           document.getElementById('chart-cournot').innerHTML = svgBars([
-            { label: 'Cournot Markup (1/(n+1))', val: markup, display: markup.toFixed(1) + '%', color: '#1d4ed8' },
+            { label: 'Cournot Markup (1/(n+1))', val: markup, display: markup.toFixed(1) + '%', color: '#9a4a22' },
             { label: 'Min Cartel Patience δ*', val: deltaStar, display: (deltaStar / 100).toFixed(3), color: '#dc2626' },
           ], 100);
         };
@@ -904,7 +905,7 @@
           const dt = 1 / s;
           const dw = 0.5 / dt;
           document.getElementById('chart-ph').innerHTML = svgBars([
-            { label: 'Time Spread Δt', val: dt * 100, display: dt.toFixed(3), color: '#1d4ed8' },
+            { label: 'Time Spread Δt', val: dt * 100, display: dt.toFixed(3), color: '#9a4a22' },
             { label: 'Frequency Spread Δω', val: dw * 20, display: dw.toFixed(3), color: '#d97706' },
             { label: 'Uncertainty Product Δt·Δω', val: 50, display: (dt * dw).toFixed(4) + ' (>=0.5)', color: '#0f766e' },
           ], 100);
