@@ -42,4 +42,4 @@ Run a 2-stage pipeline where Stage 0 has local gradient norm `3.0` and Stage 1 h
 - **Slug:** `04-distributed-autograd-and-collectives` | **Fundamental Limit:** `information`
 - `raw-material/torchfeather/torchfeather/distributed/utils.py` (SHA-256: `2452f3afdec161e1d5b2520c5c94ba774a407033f357e64e693cfb2b1164ab65`)
 - `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py` (lines 11–269: `ParallelDims`, `build_mesh`, `unflatten_mesh`)
-- **Cross-Course Links:** `cmu-10714-deep-learning-systems-concepts-research` (`reverse-mode-autodiff-cost`), `stanford-cs149-parallel-computing-concepts-research` (`communication-to-computation-surface-volume`)
+- **Cross-Course Links:** CMU 10-714 (Deep Learning Systems) (`reverse-mode-autodiff-cost`), Stanford CS149 (Parallel Computing) (`communication-to-computation-surface-volume`)

@@ -45,4 +45,4 @@ On a 64-GPU cluster (`pp=2, dp_replicate=2, dp_shard=2, cp=2, tp=4`), test (1) a
 - `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py`
 - `raw-material/torchfeather/torchfeather/model/parallelize.py`
 - `raw-material/torchfeather/torchfeather/distributed/model_parallel.py`
-- **Cross-Course Links:** `berkeley-ee290-scalable-ai-concepts-research` (`multi-dimensional-parallelism-and-communication`), `stanford-cs336-lm-from-scratch-concepts-research` (`sharded-parallelism-and-distributed-scaling`)
+- **Cross-Course Links:** Berkeley EE290 (Scalable AI) (`multi-dimensional-parallelism-and-communication`), Stanford CS336 (Language Modeling from Scratch) (`sharded-parallelism-and-distributed-scaling`)

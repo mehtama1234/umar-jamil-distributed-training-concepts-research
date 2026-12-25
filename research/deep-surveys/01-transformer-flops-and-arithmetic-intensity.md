@@ -63,4 +63,4 @@ Keep the total number of math operations per token fixed during single-token gen
 - **Slug:** `01-transformer-flops-and-arithmetic-intensity` | **Fundamental Limit:** `waiting_or_movement`
 - `raw-material/torchfeather/torchfeather/model/model_args.py` (SHA-256: `2d1267e4ca2c6a0b71c01cc22934e3447ea30ec8e8597cb029f687c6e6bc4dd2`)
 - `raw-material/torchfeather/torchfeather/model/model.py` (lines 325–454: `TransformerBlock`, `DeepSeekV3Model`)
-- **Cross-Course Links:** `stanford-cs336-lm-from-scratch-concepts-research` (`gpu-arithmetic-intensity-and-flash-attention`), `berkeley-ee290-scalable-ai-concepts-research` (`roofline-io-and-kernel-tiling`), `mit-65940-efficient-ai-concepts-research` (`roofline-io-aware-gpu-execution`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`gpu-arithmetic-intensity-and-flash-attention`), Berkeley EE290 (Scalable AI) (`roofline-io-and-kernel-tiling`), MIT 6.5940 (Efficient AI) (`roofline-io-aware-gpu-execution`)

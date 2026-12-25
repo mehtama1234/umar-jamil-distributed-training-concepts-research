@@ -34,4 +34,4 @@ Replay the `expert_parallel.py` 4-GPU routing matrix (`[8, 8, 10, 6]` from GPU 0
 - `raw-material/torchfeather/torchfeather/model/moe/utils.py`
 - `raw-material/torchfeather/torchfeather/model/moe/kernels.py`
 - `raw-material/frontier-sources/moe-deepseek-v3-aux-free-and-ep.md`
-- **Cross-Course Links:** `mit-65840-distributed-systems-concepts-research` (`sharding-and-hot-key-skew`), `stanford-cs149-parallel-computing-concepts-research` (`dynamic-work-stealing-load-balance`)
+- **Cross-Course Links:** MIT 6.5840 (Distributed Systems) (`sharding-and-hot-key-skew`), Stanford CS149 (Parallel Computing) (`dynamic-work-stealing-load-balance`)

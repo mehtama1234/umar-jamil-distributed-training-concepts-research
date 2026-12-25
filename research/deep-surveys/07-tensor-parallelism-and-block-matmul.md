@@ -41,4 +41,4 @@ Compare an 8-GPU NVLink TP layer against a 16-GPU InfiniBand TP layer using iden
 - `raw-material/torchfeather/minimal_examples/tp_attention.py`
 - `raw-material/torchfeather/minimal_examples/tp_swiglu.py`
 - `raw-material/torchfeather/minimal_examples/block_matrix_multiply.py`
-- **Cross-Course Links:** `cmu-10714-deep-learning-systems-concepts-research` (`cache-tiled-matrix-multiplication`), `stanford-cs149-parallel-computing-concepts-research` (`communication-to-computation-surface-volume`)
+- **Cross-Course Links:** CMU 10-714 (Deep Learning Systems) (`cache-tiled-matrix-multiplication`), Stanford CS149 (Parallel Computing) (`communication-to-computation-surface-volume`)

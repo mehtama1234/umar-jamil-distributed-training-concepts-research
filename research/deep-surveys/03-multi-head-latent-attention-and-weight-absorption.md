@@ -47,4 +47,4 @@ Measure (1) main-memory bytes read per generated token using `forward` versus `f
 - `raw-material/torchfeather/torchfeather/model/model.py` (lines 14–323: `Attention.forward`, `absorb_mla_weights`, `forward_absorbed`)
 - `raw-material/torchfeather/torchfeather/model/attention.py` (`ScaledDotProductAttentionWrapper`, lines 47–65)
 - `raw-material/torchfeather/minimal_examples/block_matrix_multiply.py` (block-wise matrix equivalence)
-- **Cross-Course Links:** `berkeley-ee290-scalable-ai-concepts-research` (`deepseek-v3-mla-moe-fp8`, `moe-latent-kv-and-sparse-long-context`), `stanford-cs336-lm-from-scratch-concepts-research` (`gpu-arithmetic-intensity-and-flash-attention`, `inference-kv-cache-and-speculative-decoding`), `mit-65940-efficient-ai-concepts-research` (`llm-outlier-quantization-and-kv-paging`)
+- **Cross-Course Links:** Berkeley EE290 (Scalable AI) (`deepseek-v3-mla-moe-fp8`, `moe-latent-kv-and-sparse-long-context`), Stanford CS336 (Language Modeling from Scratch) (`gpu-arithmetic-intensity-and-flash-attention`, `inference-kv-cache-and-speculative-decoding`), MIT 6.5940 (Efficient AI) (`llm-outlier-quantization-and-kv-paging`)

@@ -40,4 +40,4 @@ Compare (1) pre-backward loss division without PP vs. post-backward `p.grad.div_
 - `raw-material/torchfeather/torchfeather/components/optimizer.py`
 - `raw-material/torchfeather/torchfeather/components/lr_scheduler.py`
 - `raw-material/torchfeather/torchfeather/components/checkpoint.py`
-- **Cross-Course Links:** `mit-65840-distributed-systems-concepts-research` (`mapreduce-fault-tolerant-batch-reexecution`), `berkeley-ee290-scalable-ai-concepts-research` (`pretraining-data-scaling-and-matrix-optimizers`)
+- **Cross-Course Links:** MIT 6.5840 (Distributed Systems) (`mapreduce-fault-tolerant-batch-reexecution`), Berkeley EE290 (Scalable AI) (`pretraining-data-scaling-and-matrix-optimizers`)

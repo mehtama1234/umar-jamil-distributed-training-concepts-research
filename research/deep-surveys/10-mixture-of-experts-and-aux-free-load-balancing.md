@@ -38,4 +38,4 @@ Compare an unbalanced MoE router (`expert_bias` disabled) against an auxiliary-l
 - `raw-material/torchfeather/torchfeather/model/moe/moe.py`
 - `raw-material/torchfeather/torchfeather/components/optimizer.py`
 - `raw-material/frontier-sources/moe-deepseek-v3-aux-free-and-ep.md`
-- **Cross-Course Links:** `stanford-cs336-lm-from-scratch-concepts-research` (`attention-alternatives-and-moe-routing`), `berkeley-ee290-scalable-ai-concepts-research` (`deepseek-v3-mla-moe-fp8`, `sonicmoe-io-tile-roofline`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`attention-alternatives-and-moe-routing`), Berkeley EE290 (Scalable AI) (`deepseek-v3-mla-moe-fp8`, `sonicmoe-io-tile-roofline`)

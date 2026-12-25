@@ -38,4 +38,4 @@ Run a 4-stage pipeline with 8 micro-batches under 1F1B and under `ScheduleZBVZer
 - `raw-material/frontier-sources/zero-bubble-and-controllable-memory-pp.md`
 - `raw-material/torchfeather/minimal_examples/pp_gpipe.py`
 - `raw-material/torchfeather/torchfeather/distributed/pipeline_parallel.py`
-- **Cross-Course Links:** `berkeley-ee290-scalable-ai-concepts-research` (`multi-dimensional-parallelism-and-communication`), `stanford-cs336-lm-from-scratch-concepts-research` (`sharded-parallelism-and-distributed-scaling`), `stanford-cs149-parallel-computing-concepts-research` (`amdahls-law-serial-bottleneck`, `latency-hiding-hardware-multithreading`)
+- **Cross-Course Links:** Berkeley EE290 (Scalable AI) (`multi-dimensional-parallelism-and-communication`), Stanford CS336 (Language Modeling from Scratch) (`sharded-parallelism-and-distributed-scaling`), Stanford CS149 (Parallel Computing) (`amdahls-law-serial-bottleneck`, `latency-hiding-hardware-multithreading`)

@@ -38,4 +38,4 @@ Run 4-GPU causal Ring Attention on contiguous shards (`[1, 2, 3, 4]` active bloc
 - **Slug:** `08-context-parallelism-ring-attention-and-liquidcp` | **Fundamental Limit:** `boundary_constraint`
 - `raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md`
 - `raw-material/torchfeather/minimal_examples/ring_attention.py`
-- **Cross-Course Links:** `stanford-cs336-lm-from-scratch-concepts-research` (`gpu-arithmetic-intensity-and-flash-attention`), `mit-65940-efficient-ai-concepts-research` (`long-context-attention-sinks-and-lserve`), `stanford-cs149-parallel-computing-concepts-research` (`communication-to-computation-surface-volume`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`gpu-arithmetic-intensity-and-flash-attention`), MIT 6.5940 (Efficient AI) (`long-context-attention-sinks-and-lserve`), Stanford CS149 (Parallel Computing) (`communication-to-computation-surface-volume`)

@@ -43,4 +43,4 @@ Compare a 64-GPU pure FSDP run against an $8 \times 8$ HSDP run (8-GPU NVLink in
 - **Slug:** `05-data-parallelism-fsdp-and-hsdp-sharding` | **Fundamental Limit:** `waiting_or_movement`
 - `raw-material/torchfeather/torchfeather/distributed/model_parallel.py`
 - `raw-material/torchfeather/torchfeather/distributed/activation_checkpoint.py`
-- **Cross-Course Links:** `mit-65940-efficient-ai-concepts-research` (`distributed-training-and-zero-fsdp`), `stanford-cs336-lm-from-scratch-concepts-research` (`sharded-parallelism-and-distributed-scaling`), `cmu-10714-deep-learning-systems-concepts-research` (`activation-checkpointing-tradeoff`)
+- **Cross-Course Links:** MIT 6.5940 (Efficient AI) (`distributed-training-and-zero-fsdp`), Stanford CS336 (Language Modeling from Scratch) (`sharded-parallelism-and-distributed-scaling`), CMU 10-714 (Deep Learning Systems) (`activation-checkpointing-tradeoff`)

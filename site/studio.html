@@ -349,7 +349,7 @@
     <div>
       <a href="index.html">← Course Portal</a>
       <a href="whitepaper.html">Whitepaper</a>
-      <a href="deck.html">18-Slide Deck</a>
+      <a href="deck.html">Keynote Deck</a>
       <a href="learn.html">Workbench</a>
       <a href="guide/index.html">Drawing Set</a>
       <a href="https://drive.google.com/drive/folders/1fzFZSJhFz-h1J4_0EHeHaxXmof0kxmMW" target="_blank" rel="noopener">NotebookLM Drive ↗</a>
@@ -368,9 +368,9 @@
         <p class="st-dek">Plain-language explanations, 5-Rung Why-Ladders, and interactive pure-Python simulations.</p>
       </div>
       <div class="st-figure" aria-label="Pinned findings overview">
-        <div style="font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1;">0 <span style="font-size: 0.95rem; color: #c8c1b4;">pinned findings</span></div>
+        <div style="font-family: Fraunces, Georgia, serif; font-size: 1.5rem; line-height: 1.15;">295× <span style="font-size: 0.95rem; color: #c8c1b4;">decode-to-prefill intensity gap</span></div>
         <div class="st-squares"></div>
-        <div class="st-meta" style="color: #d5cfc3;">■ Acad 0 · ■ Lab 0 · ■ Industry 0</div>
+        <div class="st-meta" style="color: #d5cfc3;">■ Compute · ■ Memory · ■ Interconnect</div>
       </div>
     </div>
   </header>
@@ -383,10 +383,10 @@
 
   <div class="st-tabs" role="tablist" aria-label="Course Studio Views">
     <div class="st-tabs-inner">
-      <button type="button" class="st-tab" role="tab" aria-selected="true" data-tab="papers">1. Papers &amp; Proof (0)</button>
-      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="labs">2. Interactive Labs (12)</button>
-      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="vision">3. Platform Visionary (0)</button>
-      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="review">4. Study &amp; Meaning Review (12)</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="true" data-tab="papers">1. Papers &amp; Proof</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="labs">2. Interactive Labs</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="vision">3. Study Tools</button>
+      <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="review">4. Study &amp; Meaning Review</button>
       <button type="button" class="st-tab" role="tab" aria-selected="false" data-tab="deck">5. Executive Deck &amp; Podcast</button>
     </div>
   </div>
@@ -395,10 +395,10 @@
     <!-- TAB 1: PAPERS & PROOF -->
     <section class="st-panel active" id="panel-papers" role="tabpanel">
       <div class="st-controls">
-        <button type="button" class="st-btn st-btn--light active" data-lens="all">All (0)</button>
-        <button type="button" class="st-btn st-btn--light" data-lens="academia">Academia (0)</button>
-        <button type="button" class="st-btn st-btn--light" data-lens="industrial_lab">Industrial Lab (0)</button>
-        <button type="button" class="st-btn st-btn--light" data-lens="industry">Industry (0)</button>
+        <button type="button" class="st-btn st-btn--light active" data-lens="all">All</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="academia">Academia</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="industrial_lab">Industrial Lab</button>
+        <button type="button" class="st-btn st-btn--light" data-lens="industry">Industry</button>
         <select id="limit-filter" aria-label="Filter by fundamental limit">
           <option value="all">All Fundamental Limits</option>
           <option value="information">information</option>
@@ -592,7 +592,7 @@
           <p style="margin:0;"><strong>Disproof Test:</strong> ${esc(wl.disproof_test)}</p>
         </div>` : ''}
         ${lab ? `<div class="st-card">
-          <div class="st-meta">PINNED ZERO-GPU LAB · ${esc(lab.lab_id)}</div>
+          <div class="st-meta">SIMULATION CHECK · ${esc(lab.lab_id)}</div>
           <p style="margin:0;">${esc(lab.takeaway)}</p>
           <div class="st-meta">${esc(JSON.stringify(lab.metrics))}</div>
         </div>` : ''}

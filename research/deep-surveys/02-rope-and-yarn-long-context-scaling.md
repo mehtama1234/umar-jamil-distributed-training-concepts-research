@@ -53,4 +53,4 @@ Measure prediction error and exact-phrase retrieval at $4 \times L_{\text{orig}}
 - `raw-material/torchfeather/torchfeather/model/rope.py` (SHA-256: `b75bf5846278a2442e4e4f46dcf427ebb927163daf1d102c635160307e84758a`)
 - `raw-material/torchfeather/torchfeather/model/model_args.py` (lines 31–37: `original_seq_len`, `rope_theta`, `rope_factor`, `beta_fast`, `beta_slow`, `mscale`)
 - `raw-material/torchfeather/torchfeather/model/model.py` (lines 51–53: `mscale` softmax temperature scaling)
-- **Cross-Course Links:** `stanford-cs336-lm-from-scratch-concepts-research` (`smol-architecture-rope-nope-and-stability`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`smol-architecture-rope-nope-and-stability`)
