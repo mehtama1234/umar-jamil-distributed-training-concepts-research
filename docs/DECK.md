@@ -265,7 +265,7 @@ Keeping 64+ chips busy over multi-week runs with flexible step-size schedules, e
 
 <!-- Slide 15 -->
 
-Verification Ledger · All 12 Mechanisms · Slide 15
+Measured Proof Across Cluster Mechanisms · Slide 15
 
 ## Twelve Verified Fixes Across Memory, Wires, Staged Layers, and Specialists
 

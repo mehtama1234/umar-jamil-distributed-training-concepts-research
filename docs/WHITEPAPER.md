@@ -121,7 +121,7 @@ Warmup-Stable-Decay (WSD) Schedule & Background Save Stall Drop (7.5% → 0.13%)
 - 1 **WSD Plateau Flexibility:** Holding step size at `1.0` lets teams branch decay runs (`1.0 → 0.1`) without restarting training.
 - 2 **Background CPU Thread:** Moving sharded writes off chips cuts checkpoint stall time from `7.5%` to `0.13%`.
 
-## Reproducible Verification Ledger Across All 12 Cluster Mechanisms
+## Measured Proof Across Cluster Mechanisms
 
 | # | Pillar (Plain Name & Formal Term) | Fundamental Limit | Key Verified Lab Result |
 | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ Warmup-Stable-Decay (WSD) Schedule & Background Save Stall Drop (7.5% → 0.13%)
 
 ## 13. 2027–2030 Outlook: Memory-Wire Limits, Box-Bound Cables, and Split Serving
 
-As language models grow larger and run across tens of thousands of chips, the limits measured in the 12 labs above shift from minor slowdowns to hard walls. Four structural shifts define what breaks next between 2027 and 2030.
+As language models grow larger and run across tens of thousands of chips, the limits measured above shift from minor slowdowns to hard walls. Four structural shifts define what breaks next between 2027 and 2030.
 
 ### 1. Reply Writing Hits Memory-Wire Walls (0.999 Steps/Byte)
 
