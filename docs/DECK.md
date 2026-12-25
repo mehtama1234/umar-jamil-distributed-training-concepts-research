@@ -27,7 +27,7 @@ Five plain-word building blocks plus the six physical, information, or incentive
 
 ### Five Physical Constraints That Force Every Split
 - **1. A Chip (GPU):** A graphics chip with thousands of small math units that multiply and add number tables together.
-- **2. Fast vs. Big Slow Memory:** Tiny fast on-chip workspace (`SRAM`, tens of MB) vs. large slower main chip memory (`HBM`, `80 GB` at `3.35 TB/s`).
+- **2. Fast vs. Big Slow Memory:** Tiny fast on-chip workspace (tens of MB) vs. large slower main chip memory (`80 GB` at `3.35 TB/s`).
 - **3. Inside-Box vs. Cross-Box Cables:** 8 chips per box share fast intra-box wires (`NVLink`, `900 GB/s`); cross-box cables (`InfiniBand`, `50 GB/s`) are `18x` slower.
 - **4. Splitting Work:** When 80 GB or single-chip speed runs out, we split rows, weight tables, layer stages, or documents across 64 chips (8×8).
 - **5. Trading Messages:** Chips swap numbers over wires—summing all chips, keeping one summed slice each, sharing slices, or direct-swapping words.
@@ -55,14 +55,14 @@ Mechanism 01 · Memory Wires · Slide 03
 Why a fast chip sits mostly idle writing one word at a time (0.999 math steps per byte, or `FLOP/B`), yet stays busy during batched training.
 
 ### Exact Cause
-- Each layer must copy weights from large, slower chip memory (`HBM`) into fast on-chip workspace (`SRAM`) before multiplying. Total math steps per word (4K input) = **12.40B** (9.0B table multiplies + 3.40B attention).
-- At **M=1**, each copied weight is used once (0.999 math steps per byte), so `HBM` wire speed (3.35 TB/s) sets the pace.
+- Each layer must copy weights from large, slower main chip memory into fast on-chip workspace before multiplying. Total math steps per word (4K input) = **12.40B** (9.0B table multiplies + 3.40B attention).
+- At **M=1**, each copied weight is used once (0.999 math steps per byte), so main chip memory wire speed (3.35 TB/s) sets the pace.
 - At **M=4096**, weight reuse hits 1213.89 math steps per byte (`FLOP/B`)—4.1x past the balance point—so math speed sets the limit.
 
 ### Disproof Test
 
 Double batch size `M` during one-word decode with fixed weights: if step time stays flat instead of barely rising, the step was math-bound rather than wire-bound.
-- 1 **Left of Balance (0.999 steps/B):** M=1 decode leaves math units idle waiting on main chip memory (`HBM`) reads.
+- 1 **Left of Balance (0.999 steps/B):** M=1 decode leaves math units idle waiting on main chip memory reads.
 - 2 **Balance Point (295.22 steps/B):** Reuse mark where H100 switches from wire-bound to math-bound.
 - 3 **Right of Balance (1213.89 steps/B):** M=4096 training keeps math units busy; compressed lists (`MLA`) cut decode memory traffic 56.89x.
 
@@ -92,11 +92,11 @@ Mechanism 03 · Compressed Memory · Slide 05
 
 ## Compressed Past Lists Cut Decode 56.89x—and Break Training Without Summary Sharing
 
-Compressing saved past-word notes (the **KV cache**) cuts decode memory 56.89x — yet widens training memory 4.0x per head if merged directly.
+Compressing saved past-word notes cuts decode memory 56.89x — yet widens training memory 4.0x per head if merged directly.
 
 ### Decode Mode: Weight Merging Wins
 
-Standard attention saves full Key (label) and Value (answer) lists (the `KV cache`): **32,768** numbers per word (128 heads × 128 width × 2). Compressing those lists—called **Multi-Head Latent Attention (MLA)**—shrinks each word into a 512-wide summary + 64-wide position slice = **576 numbers/word** (**56.89x** smaller).
+Standard attention saves full label and answer lists for past words: **32,768** numbers per word (128 heads × 128 width × 2). Compressing those lists—called **Multi-Head Latent Attention (MLA)**—shrinks each word into a 512-wide summary + 64-wide position slice = **576 numbers/word** (**56.89x** smaller).
 - Multiplication order lets us merge the key-expansion table into query weights and the value-expansion table into output weights.
 - Math error vs. unmerged run: **3.33e-16**.
 
@@ -135,15 +135,15 @@ How many chips rebuild exact single-chip weight nudges — and how one missed su
 
 Mechanism 05 · Box-First Splitting · Slide 07
 
-## Box-First Weight Splitting (HSDP) Cuts Cable Wait 7.20x Over 64-Way Splitting
+## Box-First Weight Splitting Cuts Cable Wait 7.20x Over 64-Way Splitting
 
-Why splitting weights across all 64 chips (FSDP) waits on slow cross-box cables, and how 8×8 box-first splitting (HSDP) cuts wait time 7.2x.
+Why splitting weights across all 64 chips (`FSDP`) waits on slow cross-box cables, and how 8×8 box-first splitting cuts wait time 7.2x.
 
 ### Mechanism & Staged-Layer Rule
-- **Box-First Wire Match (HSDP):** Splits weights, nudges, and optimizer history across 8 fast inside-box `NVLink` chips (14.0 GB/chip < 80 GB), and syncs nudges once per step across 8 boxes (`DDP` would take 112.0 GB; 64-way `FSDP` waits on `InfiniBand`).
+- **Box-First Wire Match:** Splits weights, nudges, and optimizer history across 8 fast inside-box `NVLink` chips (14.0 GB/chip < 80 GB), and syncs nudges once per step across 8 boxes (`DDP` would take 112.0 GB; 64-way `FSDP` waits on `InfiniBand`).
 - **Staged Reshard Rule:** Keeping weights assembled until the backward pass when staged layers are active cuts per-step gather volume from **56.0 GB** to **14.0 GB**.
-- 1Pure 64-way split-and-borrow (FSDP) sends per-layer weight swaps over slow cross-box InfiniBand cables (**840.0 ms**).
-- 28×8 box-first splitting (HSDP) keeps swaps inside 8-chip boxes, cutting wait time to **116.67 ms** (**7.2x** faster).
+- 1Pure 64-way split-and-borrow (`FSDP`) sends per-layer weight swaps over slow cross-box InfiniBand cables (**840.0 ms**).
+- 28×8 box-first splitting keeps swaps inside 8-chip boxes, cutting wait time to **116.67 ms** (**7.2x** faster).
 
 ---
 
@@ -170,7 +170,7 @@ Mechanism 07 · Layer-Width Splitting · Slide 09
 
 ## Layer-Width Splitting Stalls 19.29x Across Boxes—Keep It Inside Fast 8-Chip Boxes
 
-Column-split + row-split pairing (Tensor Parallelism, `TP`) halves syncs per block, but per-layer syncs make crossing cross-box cables 19.29x slower.
+Column-split + row-split pairing (layer-width splitting, `TP`) halves syncs per block, but per-layer syncs make crossing cross-box cables 19.29x slower.
 
 ### Mechanism
 - **Column → Row Pairing:** Split first table by columns (activation curve runs locally) and second table by rows, tracked by a split-table wrapper (`DTensor`), needing just **one sum-and-split + one gather-pieces** per block.
@@ -207,7 +207,7 @@ Shaping 64 chips into dense and sparse coordinate grid views while enforcing str
 
 ### Exact Grid Rules
 - **Product Rule:** **data-shard × document-split × width-split = expert-shard × expert-split × expert-width** keeps dense and sparse specialist layers aligned on the same 64 chips.
-- **Divisibility Rule:** Uneven word counts crash split kernels, so inputs must divide by `tp × 2 × cp` (16 here) and attention heads by `tp`.
+- **Divisibility Rule:** Uneven word counts crash split chip routines, so inputs must divide by `tp × 2 × cp` (16 here) and attention heads by `tp`.
 - **Wire Rule:** Frequent syncs (`TP`, `CP`, `FSDP`) stay inside 8-chip box `NVLink`; rare syncs (`PP`, `DP_replicate`) cross cross-box `InfiniBand`.
 - 1 **Inside-Box NVLink:** Frequent `TP`, `CP`, and `FSDP/EP` syncs stay on 900 GB/s inside-box wires.
 - 2 **Cross-Box InfiniBand:** Infrequent staged handoffs and `DP_replicate` syncs cross inter-box cables without stalling layers.
@@ -220,7 +220,7 @@ Mechanism 10 · Specialist Routing · Slide 12
 
 ## Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Penalty Loss
 
-Picking top specialist tables per word (Mixture of Experts, `MoE`). Moving load nudges outside error-nudging math cuts skew from 4.0x to 1.688x.
+Picking top specialist tables per word (specialist routing). Moving load nudges outside error-nudging math cuts skew from 4.0x to 1.688x.
 
 ### Fixing the Proxy-Goal Gap
 - **The Proxy Problem:** Adding a balance penalty to the training error forces router nudges to trade off next-word accuracy for even load.
@@ -275,14 +275,14 @@ Each bottleneck paired with its architectural fix and measured system impact.
 | --- | --- | --- | --- |
 | 01 | Math vs Wires (`waiting`) | M=1 decode 0.999 steps/B (< 295.22 balance) | M=4096 batching hits 1213.89 steps/B (math-bound) |
 | 02 | Word Dials (RoPE / YaRN) | Unscaled 16K slow angle 2.1848 rad | YaRN 0.025x slow pair → 0.0546 rad (err 2.26e-13) |
-| 03 | Past Lists (MLA + Laga) | 32,768 KV/word; merged train 4.0x width | 576 KV/word (56.89x); Laga cuts traffic 1.98x |
+| 03 | Past Lists (MLA + Laga) | 32,768 notes/word; merged train 4.0x width | 576 notes/word (56.89x); Laga cuts traffic 1.98x |
 | 04 | Backward Sums (`info`) | Missing stage sum → Stage 0 clip 0.8333 | Sum-and-split + gather (8.88e-16); exact 0.500 clip |
-| 05 | Data Split (FSDP / HSDP) | Full-copy 112 GB crash; 64-split 840.0 ms wait | 8×8 box-first 14.0 GB & 116.67 ms (7.2x faster) |
+| 05 | Data Split (FSDP / Box-First) | Full-copy 112 GB crash; 64-split 840.0 ms wait | 8×8 box-first 14.0 GB & 116.67 ms (7.2x faster) |
 | 06 | Staged Layers (`feedback`) | Wait-first / alternating 27.27% idle | Split-backward V: 4 saved & 4.0% idle (25 slots) |
 | 07 | Width Split (TP) | TP=16 cross-box: 1.2583 ms/layer (19.29x) | TP=8 inside-box: 0.0652 ms/layer, 0.0 matmul err |
 | 08 | Doc Split (CP) | Contiguous causal [1,2,3,4]: 4.0x skew | LiquidCP: 1.0x balance, 100% active (err 3.33e-16) |
 | 09 | 5-Axis Grid (DeviceMesh) | Uneven seq / mismatched sparse-dense | Exact dense-to-sparse chip product match; seq_len % 16 == 0 |
-| 10 | Specialists (Aux-Free MoE) | No-bias 4.0x skew & 0-word unused experts | Out-of-graph bias → 1.688x skew, min 19 words |
+| 10 | Specialists (Aux-Free Routing) | No-bias 4.0x skew & 0-word unused experts | Out-of-graph bias → 1.688x skew, min 19 words |
 | 11 | Shipping (EP AllToAll) | 35-word straggler (+9.38%), 54.84% pad rows | EP+ETP grid bounds skew & multiple-of-8 padding |
 | 12 | Loop & Async Saves (DCP) | Sync disk saves stall cluster 7.5% | WSD + Async DCP cuts stall to 0.13% (0.0 grad diff) |
 
@@ -372,11 +372,11 @@ Five product wedges built on physical limits, paired with where proxy traps and 
 
 **Trap & Moat:** Chasing 100% math busy time can hurt user reply latency; clouds bundle basic placement tools.
 
-### 3. Compiler & Kernel Automation (Adaptive Tiles)
+### 3. Compiler & Chip-Routine Automation (Adaptive Tiles)
 
-**Opportunity:** Automated code generators fusing memory reads into fast on-chip workspace (`SRAM`) for variable shapes.
+**Opportunity:** Automated code generators fusing memory reads into fast on-chip workspace for variable shapes.
 
-**Trap & Moat:** Fixed-shape kernels break on sparse routing; chip vendors ship free standard kernel libraries.
+**Trap & Moat:** Fixed-shape chip routines break on sparse routing; chip vendors ship free standard routine libraries.
 
 ### 4. Fault-Tolerance & Async Saves (0.13% Stall)
 

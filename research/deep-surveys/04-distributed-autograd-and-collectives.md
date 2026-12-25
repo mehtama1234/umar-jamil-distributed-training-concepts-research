@@ -16,11 +16,11 @@ In `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py` (lines 
    - `ParallelDims.build_mesh()` reshapes the flat list of all graphics chips (**GPUs**) into synchronized multi-dimensional coordinate views:
      - `dataloading_mesh`: `("pp", "batch", "cp", "tp")` — tells GPUs which slice of training text to load.
      - `dense_mesh`: `("pp", "dp_replicate", "fsdp", "tp")` where `fsdp = dp_shard * cp` — tells dense layers how to split weights and data.
-     - `sparse_mesh`: `("pp", "dp_replicate", "efsdp", "ep", "etp")` where `dp_shard * cp * tp = efsdp * ep * etp` — lets specialist layers borrow GPUs from context and tensor groups.
+     - `sparse_mesh`: `("pp", "dp_replicate", "efsdp", "ep", "etp")` where `dp_shard * cp * tp = efsdp * ep * etp` — lets specialist layers borrow GPUs from context and multi-axis table groups.
    - Any axis of size `1` uses a no-op `"fake"` group (`_mesh_exist`, lines 58–80), except `fsdp` (kept real for mixed-precision rules) and `efsdp` (kept real whenever `ep > 1`).
 2. **Collectives, Seeds, Timeouts, and Gradient Clipping (`utils.py`):**
    - **Ring Collective Equivalence:** Splitting `AllReduce` into `ReduceScatter` + `AllGather` moves `150.0 MB/rank` across 4 ranks and matches single-chip gradients to `8.88e-16` error.
-   - `_dist_reduce` (`lines 26–49`): Uses PyTorch functional collectives (`funcol.all_reduce`) for `MAX`, `SUM`, or `AVG` across a GPU group after converting sharded tensors via `.full_tensor()`.
+   - `_dist_reduce` (`lines 26–49`): Uses PyTorch functional collectives (`funcol.all_reduce`) for `MAX`, `SUM`, or `AVG` across a GPU group after converting sharded multi-axis tables via `.full_tensor()`.
    - `set_determinism` (`lines 82–146`): Broadcasts GPU 0's random seed and adds an offset along `distinct_seed_mesh_dims` (default `["pp"]`) so GPUs running the same layer share dropout patterns while different pipeline stages stay independent.
    - `set_pg_timeouts` (`lines 211–232`): Runs `torch.distributed.barrier(...)` and `device_module.synchronize()` *before* tightening network timeouts, so fast GPUs do not time out while slower GPUs are still starting up.
    - `clip_grad_norm_` (`lines 236–375`): Computes local gradient norms on sharded weights (`DTensor` / `_NormPartial`), converts them to full numbers, and explicitly runs `dist.all_reduce` across `pp_mesh`, separating expert weights (`ep_params`) from non-expert weights (`non_ep_params`) so stages without experts do not double-count or miss terms.
@@ -39,7 +39,6 @@ In `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py` (lines 
 Run a 2-stage pipeline where Stage 0 has local gradient norm `3.0` and Stage 1 has local gradient norm `4.0` (global norm `5.0`, max allowed norm `2.5`, true global clip factor `0.5`). Remove the cross-pipeline `all_reduce` in `clip_grad_norm_`. Stage 0 will scale by `2.5 / 3.0 = 0.8333` and Stage 1 by `2.5 / 4.0 = 0.625` (a `0.3333` mismatch), proving that omitting the missing cross-stage information breaks mathematical equivalence.
 
 ## Verified Local Sources for Distributed Autograd and Collectives
-- **Slug:** `04-distributed-autograd-and-collectives` | **Fundamental Limit:** `information`
 - `raw-material/torchfeather/torchfeather/distributed/utils.py` (SHA-256: `2452f3afdec161e1d5b2520c5c94ba774a407033f357e64e693cfb2b1164ab65`)
 - `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py` (lines 11–269: `ParallelDims`, `build_mesh`, `unflatten_mesh`)
-- **Cross-Course Links:** CMU 10-714 (Deep Learning Systems) (`reverse-mode-autodiff-cost`), Stanford CS149 (Parallel Computing) (`communication-to-computation-surface-volume`)
+- **Cross-Course Links:** CMU 10-714 (Deep Learning Systems) , Stanford CS149 (Parallel Computing)

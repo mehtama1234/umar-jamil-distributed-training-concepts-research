@@ -10,19 +10,19 @@ A **language model** is a stack of giant tables of learned numbers that turn inp
 
 Every technical term in this paper traces back to five physical constraints:
 - **Graphics Chips (GPUs) Multiply Whole Tables at Once:** Each chip packs thousands of math units that process entire tables in parallel.
-- **Fast On-Chip Workspace vs. Big Main Memory:** Math units read from a tiny, ultra-fast workspace (tens of megabytes, `SRAM`) fed by slower main chip memory (`80 GB` `HBM` at `3.35 TB/s`).
+- **Fast On-Chip Workspace vs. Big Main Memory:** Math units read from a tiny, ultra-fast workspace (tens of megabytes) fed by slower main chip memory (`80 GB` at `3.35 TB/s`).
 - **Intra-Box Wires Are 18x Faster Than Cross-Box Cables:** Eight chips inside one server box talk over `900 GB/s` wires (`NVLink`), while cross-box cables (`InfiniBand`) run at `50 GB/s`.
 - **Splitting Work Across 64 Chips (8 Boxes of 8):** When one chip runs out of `80 GB` memory or takes too long alone, we split data rows, weight tables, layer stages, or long documents across `64` chips.
 - **Trading Messages After Local Math:** Chips exchange partial results via `sum-and-share`, `sum-and-split`, `gather-pieces`, or `direct-swap`—and every cross-box message adds wait time.
 
 ## 1. One-Word Decode Stalls on Memory Wires (0.999 Steps/Byte) While Batching Reaches 1213.89 waiting_or_movement
 
-Before splitting a model across chips, we must see why one chip runs fast during batched training yet sits mostly idle when writing one word at a time. A chip can multiply and add numbers only after it copies weight tables from its large, slower main chip memory (`HBM`) into its tiny, fast on-chip workspace (`SRAM`).
+Before splitting a model across chips, we must see why one chip runs fast during batched training yet sits mostly idle when writing one word at a time. A chip can multiply and add numbers only after it copies weight tables from its large, slower main chip memory into its tiny, fast on-chip workspace.
 
 We measure **math steps per byte moved** (called *Arithmetic Intensity*, written as floating-point operations per byte or `FLOP/byte`). On an NVIDIA H100 chip, math speed equals memory wire speed at `295.22` math steps per byte (the balance point). Below this mark, math units wait on memory wires. Above it, math units stay busy. In `lab01` (`12.40B` math steps per word at 4K words: `9.0B` table multiplies + `3.40B` word-matching attention), writing one word at a time (`M = 1` decode) hits only `0.999` math steps per byte because each copied weight is used once. Training at `M = 4096` words grouped together reuses each weight 4,096 times and reaches `1213.89` math steps per byte (`FLOP/byte`).
 
 H100 Balance Point: Batch Reuse vs. Waiting on Memory Wires
-- 1 **One-Word Decode Wait (0.999 steps/B):** At `M=1`, each copied weight is used once and dropped, so math units wait on main chip memory (`HBM`) wires.
+- 1 **One-Word Decode Wait (0.999 steps/B):** At `M=1`, each copied weight is used once and dropped, so math units wait on main chip memory wires.
 - 2 **Still Wire-Bound (31.42 steps/B):** Grouping 32 decode words stays 9.4x below the `295.22` H100 balance point.
 - 3 **Math Units Busy (1213.89 steps/B):** Training at `M=4096` reuses each weight enough times to outpace memory wire time by 4.1x.
 
@@ -34,7 +34,7 @@ Dividing all turn speeds by 4 blurs nearby word order. Selective angle scaling�
 
 ## 3. Compressed Past Lists Cut Decode 56.89x—and Break Training Without Summary Sharing waiting_or_movement
 
-To look back at earlier words, a model builds three short lists for each word: a **Query** (`Q`, what the current word asks for), a **Key** (`K`, the label each earlier word offers), and a **Value** (`V`, the information copied from matching earlier words). Saving full per-head `K` and `V` lists (the saved past-word notes, or **KV cache**) takes `32,768` numbers per word (`128` heads × `128` width × `2` for `K` and `V`) at DeepSeek-V3 size, forcing math units to wait on main chip memory (`HBM`) reads. Compressing those lists—called **Multi-Head Latent Attention (MLA)** (`lab03`)—shrinks each word into one shared summary (`512` numbers) plus a separate position slice (`64` numbers), totaling `576` numbers per word—a **56.89x** reduction in saved memory.
+To look back at earlier words, a model builds three short lists for each word: a **Query** (`Q`, what the current word asks for), a **Key** (`K`, the label each earlier word offers), and a **Value** (`V`, the information copied from matching earlier words). Saving full per-head `K` and `V` lists (saved past-word notes) takes `32,768` numbers per word (`128` heads × `128` width × `2` for `K` and `V`) at DeepSeek-V3 size, forcing math units to wait on main chip memory reads. Compressing those lists—called **Multi-Head Latent Attention (MLA)** (`lab03`)—shrinks each word into one shared summary (`512` numbers) plus a separate position slice (`64` numbers), totaling `576` numbers per word—a **56.89x** reduction in saved memory.
 
 During decode, matrix multiplication order lets us **merge** key expansion table `W_UK` into `W_Q` and value expansion table `W_UV` into `W_O` (exact to `3.33e-16` error), so the chip reads only the 576-wide summary. **However**, using merged MLA in training creates a memory trap: the backward pass must save attention inputs in width `512` instead of head width `128`, making saved training inputs **4.0x** wider (a `20–34%` or `9.2 GB` peak memory jump). **Laga** (`arXiv:2607.17644v1`) solves this by sharing the small summary across chips (`1.98x` less data sent) and expanding to `128` locally.
 
@@ -49,16 +49,16 @@ During training, the **forward pass** runs words through layers to make a guess 
 
 Global checks cannot run on one chip alone. Measuring the total size of all weight nudges across the model (**gradient norm**) and scaling them down if too big (`clip_grad_norm_`, so one spiky batch cannot throw weights off course) must sum across staged layer groups (`pp_mesh`). Skipping the `pp_mesh` sum leaves Stage 0 scaling updates by `0.8333` and Stage 1 by `0.625` instead of the true global scale of `0.500` (`global_pp_grad_norm = 5.0`)—a `0.3333` mismatch that silently diverges weights across stages.
 
-## 5. Box-First Weight Splitting (HSDP) Cuts Cable Wait 7.20x Over 64-Way Splitting waiting_or_movement
+## 5. Box-First Weight Splitting Cuts Cable Wait 7.20x Over 64-Way Splitting waiting_or_movement
 
 Full-copy data splitting—called **Distributed Data Parallel (DDP)**—stores a complete copy of weights, nudges, and optimizer history (`16 * weight_count` bytes) on every chip: `112.0 GB` in our 7-billion-weight test (`lab05`), crashing `80 GB` chips. **64-way split-and-borrow**—called **Fully Sharded Data Parallel (FSDP)**—splits weights, nudges, and optimizer history down to `1.75 GB/chip`, borrowing missing weights before each layer and returning summed nudge slices right after. Across 8 server boxes, pure 64-way FSDP sends per-layer weight swaps over slower cross-box cables (`InfiniBand`), costing `840.0 ms` of waiting per step.
 
-**8×8 box-first splitting**—called **Hybrid Sharded Data Parallel (HSDP)**—keeps split-and-borrow inside fast 8-chip boxes (intra-box `NVLink` wires, `14.0 GB/chip` static state) and syncs nudges across boxes once per step, cutting wait time to `116.67 ms`—a **7.20x speedup**. When staged layer splitting is active, keeping weights until backward (`reshard_after_forward = False`) avoids extra slice gathers (`14.0 GB` vs. `56.0 GB`).
+**8×8 box-first splitting** keeps split-and-borrow inside fast 8-chip boxes (intra-box `NVLink` wires, `14.0 GB/chip` static state) and syncs nudges across boxes once per step, cutting wait time to `116.67 ms`—a **7.20x speedup**. When staged layer splitting is active, keeping weights until backward (`reshard_after_forward = False`) avoids extra slice gathers (`14.0 GB` vs. `56.0 GB`).
 
 Full-Copy Overflow vs. 64-Way Split-and-Borrow Wait vs. 8×8 Box-First (7.20x Faster)
 - 1 **Full-Copy (DDP) Exceeds Chip Memory:** `112.0 GB` of saved state overflows `80 GB` chips before step 1 starts.
 - 2 **Pure 64-Way FSDP Waits on Slow Cables:** Memory drops to `1.75 GB`, but per-layer weight swaps over cross-box cables cost `840.0 ms`.
-- 3 **8×8 HSDP Uses Fast Box Wires (7.20x Faster):** Keeping split-and-borrow inside 8-chip boxes (`14.0 GB`) cuts wait time to `116.67 ms`.
+- 3 **8×8 Box-First Uses Fast Box Wires (7.20x Faster):** Keeping split-and-borrow inside 8-chip boxes (`14.0 GB`) cuts wait time to `116.67 ms`.
 
 ## 6. Splitting Backward Error Signals from Weight Nudges Cuts Pipeline Idle Time to 4.0% feedback_or_delay
 
@@ -77,7 +77,7 @@ Stage Idle Time (%) & Peak Saved Inputs (P=4 Stages, M=8 Slices)
 
 ## 7. Layer-Width Splitting Stalls 19.29x Across Boxes—Keep It Inside Fast 8-Chip Boxes waiting_or_movement
 
-**Layer-width splitting**—called **Tensor Parallelism (TP)**—splits single weight tables across chips by pairing a column-split first table (`Shard(0)`) with a row-split second table (`Shard(1)`), tracked automatically by a split-table wrapper (`DTensor`). Element-by-element steps run locally with zero cable traffic, matching single-chip math to `0.0` error (`2.22e-16` across the TP block, `lab07`). **Sequence-slice splitting (Sequence Parallelism)** (`Shard(1)` on `RMSNorm` normalization and skip-add steps) splits words across `TP` chips between matrix multiplies, cutting norm memory by `TP` count with identical bytes sent.
+**Layer-width splitting** (`TP`) splits single weight tables across chips by pairing a column-split first table (`Shard(0)`) with a row-split second table (`Shard(1)`), tracked automatically by a split-table wrapper (`DTensor`). Element-by-element steps run locally with zero cable traffic, matching single-chip math to `0.0` error (`2.22e-16` across the TP block, `lab07`). **Sequence-slice splitting (Sequence Parallelism)** (`Shard(1)` on `RMSNorm` normalization and skip-add steps) splits words across `TP` chips between matrix multiplies, cutting norm memory by `TP` count with identical bytes sent.
 
 Because layer-width syncs block every layer's critical path, TP is locked inside fast intra-box `NVLink` wires: stretching from `TP = 8` on intra-box `NVLink` (`0.0652 ms/layer`) to `TP = 16` across cross-box `InfiniBand` cables (`1.2583 ms/layer`) causes a **19.29x per-layer slowdown**.
 
@@ -98,11 +98,11 @@ Mapping 5-Axis Splits to Wire Speed & Divisibility Rules
 
 ## 10. Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Penalty Loss incentive_or_proxy_gap
 
-**Specialist routing**—called **Mixture of Experts (MoE)**—replaces one giant table with many smaller specialist tables (**experts**) and a **router** that picks only the top few highest-scoring experts (`torch.topk`) per word. Routers collapse onto popular experts because early leads give them more updates. Adding a load-balance penalty to the training error fixes skew, but creates an **incentive/proxy gap** whose nudges fight next-word accuracy. **DeepSeek-V3 Aux-Free Balancing** (`lab10`) adds an `expert_bias` nudge *only* inside `torch.topk` selection while taking blending weights from unshifted scores (`unshifted_gate_weight_preserved = true`). Updating `expert_bias` outside the error-nudging math via `sign(mean - count)` cuts max/mean skew from **4.0x** (`0.0` min words) to **1.688x** (`19.0` min words) with zero gradient interference.
+**Specialist routing** replaces one giant table with many smaller specialist tables (**experts**) and a **router** that picks only the top few highest-scoring experts (`torch.topk`) per word. Routers collapse onto popular experts because early leads give them more updates. Adding a load-balance penalty to the training error fixes skew, but creates an **incentive/proxy gap** whose nudges fight next-word accuracy. **DeepSeek-V3 Aux-Free Balancing** (`lab10`) adds an `expert_bias` nudge *only* inside `torch.topk` selection while taking blending weights from unshifted scores (`unshifted_gate_weight_preserved = true`). Updating `expert_bias` outside the error-nudging math via `sign(mean - count)` cuts max/mean skew from **4.0x** (`0.0` min words) to **1.688x** (`19.0` min words) with zero gradient interference.
 
 ## 11. Specialist Shipping Pays +9.38% Straggler Wait and +54.84% Multiple-of-8 Padding waiting_or_movement
 
-When specialist tables are split across chips—called **Expert Parallelism (EP)** (`lab11`)—a tiny count exchange precedes a variable-split **direct-swap** (`AllToAll` / `all_to_all_single_autograd`, where each chip ships words directly to the chip owning its chosen expert) so zero words drop. Even with `32` words sent per chip, routing skew leaves chips receiving `[31, 29, 35, 33]` words—forcing all chips to wait on chip 2's `35` words (**9.38% extra wait**). Meanwhile, **align-8** padding (adding blank zero-rows so each local expert's row count is a multiple of `8` for fast matrix hardware) expands chip 0 from `31` words to `48` matrix rows (**54.84% extra padded rows**). Oversized experts add 2D **Expert Tensor Parallelism (ETP)** splitting across `(ep, etp)`.
+When specialist tables are split across chips—called **Expert Parallelism (EP)** (`lab11`)—a tiny count exchange precedes a variable-split **direct-swap** (`AllToAll` / `all_to_all_single_autograd`, where each chip ships words directly to the chip owning its chosen expert) so zero words drop. Even with `32` words sent per chip, routing skew leaves chips receiving `[31, 29, 35, 33]` words—forcing all chips to wait on chip 2's `35` words (**9.38% extra wait**). Meanwhile, **align-8** padding (adding blank zero-rows so each local expert's row count is a multiple of `8` for fast matrix hardware) expands chip 0 from `31` words to `48` matrix rows (**54.84% extra padded rows**). Oversized experts add 2D **Expert Width Splitting (ETP)** splitting across `(ep, etp)`.
 
 Out-of-Graph Bias Nudge, Direct-Swap Shipping (AllToAll) & Align-8 Padding
 - 1 **Out-of-Graph Bias Nudge:** `expert_bias` steers `topk` choice without changing unshifted gate weights, cutting skew `4.0x → 1.688x`.
@@ -115,7 +115,7 @@ No-Penalty Skew Drop & Specialist Straggler / Align-8 Padding
 
 ## 12. Background Disk Saves Cut Checkpoint Stall 7.5% → 0.13% While Matching 1-Stage Math feedback_or_delay
 
-In `train.py` (`lab12`), four pieces keep multi-week ru **Global Valid Token Normalization** (dividing error by real word count, excluding blank filler padding, after the step with staged layers matches pre-backward single-stage division with `0.0` diff); **Mesh-Grouped AdamW** (the weight-nudging optimizer, separating FSDP and EP weights); the **Warmup-Stable-Decay (WSD)** step-size schedule (`0.5` at step 49, steady at `1.0` at step 500, decaying to `0.1` at step 999); and **Background Distributed Checkpointing (Async DCP)** (`dcp_async_save`, copying sharded weight and optimizer snapshots to CPU memory and writing to disk on a background CPU `gloo` thread with `keep_latest_k ≥ 2`), cutting checkpoint stall time from **7.5%** down to **0.13%**.
+In `train.py` (`lab12`), four pieces keep multi-week ru **Global Valid Word Normalization** (dividing error by real word count, excluding blank filler padding, after the step with staged layers matches pre-backward single-stage division with `0.0` diff); **Mesh-Grouped AdamW** (the weight-nudging optimizer, separating FSDP and EP weights); the **Warmup-Stable-Decay (WSD)** step-size schedule (`0.5` at step 49, steady at `1.0` at step 500, decaying to `0.1` at step 999); and **Background Distributed Checkpointing (Async DCP)** (`dcp_async_save`, copying sharded weight and optimizer snapshots to CPU memory and writing to disk on a background CPU `gloo` thread with `keep_latest_k ≥ 2`), cutting checkpoint stall time from **7.5%** down to **0.13%**.
 
 Warmup-Stable-Decay (WSD) Schedule & Background Save Stall Drop (7.5% → 0.13%)
 - 1 **WSD Plateau Flexibility:** Holding step size at `1.0` lets teams branch decay runs (`1.0 → 0.1`) without restarting training.
@@ -129,12 +129,12 @@ Warmup-Stable-Decay (WSD) Schedule & Background Save Stall Drop (7.5% → 0.13%)
 | 02 | **Word-Order Dials (RoPE & YaRN)** | `boundary_constraint` | 16K slow angle 0.0546 rad (< 0.5462); rel-pos err 2.26e-13 |
 | 03 | **Compressed Past Lists (MLA & Laga)** | `waiting_or_movement` | 56.89x saved-note cut (32768 → 576); 4.0x merged train width trap |
 | 04 | **Distributed Backward Sums** | `information` | Sum-and-split + gather err 8.88e-16; missing stage clip 0.3333 mismatch |
-| 05 | **Split-and-Borrow (FSDP & HSDP)** | `waiting_or_movement` | Full-copy 112 GB crash; 8×8 box-first 116.67 ms vs. 64-split 840 ms (7.20x) |
+| 05 | **Split-and-Borrow (FSDP & Box-First)** | `waiting_or_movement` | Full-copy 112 GB crash; 8×8 box-first 116.67 ms vs. 64-split 840 ms (7.20x) |
 | 06 | **Staged Layers (Zero-Bubble PP)** | `feedback_or_delay` | Wait-first/alternating 27.27% idle → Split-backward 4.0% (mem capped at 4) |
 | 07 | **Layer-Width Splitting (TP)** | `waiting_or_movement` | TP=8 in-box 0.0652 ms vs. TP=16 cross-box 1.2583 ms (19.29x slower) |
 | 08 | **Long-Doc Splitting (Ring & LiquidCP)** | `boundary_constraint` | Contiguous 4.0x skew (62.5% active) → LiquidCP 1.0x (100% active) |
 | 09 | **5-Axis Chip Grid (DeviceMesh)** | `boundary_constraint` | `world=64`, `seq_len % 16 == 0`, `dp*cp*tp == efsdp*ep*etp` |
-| 10 | **No-Penalty Specialists (Aux-Free MoE)** | `incentive_or_proxy_gap` | Skew 4.0x → 1.688x; min words 0.0 → 19.0; unshifted gate kept |
+| 10 | **No-Penalty Specialists (Aux-Free Routing)** | `incentive_or_proxy_gap` | Skew 4.0x → 1.688x; min words 0.0 → 19.0; unshifted gate kept |
 | 11 | **Specialist Shipping (EP & ETP)** | `waiting_or_movement` | Straggler 35 vs. 32 (9.38%); align-8 pad 31 → 48 rows (54.84%) |
 | 12 | **Step Schedule & Async Saves (WSD/DCP)** | `feedback_or_delay` | Sync save 7.5% → Async DCP 0.13%; staged/1-stage grad diff 0.0 |
 
@@ -146,7 +146,7 @@ As language models grow larger and run across tens of thousands of chips, the li
 
 Reading a prompt or training a large batch reuses every weight table hundreds of times, reaching `1,213.89` math steps per byte on an H100. Writing replies one word at a time (called **decode**) uses each copied weight only once, dropping to `0.999` math steps per byte.
 
-Over 2027–2030, chip math speed grows faster than chip memory-wire speed, while longer user conversations enlarge the saved past-word notes (`KV cache`). Chips spend most of their time waiting for bytes from main chip memory rather than multiplying numbers. Systems respond by compressing past-word notes (`56.89x` smaller with latent summaries), storing weights in fewer bits, and placing larger memory stacks closer to math units.
+Over 2027–2030, chip math speed grows faster than chip memory-wire speed, while longer user conversations enlarge the saved past-word notes. Chips spend most of their time waiting for bytes from main chip memory rather than multiplying numbers. Systems respond by compressing past-word notes (`56.89x` smaller with latent summaries), storing weights in fewer bits, and placing larger memory stacks closer to math units.
 
 ### 2. Slow Cross-Box Cables Force Dense Syncs Inside Each Box
 
@@ -182,11 +182,11 @@ Every physical bottleneck in distributed training and serving creates a concrete
 
 **Proxy Trap & Moat Erosion:** Chasing 100% chip math utilization can worsen time-to-first-word if cross-box note transfers stall. Cloud providers bundle basic placement tools, compressing standalone schedulers that lack deep network-fabric telemetry.
 
-### 3. Compiler & Kernel Automation (Adapts Tile Sizes to Sparse Rows)
+### 3. Compiler & Chip-Routine Automation (Adapts Tile Sizes to Sparse Rows)
 
-**Product:** Automated code generators that fuse memory reads, keep intermediate values inside fast on-chip workspace (`SRAM`), and adapt matrix tile sizes when specialist row counts or compressed widths change.
+**Product:** Automated code generators that fuse memory reads, keep intermediate values inside fast on-chip workspace, and adapt matrix tile sizes when specialist row counts or compressed widths change.
 
-**Proxy Trap & Moat Erosion:** Hand-tuning kernels for one fixed shape breaks on variable-length documents and sparse routing. Chip vendors ship free standard kernel libraries, eroding static kernel shops unless automation spans multiple chip architectures.
+**Proxy Trap & Moat Erosion:** Hand-tuning chip routines for one fixed shape breaks on variable-length documents and sparse routing. Chip vendors ship free standard routine libraries, eroding static routine shops unless automation spans multiple chip architectures.
 
 ### 4. Cluster Fault-Tolerance & Async Checkpointing (0.13% Stall)
 

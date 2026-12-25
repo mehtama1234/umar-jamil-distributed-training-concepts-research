@@ -14,11 +14,11 @@ Breaking attention into fine-grained region tasks restores **`1.0x`** balance (*
 
 In `raw-material/torchfeather/minimal_examples/ring_attention.py` and `raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md`:
 1. **Ring Rotation and Online Softmax (`ring_attention.py`, lines 38–121):**
-   - Splits `SEQUENCE_LENGTH = 8` (`BATCH_SIZE = 1`, `NUM_HEADS = 2`, `HEAD_DIM = 4`) across `EXPECTED_WORLD_SIZE = 4` graphics chips (**GPUs**, `2` tokens per GPU).
+   - Splits `SEQUENCE_LENGTH = 8` (`BATCH_SIZE = 1`, `NUM_HEADS = 2`, `HEAD_DIM = 4`) across `EXPECTED_WORLD_SIZE = 4` graphics chips (**GPUs**, `2` word-pieces per GPU).
    - `rotate_tensors` (`lines 38–53`) uses `dist.batch_isend_irecv` to pass `(k, v)` around the ring.
    - `ring_attention` (`lines 67–121`) tracks `running_max`, `running_sum`, and `running_values`, rescaling old sums by `exp(running_max - new_max)` whenever a new block has a higher maximum score, and skips future blocks (`owner > rank`, `lines 89–112`).
 2. **Head-Split Ceiling vs. Task-Scheduled Attention (`context-parallelism-ring-ulysses-liquidcp.md`):**
-   - **DeepSpeed Ulysses** uses `AllToAll` to switch from sequence-split to head-split, but hits a hard `P <= n_kv` boundary (invalid at `P = 16, n_kv = 8` without duplicating heads).
+   - **DeepSpeed Ulysses** uses `AllToAll` to switch from sequence-split to head-split, but hits a hard `P <= n_kv` boundary (invalid at `P = 16, 8 head groups` without duplicating heads).
    - **LiquidCP** (`arXiv:2611.04401v1`) decouples attention into fine-grained region tasks (`MegaRing` for prefill/training, `MegaDCP` for critical-wave decode), achieving `1.0x` balance (`100%` utilization) even on variable-length packed documents (benchmark `arXiv:2510.17896v1`).
 
 ## Why Contiguous Ring Shards Stall Early Ranks While LiquidCP Balances Packed Sequences
@@ -26,16 +26,15 @@ In `raw-material/torchfeather/minimal_examples/ring_attention.py` and `raw-mater
 | Lens | Verified Finding |
 | :--- | :--- |
 | **Academia** | Online softmax rescaling makes chunked attention mathematically identical to full-matrix attention ($3.33 \times 10^{-16}$ error in our lab), while causal masking turns a contiguous $P$-GPU split into a $1 : 2 : \dots : P$ triangular workload skew. |
-| **Industrial Research Labs** | Striped / zig-zag token placement balances causal triangles for fixed-length batches, while **LiquidCP** (`arXiv:2611.04401v1`) decouples region tasks (`MegaRing` / `MegaDCP`) to balance variable-length packed documents. |
-| **Industry Production** | Grouped-Query Attention limits Ulysses to $P \le n_{kv}$ (often $\le 8$), forcing $>128\text{K}$ training runs to combine Ulysses inside a server with Ring or LiquidCP across servers. |
+| **Industrial Research Labs** | Striped / zig-zag word-piece placement balances causal triangles for fixed-length batches, while **LiquidCP** (`arXiv:2611.04401v1`) decouples region tasks (`MegaRing` / `MegaDCP`) to balance variable-length packed documents. |
+| **Industry Production** | Grouped-Query Attention limits Ulysses to $P \le n_{\text{groups}}$ (often $\le 8$), forcing $>128\text{K}$ training runs to combine Ulysses inside a server with Ring or LiquidCP across servers. |
 | **Gap Diagnosis** | Textbook Ring Attention assumes every ring hop overlaps equal compute with equal transfer. Under contiguous causal shards, Rank 0 finishes in $1$ unit of work while Rank $P-1$ does $P$ units, stalling early ranks at barriers. |
 
-## Disproof Test: Contiguous Causal Ring Must Underuse 37.5% of Slots and Ulysses Must Fail at P=16, n_kv=8
+## Disproof Test: Contiguous Causal Ring Must Underuse 37.5% of Slots and Ulysses Must Fail at P=16, 8 head groups
 
-Run 4-GPU causal Ring Attention on contiguous shards (`[1, 2, 3, 4]` active blocks per rank) versus balanced task placement (`LiquidCP` / zig-zag), and test Ulysses at $P = 16$ with $n_{kv} = 8$. If contiguous Ring Attention achieves $> 62.5\%$ active block utilization, or if Ulysses runs at $P = 16 > n_{kv} = 8$ without duplicating KV heads, the boundary explanation is falsified.
+Run 4-GPU causal Ring Attention on contiguous shards (`[1, 2, 3, 4]` active blocks per rank) versus balanced task placement (`LiquidCP` / zig-zag), and test Ulysses at $P = 16$ with $n_{\text{groups}} = 8$. If contiguous Ring Attention achieves $> 62.5\%$ active block utilization, or if Ulysses runs at $P = 16 > n_{\text{groups}} = 8$ without duplicating label-and-answer heads, the boundary explanation is falsified.
 
 ## Verified Local Sources for Long-Text Splitting
-- **Slug:** `08-context-parallelism-ring-attention-and-liquidcp` | **Fundamental Limit:** `boundary_constraint`
 - `raw-material/frontier-sources/context-parallelism-ring-ulysses-liquidcp.md`
 - `raw-material/torchfeather/minimal_examples/ring_attention.py`
-- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`gpu-arithmetic-intensity-and-flash-attention`), MIT 6.5940 (Efficient AI) (`long-context-attention-sinks-and-lserve`), Stanford CS149 (Parallel Computing) (`communication-to-computation-surface-volume`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) , MIT 6.5940 (Efficient AI) , Stanford CS149 (Parallel Computing)

@@ -9,7 +9,7 @@ Large training runs combine five ways of splitting work at once:
 4. **Long-text slices:** Chips split long documents along their word-piece length.
 5. **Layer-width slices:** Chips split individual matrix multiplies inside each layer.
 
-On top of those five, sparse specialist layers borrow chips so different chips hold different specialists. This hits a hard **`boundary_constraint`**: all splitting counts must multiply cleanly to the exact chip count (`64`), every sequence length and head count must divide evenly with zero ragged leftovers, and fast-talking splits must sit on the innermost fast intra-box wires while slower cross-box cables carry only light syncs. Breaking any divisibility rule crashes kernels immediately, and placing a per-layer sync on slow cross-box cables slows training by $5\times$ to $10\times$.
+On top of those five, sparse specialist layers borrow chips so different chips hold different specialists. This hits a hard **`boundary_constraint`**: all splitting counts must multiply cleanly to the exact chip count (`64`), every sequence length and head count must divide evenly with zero ragged leftovers, and fast-talking splits must sit on the innermost fast intra-box wires while slower cross-box cables carry only light syncs. Breaking any divisibility rule crashes chip routines immediately, and placing a per-layer sync on slow cross-box cables slows training by $5\times$ to $10\times$.
 
 ## How `ParallelDims` and `parallelize_deepseekv3` Enforce 5D DeviceMesh Rules
 
@@ -22,10 +22,10 @@ In `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py` and `pa
    - `etp == 1, ep == 16` gives `efsdp_degree = 1`.
 
 `ParallelDims.build_mesh()` reshapes the flat GPU list into synchronized `DeviceMesh` views (`dataloading_mesh`, `loss_mesh`, `dense_mesh`, `sparse_mesh`) and `parallelize_deepseekv3` applies splits in strict order:
-1. Tensor + Sequence Parallelism (**TP**/**SP**) on `tp_mesh` (intra-node **NVLink** wires), keeping shared compressed projections (`wkv_a`, `wq_a`, `kv_norm`, `q_norm`) unsplit (`NoParallel(use_local_output=False)`).
+1. Width + Sequence Parallelism (**TP**/**SP**) on `tp_mesh` (intra-node **NVLink** wires), keeping shared compressed projections (`wkv_a`, `wq_a`, `kv_norm`, `q_norm`) unsplit (`NoParallel(use_local_output=False)`).
 2. Expert Parallelism (**EP**/**ETP**, plus `ReordererSequenceParallel` on `tp_mesh` when `etp_enabled=False`).
-3. Activation Checkpointing and `torch.compile` per transformer block (`fullgraph=False` on **MoE** blocks).
-4. **FSDP** / **HSDP**: dense modules and `router`/`shared_experts` shard over `dp_mesh`; `GroupedExperts` shard over `dp_replicate_efsdp_mesh` (switching from `Shard(0)` to `Shard(1)` if `efsdp_degree > num_local_experts`), with `reshard_after_forward=False` when `pp_enabled=True`.
+3. Activation Checkpointing and `torch.compile` per language-model block (`fullgraph=False` on **specialist-routing** blocks).
+4. **FSDP** / **box-first splitting**: dense modules and `router`/`shared_experts` shard over `dp_mesh`; `GroupedExperts` shard over `dp_replicate_efsdp_mesh` (switching from `Shard(0)` to `Shard(1)` if `efsdp_degree > num_local_experts`), with `reshard_after_forward=False` when `pp_enabled=True`.
 
 ## Why Describing Each Parallelism Axis in Isolation Hides Cross-Axis Constraints
 
@@ -41,8 +41,7 @@ In `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py` and `pa
 On a 64-GPU cluster (`pp=2, dp_replicate=2, dp_shard=2, cp=2, tp=4`), test (1) a sequence length not divisible by `tp * cp * 2 = 16` (such as `seq_len = 24`), and (2) both expert configurations (`etp=4, ep=2 -> efsdp=2` and `etp=1, ep=16 -> efsdp=1`). If `seq_len = 24` passes without failing the divisibility boundary, or if `efsdp * ep * etp` fails to equal `dp_shard * cp * tp = 16`, the boundary explanation is falsified.
 
 ## Verified Local Sources for 5D Device Mesh Composition
-- **Slug:** `09-device-meshes-and-5d-parallelism-composition` | **Fundamental Limit:** `boundary_constraint`
 - `raw-material/torchfeather/torchfeather/distributed/parallel_dims.py`
 - `raw-material/torchfeather/torchfeather/model/parallelize.py`
 - `raw-material/torchfeather/torchfeather/distributed/model_parallel.py`
-- **Cross-Course Links:** Berkeley EE290 (Scalable AI) (`multi-dimensional-parallelism-and-communication`), Stanford CS336 (Language Modeling from Scratch) (`sharded-parallelism-and-distributed-scaling`)
+- **Cross-Course Links:** Berkeley EE290 (Large-Scale AI) , Stanford CS336 (Language Modeling from Scratch)

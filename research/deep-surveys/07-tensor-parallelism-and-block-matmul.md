@@ -10,7 +10,7 @@ Block matrix multiplication shows the exact rule:
 
 Pairing a column-split first table with a row-split second table solves both: the first multiply leaves outputs already split across chips with zero wire traffic, element-by-element steps run locally on each chip's own slices with zero wire traffic, and the second multiply produces partial sums that need **only one** group sum-and-split at the end. Splitting the word sequence across chips during normalization and residual adds removes duplicate memory using the exact same byte volume. However, because that single sync sits **directly on every layer's critical path**, stretching it across slower cross-box cables jumps per-layer wait time from **`0.0652 ms`** to **`1.2583 ms`**—a **`19.29x`** slowdown.
 
-## How Tensor Parallelism (TP) and Sequence Parallelism Implement Column-Row Pairing
+## How Layer-Width Splitting (TP) and Sequence Parallelism Implement Column-Row Pairing
 
 In `raw-material/torchfeather/minimal_examples/tp_swiglu.py`, `tp_attention.py`, and `block_matrix_multiply.py` (lines 6–45, $Q \in \mathbb{R}^{4\times 4}$ and $K \in \mathbb{R}^{4\times 8}$ split into $2\times 2$ tiles, $c_{ij} = q_{i0} k_{0j} + q_{i1} k_{1j}$, matching unsplit math to `0.0` error and `2.22e-16` across the full **TP** block):
 1. **SwiGLU Feed-Forward Block (`tp_swiglu.py`, lines 144–198):**
@@ -21,7 +21,7 @@ In `raw-material/torchfeather/minimal_examples/tp_swiglu.py`, `tp_attention.py`,
 2. **Multi-Head Attention Block (`tp_attention.py`, lines 186–257):**
    - `q_weight`, `k_weight`, and `v_weight` are split along output rows (`Shard(0)`), turning `NUM_HEADS=4` into `2` heads per GPU.
    - Each GPU runs causal attention (`F.scaled_dot_product_attention(..., is_causal=True)`) independently on its `2` local heads.
-   - `output_weight` is split along input columns (`Shard(1)`), producing partial sums that `ReduceScatter` back to sequence-sliced tensors before the residual add.
+   - `output_weight` is split along input columns (`Shard(1)`), producing partial sums that `ReduceScatter` back to sequence-sliced multi-axis tables before the residual add.
 
 ## Why Intra-Box Wires Bound Layer-Width Splitting
 
@@ -37,8 +37,7 @@ In `raw-material/torchfeather/minimal_examples/tp_swiglu.py`, `tp_attention.py`,
 Compare an 8-GPU NVLink TP layer against a 16-GPU InfiniBand TP layer using identical per-layer message sizes, and verify block-wise output against a single-GPU unsplit multiply. If the split multiply differs from the single-GPU multiply beyond floating-point rounding ($2.22 \times 10^{-16}$), or if moving TP across a $19\times$ slower inter-node wire does not slow per-layer communication proportionally, the explanation is falsified.
 
 ## Verified Local Sources for Layer-Width Splitting
-- **Slug:** `07-tensor-parallelism-and-block-matmul` | **Fundamental Limit:** `waiting_or_movement`
 - `raw-material/torchfeather/minimal_examples/tp_attention.py`
 - `raw-material/torchfeather/minimal_examples/tp_swiglu.py`
 - `raw-material/torchfeather/minimal_examples/block_matrix_multiply.py`
-- **Cross-Course Links:** CMU 10-714 (Deep Learning Systems) (`cache-tiled-matrix-multiplication`), Stanford CS149 (Parallel Computing) (`communication-to-computation-surface-volume`)
+- **Cross-Course Links:** CMU 10-714 (Deep Learning Systems) , Stanford CS149 (Parallel Computing)

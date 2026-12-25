@@ -26,7 +26,7 @@ In `raw-material/torchfeather/minimal_examples/pp_gpipe.py` and `raw-material/to
 | :--- | :--- |
 | **Academia** | Sequential stage dependencies enforce a $(P-1)/(M+P-1)$ idle floor (Amdahl's Law on the critical path) unless backward math is split into critical-path $B$ and deferrable $W$. |
 | **Industrial Research Labs** | Zero Bubble (`arXiv:2401.10241`) drives pipeline bubbles near zero by packing $W$ into idle slots without using stale weights. Controllable-memory V-schedules (`arXiv:2405.15362`: `V-Half`, `V-Min`, `V-ZB`) pair symmetric stages per GPU (`style == "v"`) to keep peak memory at or below 1F1B. |
-| **Industry Production** | Teams place pipeline stages across slower inter-node cables because only small activation tensors cross between stages, set `reshard_after_forward=False` in FSDP so GPUs do not re-fetch weights per micro-batch, and balance embedding/output layers (`input_weight`, `output_weight`). |
+| **Industry Production** | Teams place pipeline stages across slower inter-node cables because only small activation multi-axis tables cross between stages, set `reshard_after_forward=False` in FSDP so GPUs do not re-fetch weights per micro-batch, and balance embedding/output layers (`input_weight`, `output_weight`). |
 | **Gap Diagnosis** | Textbook GPipe and 1F1B diagrams assume every stage takes identical time and weight fetching is free. In real clusters, uneven first/last layers, FSDP resharding, and cross-stage norm checks reopen idle bubbles unless stages are balanced and $B$/$W$ are scheduled explicitly. |
 
 ## Disproof Test: Split-Backward V-Scheduling Must Cut Bubbles Below 27.27% Without Exceeding 4 Saved Slices
@@ -34,8 +34,7 @@ In `raw-material/torchfeather/minimal_examples/pp_gpipe.py` and `raw-material/to
 Run a 4-stage pipeline with 8 micro-batches under 1F1B and under `ScheduleZBVZeroBubble` (with equal forward, $B$, and $W$ slot durations). Measure total step slots, bubble ratio, and peak stored micro-batch activations. If `ScheduleZBVZeroBubble` does not reduce the bubble ratio below $(P-1)/(M+P-1)$ (`27.27%`) while keeping peak activation storage $\le P$ (`4` micro-batches), the $B$/$W$ dependency-splitting explanation is falsified.
 
 ## Verified Local Sources for Staged Layer Splitting
-- **Slug:** `06-pipeline-parallelism-gpipe-1f1b-zero-bubble` | **Fundamental Limit:** `feedback_or_delay`
 - `raw-material/frontier-sources/zero-bubble-and-controllable-memory-pp.md`
 - `raw-material/torchfeather/minimal_examples/pp_gpipe.py`
 - `raw-material/torchfeather/torchfeather/distributed/pipeline_parallel.py`
-- **Cross-Course Links:** Berkeley EE290 (Scalable AI) (`multi-dimensional-parallelism-and-communication`), Stanford CS336 (Language Modeling from Scratch) (`sharded-parallelism-and-distributed-scaling`), Stanford CS149 (Parallel Computing) (`amdahls-law-serial-bottleneck`, `latency-hiding-hardware-multithreading`)
+- **Cross-Course Links:** Berkeley EE290 (Large-Scale AI) , Stanford CS336 (Language Modeling from Scratch) , Stanford CS149 (Parallel Computing) (`amdahls-law-serial-bottleneck`, `latency-hiding-hardware-multithreading`)

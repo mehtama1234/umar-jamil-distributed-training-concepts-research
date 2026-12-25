@@ -2,7 +2,7 @@
 
 **Why does generating one reply word at a time leave 99% of a fast chip's math units sitting idle—while training on large word batches keeps those exact same math units busy?**
 
-A language model reads and writes text one small word-piece (token) at a time. Inside the computer chip, the model stores millions or billions of adjustable numbers called **weights**. To predict the next word-piece, the chip multiplies grids of input numbers by grids of stored weights.
+A language model reads and writes text one small word-piece (word-piece) at a time. Inside the computer chip, the model stores millions or billions of adjustable numbers called **weights**. To predict the next word-piece, the chip multiplies grids of input numbers by grids of stored weights.
 
 A modern graphics chip has two very different parts:
 1. **A large main memory bank** that holds all the weights and intermediate results, but delivers numbers across a narrow wire.
@@ -12,7 +12,7 @@ Every single weight must travel from main memory into the math circuits before a
 
 ## Measuring Math Reuse per Copied Byte Against the Hardware Balance Point
 
-We measure the balance between math work and data travel using **arithmetic intensity**—the number of multiply-and-add operations (**FLOPs**) divided by the bytes moved from main memory (**HBM**) into the tiny on-chip workspace (**SRAM**):
+We measure the balance between math work and data travel using **arithmetic intensity**—the number of multiply-and-add operations (**FLOPs**) divided by the bytes moved from main memory (**main chip memory**) into the tiny on-chip workspace (**fast on-chip workspace**):
 $$\text{Arithmetic Intensity} = \frac{\text{Total Multiply-and-Add Operations}}{\text{Total Bytes Moved From Main Memory}}.$$
 
 Suppose the chip multiplies two number grids of sizes $(M \times K)$ and $(K \times N)$, where each number takes 2 bytes of storage (16-bit BF16). The chip performs $2MNK$ multiply-and-add operations while moving $2(MK + KN + MN)$ bytes:
@@ -25,17 +25,17 @@ Notice what happens as $M$ (the number of word-pieces processed together) change
 ## How `model_args.py` and `model.py` Count Active Weights and Attention Operations
 
 In `raw-material/torchfeather/torchfeather/model/model_args.py`, `DeepSeekV3ModelArgs` sets the exact size of the reference model:
-- Vector width per token (`dim`): `2048`
+- Vector width per word-piece (`dim`): `2048`
 - Dense feed-forward hidden width (`inter_dim`): `10944`
 - Sparse specialist hidden width per expert (`moe_inter_dim`): `1408`
-- Total layers (`n_layers`): `27`, where layer `0` (`n_dense_layers = 1`) is a dense layer (`FeedForward(dim, inter_dim)` in `model.py`, lines 325–366) and layers `1`–`26` are sparse Mixture-of-Experts (**MoE**) layers (`MoE(moe_args, dim, moe_inter_dim)`), each wrapped with pre-step scaling (`RMSNorm`) and skip connections.
-- Number of attention heads (`n_heads`): `16`, vocabulary size (`vocab_size`): `102400`, maximum text length (`max_seq_len`): `4096 * 4` (`16,384` tokens).
+- Total layers (`n_layers`): `27`, where layer `0` (`n_dense_layers = 1`) is a dense layer (`FeedForward(dim, inter_dim)` in `model.py`, lines 325–366) and layers `1`–`26` are sparse specialist-routing layers (`specialist-routing(moe_args, dim, moe_inter_dim)`), each wrapped with pre-step scaling (`RMSNorm`) and skip connections.
+- Number of attention heads (`n_heads`): `16`, vocabulary size (`vocab_size`): `102400`, maximum text length (`max_seq_len`): `4096 * 4` (`16,384` word-pieces).
 - Compressed attention dimensions: `kv_lora_rank = 512`, `qk_nope_head_dim = 128`, `qk_rope_head_dim = 64`, `v_head_dim = 128`.
 
 In `DeepSeekV3ModelArgs.get_nparams_and_flops(self, model, seq_len)` (`model_args.py`, lines 39–81):
-1. **Counting only active weights:** Weights are grouped into lookup-table embeddings (`nparams_embedding`), dense layer weights (`nparams_dense`), router weights (`nparams_moe_router`), always-on shared expert weights (`nparams_shared_experts`), and routed expert weights (`nparams_experts`). Because each token only uses `top_k` out of `num_experts` routed experts, the active sparse count is:
+1. **Counting only active weights:** Weights are grouped into lookup-table embeddings (`nparams_embedding`), dense layer weights (`nparams_dense`), router weights (`nparams_moe_router`), always-on shared expert weights (`nparams_shared_experts`), and routed expert weights (`nparams_experts`). Because each word-piece only uses `top_k` out of `num_experts` routed experts, the active sparse count is:
    `nparams_sparse_active = nparams_moe_router + nparams_shared_experts + nparams_experts * top_k // num_experts`.
-2. **Counting math operations per token (`model_args.py`, lines 76–79):**
+2. **Counting math operations per word-piece (`model_args.py`, lines 76–79):**
    ```python
    head_dims = self.qk_nope_head_dim + self.qk_rope_head_dim + self.v_head_dim
    num_flops_per_token = (
@@ -43,24 +43,23 @@ In `DeepSeekV3ModelArgs.get_nparams_and_flops(self, model, seq_len)` (`model_arg
        + 6 * n_layers * n_heads * head_dims * seq_len
    )
    ```
-   - The first term (`6 * N_active`) counts 2 operations per active weight during the forward prediction step and 4 operations per active weight during the backward learning step (`9.0B` linear operations per token), excluding simple table lookups (`nparams_embedding`).
-   - The second term (`6 * n_layers * n_heads * head_dims * seq_len`) counts the operations needed to compare every token against all `seq_len` tokens (`3.40B` attention operations at 4K tokens, `12.40B` total per token).
+   - The first term (`6 * N_active`) counts 2 operations per active weight during the forward prediction step and 4 operations per active weight during the backward learning step (`9.0B` linear operations per word-piece), excluding simple table lookups (`nparams_embedding`).
+   - The second term (`6 * n_layers * n_heads * head_dims * seq_len`) counts the operations needed to compare every word-piece against all `seq_len` word-pieces (`3.40B` attention operations at 4K word-pieces, `12.40B` total per word-piece).
 
 ## Where Theory, Labs, and Production Diverge on Operation Counts vs. Data Movement
 
 | Lens | Verified Finding |
 | :--- | :--- |
-| **Academia** | Standard scaling laws estimate training work as $C \approx 6ND$ (6 operations per weight per token), while the hardware **Roofline model** caps real speed at $\min(\text{Peak Math Speed},\; \text{Arithmetic Intensity} \times \text{Memory Wire Speed})$. |
-| **Industrial Research Labs** | Sparse MoE models (such as DeepSeek-V3) separate total stored weights from active weights used per token (`nparams_dense + nparams_sparse_active`). This keeps per-token math tied only to active weights, while attention math still grows linearly per token with `seq_len`. |
-| **Industry Production** | Reading a long prompt at once puts large token batches on the chip and sits above the H100 ridge point ($295.22$ FLOP/byte), so math circuits stay busy. Generating one reply token at a time ($M = 1$) drops intensity to $0.999$ FLOP/byte, so speed is governed entirely by how fast bytes leave HBM. |
+| **Academia** | Standard scaling laws estimate training work as $C \approx 6ND$ (6 operations per weight per word-piece), while the hardware **Roofline model** caps real speed at $\min(\text{Peak Math Speed},\; \text{Arithmetic Intensity} \times \text{Memory Wire Speed})$. |
+| **Industrial Research Labs** | Sparse specialist-routing models (such as DeepSeek-V3) separate total stored weights from active weights used per word-piece (`nparams_dense + nparams_sparse_active`). This keeps per-word-piece math tied only to active weights, while attention math still grows linearly per word-piece with `seq_len`. |
+| **Industry Production** | Reading a long prompt at once puts large word-piece batches on the chip and sits above the H100 ridge point ($295.22$ FLOP/byte), so math circuits stay busy. Generating one reply word-piece at a time ($M = 1$) drops intensity to $0.999$ FLOP/byte, so speed is governed entirely by how fast bytes leave main chip memory. |
 | **Gap Diagnosis** | Counting only total math operations ($6ND$) predicts large-batch training time accurately, but fails badly for single-user reply generation and small-batch expert routing. In those regimes, the chip spends almost all its clock cycles waiting for bytes to cross the memory wire rather than doing math. |
 
 ## Disproof Test: Batching Decode Words Must Scale Speed Linearly Until the Balance Point
 
-Keep the total number of math operations per token fixed during single-token generation, and increase the number of parallel user requests $M$ from $1$ to $32$ (or shrink weight bytes per number without changing operations). If output tokens per second increases in direct proportion to $M$ (until reaching the $295.22$ FLOP/byte crossover) instead of staying flat, that proves the workload was limited by byte movement (`waiting_or_movement`), not by math-circuit speed.
+Keep the total number of math operations per word-piece fixed during single-word-piece generation, and increase the number of parallel user requests $M$ from $1$ to $32$ (or shrink weight bytes per number without changing operations). If output word-pieces per second increases in direct proportion to $M$ (until reaching the $295.22$ FLOP/byte crossover) instead of staying flat, that proves the workload was limited by byte movement (`waiting_or_movement`), not by math-circuit speed.
 
 ## Verified Local Sources for Model Size and Memory-Waiting Limits
-- **Slug:** `01-transformer-flops-and-arithmetic-intensity` | **Fundamental Limit:** `waiting_or_movement`
 - `raw-material/torchfeather/torchfeather/model/model_args.py` (SHA-256: `2d1267e4ca2c6a0b71c01cc22934e3447ea30ec8e8597cb029f687c6e6bc4dd2`)
 - `raw-material/torchfeather/torchfeather/model/model.py` (lines 325–454: `TransformerBlock`, `DeepSeekV3Model`)
-- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`gpu-arithmetic-intensity-and-flash-attention`), Berkeley EE290 (Scalable AI) (`roofline-io-and-kernel-tiling`), MIT 6.5940 (Efficient AI) (`roofline-io-aware-gpu-execution`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) , Berkeley EE290 (Large-Scale AI) , MIT 6.5940 (Efficient AI)

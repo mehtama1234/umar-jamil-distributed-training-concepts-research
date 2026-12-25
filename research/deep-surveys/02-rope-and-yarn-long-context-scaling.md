@@ -41,16 +41,15 @@ In `raw-material/torchfeather/torchfeather/model/rope.py` and `model_args.py` (l
 | :--- | :--- |
 | **Academia** | Rotating query and key vectors by $R_\theta^m$ and $R_\theta^n$ makes their dot product depend only on the relative distance $m - n$ ($R_\theta^{m-n}$). Pushing $m - n$ past $L_{\text{orig}}$ forces slow pairs into unseen angles, while compressing all pairs equally blurs small $m - n$ differences. |
 | **Industrial Research Labs** | YaRN partitions the 32 angle pairs using `beta_fast = 32` and `beta_slow = 1`: fast pairs stay at `1.0x` speed, slow pairs scale by `1 / 40 = 0.025x`, middle pairs ramp smoothly, and `mscale` restores score sharpness. |
-| **Industry Production** | Teams pretrain at shorter lengths (such as `4096`) to avoid paying quadratic attention costs early, then apply YaRN post-training extension to reach `16384`–`128K+` tokens while keeping the rotated slice small (`qk_rope_head_dim = 64`). |
-| **Gap Diagnosis** | Uniformly dividing all positions by $4$ keeps slow angles inside the trained range, but destroys the model's ability to tell adjacent tokens apart; unscaled RoPE keeps local precision, but fails past `original_seq_len` because slow angles cross their trained boundary. |
+| **Industry Production** | Teams pretrain at shorter lengths (such as `4096`) to avoid paying quadratic attention costs early, then apply YaRN post-training extension to reach `16384`–`128K+` word-pieces while keeping the rotated slice small (`qk_rope_head_dim = 64`). |
+| **Gap Diagnosis** | Uniformly dividing all positions by $4$ keeps slow angles inside the trained range, but destroys the model's ability to tell adjacent word-pieces apart; unscaled RoPE keeps local precision, but fails past `original_seq_len` because slow angles cross their trained boundary. |
 
 ## Disproof Test: Uniform Scaling Must Blur Local Word Copying While YaRN Preserves It
 
-Measure prediction error and exact-phrase retrieval at $4 \times L_{\text{orig}}$ (`16,384` tokens) after short fine-tuning under three setups: (a) unscaled RoPE, (b) uniform scaling on all pairs, and (c) YaRN (`beta_fast=32, beta_slow=1` plus `mscale`). If uniform scaling matches YaRN on local word-copying tasks, or if unscaled RoPE does not lose accuracy past `4096` tokens, then the frequency-band boundary explanation is wrong.
+Measure prediction error and exact-phrase retrieval at $4 \times L_{\text{orig}}$ (`16,384` word-pieces) after short short extra training under three setups: (a) unscaled RoPE, (b) uniform scaling on all pairs, and (c) YaRN (`beta_fast=32, beta_slow=1` plus `mscale`). If uniform scaling matches YaRN on local word-copying tasks, or if unscaled RoPE does not lose accuracy past `4096` word-pieces, then the frequency-band boundary explanation is wrong.
 
 ## Verified Local Sources for Long-Context Angle Scaling
-- **Slug:** `02-rope-and-yarn-long-context-scaling` | **Fundamental Limit:** `boundary_constraint`
 - `raw-material/torchfeather/torchfeather/model/rope.py` (SHA-256: `b75bf5846278a2442e4e4f46dcf427ebb927163daf1d102c635160307e84758a`)
 - `raw-material/torchfeather/torchfeather/model/model_args.py` (lines 31–37: `original_seq_len`, `rope_theta`, `rope_factor`, `beta_fast`, `beta_slow`, `mscale`)
 - `raw-material/torchfeather/torchfeather/model/model.py` (lines 51–53: `mscale` softmax temperature scaling)
-- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch) (`smol-architecture-rope-nope-and-stability`)
+- **Cross-Course Links:** Stanford CS336 (Language Modeling from Scratch)

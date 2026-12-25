@@ -10,11 +10,11 @@ Training a large language model runs continuously for weeks across thousands of 
 ## How `train.py`, `optimizer.py`, `lr_scheduler.py`, and `checkpoint.py` Keep Long Runs Exact and Crash-Safe
 
 In `raw-material/torchfeather/torchfeather/train.py`, `optimizer.py`, `lr_scheduler.py`, and `checkpoint.py`:
-1. **Exact Global Token Normalization (`train.py`):**
+1. **Exact Global Word-Piece Normalization (`train.py`):**
    - `train_step` loads `gradient_accumulation_steps` micro-batches *before* running `forward_backward_step`, counts `local_valid_tokens = (labels != IGNORE_INDEX).sum() // parallel_dims.cp`, and sums `global_valid_tokens` across `loss_mesh` (`dp_replicate * dp_shard * cp`).
    - When Pipeline Parallelism (**PP**) is **off**, it divides `loss_sum / global_valid_tokens` *before* `loss.backward()`. When **PP** is **on**, `pp_schedule.step(...)` runs on raw summed losses and divides `p.grad.div_(global_valid_tokens)` *afterward*—guaranteeing **`0.0`** gradient difference across all graphics chip (**GPU**) topologies.
 2. **Grid-Aware Optimizers and Warmup-Stable-Decay (`WSD`) (`optimizer.py`, `lr_scheduler.py`):**
-   - `OptimizersContainer` groups weights by `DTensor.device_mesh.mesh_dim_names` (`_group_params_by_mesh`) so fused AdamW kernels never batch **FSDP** weights together with **MoE** expert weights on a different GPU grid.
+   - `OptimizersContainer` groups weights by `DTensor.device_mesh.mesh_dim_names` (`_group_params_by_mesh`) so fused AdamW chip routines never batch **FSDP** weights together with **specialist-routing** expert weights on a different GPU grid.
    - `build_lr_schedulers` implements `linear_warmup_stable_decay`: linear ramp up from `0` to `1.0` during `warmup_steps` (`0.5` at step `49` of a `100`-step warmup), constant `1.0` during `stable_steps` (`1.0` at step `500`), and `linear`, `sqrt`, or `cosine` decay down to `min_lr_factor` (`0.1` at final step `999`).
 3. **Async Distributed Checkpointing (`DCP`) and Straggler Control (`checkpoint.py`, `train.py`):**
    - `CheckpointManager` uses `torch.distributed.checkpoint` (`dcp_save` / `dcp_async_save`) over a dedicated CPU `gloo` process group (`self.async_save_pg`). GPUs keep training while sharded `model`, `optimizer`, `dataloader`, `lr_scheduler`, and `train_state` (`step`, `ntokens_seen`) write to disk in the background.
@@ -25,8 +25,8 @@ In `raw-material/torchfeather/torchfeather/train.py`, `optimizer.py`, `lr_schedu
 
 | Lens | Verified Finding |
 | :--- | :--- |
-| **Academia** | Exact fault-tolerant replay requires saving model weights, optimizer moments, learning-rate state, and the data-reader cursor together so restarts neither skip nor double-read tokens (`mit-65840`). |
-| **Industrial Research Labs** | **WSD** schedules combined with distributed AdamW and exact global-token normalization let teams change cluster size or anneal runs from any stable checkpoint without restarting from step 0. |
+| **Academia** | Exact fault-tolerant replay requires saving model weights, optimizer moments, learning-rate state, and the data-reader cursor together so restarts neither skip nor double-read word-pieces (`mit-65840`). |
+| **Industrial Research Labs** | **WSD** schedules combined with distributed AdamW and exact global-word-piece normalization let teams change cluster size or anneal runs from any stable checkpoint without restarting from step 0. |
 | **Industry Production** | Synchronous terabyte saves stall entire clusters for minutes (`7.5%` overhead in our lab); async `dcp_async_save` over a CPU `gloo` group (`0.13%` overhead), synchronized Python GC, and `SIGALRM` shutdown watchdogs keep hardware busy and recovery bounded. |
 | **Gap Diagnosis** | Single-GPU training loops divide loss by batch size inside each step, use a fixed-horizon cosine schedule, and call `torch.save` on the main thread. At cluster scale, all three habits break mathematical equivalence, schedule flexibility, or GPU utilization. |
 
@@ -35,9 +35,8 @@ In `raw-material/torchfeather/torchfeather/train.py`, `optimizer.py`, `lr_schedu
 Compare (1) pre-backward loss division without PP vs. post-backward `p.grad.div_(global_valid_tokens)` with PP on identical micro-batches, and (2) synchronous `dcp_save` vs. async `dcp_async_save` over a CPU `gloo` group. If PP and non-PP gradients differ beyond `0.0` (up to floating-point rounding), or if async saving does not cut GPU wait time from `7.5%` down toward `0.13%`, the `feedback_or_delay` explanation is falsified.
 
 ## Verified Local Sources for the Full Training Loop and Checkpointing
-- **Slug:** `12-distributed-training-loop-schedules-and-checkpointing` | **Fundamental Limit:** `feedback_or_delay`
 - `raw-material/torchfeather/torchfeather/train.py`
 - `raw-material/torchfeather/torchfeather/components/optimizer.py`
 - `raw-material/torchfeather/torchfeather/components/lr_scheduler.py`
 - `raw-material/torchfeather/torchfeather/components/checkpoint.py`
-- **Cross-Course Links:** MIT 6.5840 (Distributed Systems) (`mapreduce-fault-tolerant-batch-reexecution`), Berkeley EE290 (Scalable AI) (`pretraining-data-scaling-and-matrix-optimizers`)
+- **Cross-Course Links:** MIT 6.5840 (Distributed Systems) , Berkeley EE290 (Large-Scale AI)
