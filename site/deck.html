@@ -11,7 +11,7 @@
     --surface-alt: #ece4d5;
     --ink: #2b2622;
     --espresso: #3a2e26;
-    --navy: #3a2e26;
+    --umber: #3a2e26;
     --muted: #5C5149;
     --line: #E2D8CC;
     --line-strong: #C8BBAE;
@@ -20,7 +20,7 @@
     --teal: #8f7d69;
     --accent-soft: rgba(154, 74, 34, 0.10);
     --teal-soft: rgba(143, 125, 105, 0.10);
-    --navy-soft: rgba(58, 46, 38, 0.08);
+    --umber-soft: rgba(58, 46, 38, 0.08);
     --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -186,10 +186,10 @@
     background: var(--accent-soft);
     color: var(--copper);
   }
-  .limit-pill--navy {
-    border-color: var(--navy);
-    background: var(--navy-soft);
-    color: var(--navy);
+  .limit-pill--umber {
+    border-color: var(--umber);
+    background: var(--umber-soft);
+    color: var(--umber);
   }
 
   /* Layouts */
@@ -221,7 +221,7 @@
   }
   .card--accent { border-left: 4px solid var(--accent); }
   .card--teal { border-left: 4px solid var(--teal); }
-  .card--navy { border-left: 4px solid var(--navy); }
+  .card--umber { border-left: 4px solid var(--umber); }
   .card h3 {
     margin: 0 0 6px;
     font: 700 0.95rem/1.25 var(--font-display);
@@ -330,7 +330,7 @@
     padding: 12px 14px;
   }
   .xr-card.copper { border-top-color: var(--accent); }
-  .xr-card.navy { border-top-color: var(--navy); }
+  .xr-card.umber { border-top-color: var(--umber); }
   .xr-top {
     display: flex;
     justify-content: space-between;
@@ -520,8 +520,8 @@
   <section class="slide active" data-title="Title & End-to-End Big Picture" data-notes="Open with first-principles basics: a language model is giant tables of learned numbers that turn input words into next-word guesses. Training means making a guess, measuring the error, and nudging every number slightly to shrink the error. One chip runs out of memory and time, so we split the work across wired chips.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Executive Overview · Slide 01</p>
-        <h1>Building a Distributed Training Framework from First Principles</h1>
+        <p class="eyebrow">Core Thesis · Slide 01</p>
+        <h1>Single GPUs Overflow Memory and Stall on Wires—64-Chip Splitting Fixes Both</h1>
         <p class="dek">A language model is giant tables of learned numbers that turn input words into next-word guesses. Training means making a guess, measuring the error, and nudging every number slightly to shrink that error—across 12 core mechanisms in Umar Jamil's <code>torchfeather</code>.</p>
       </div>
       <span class="limit-pill">12 Systems Chapters</span>
@@ -587,17 +587,17 @@
   </section>
 
   <!-- SLIDE 2 -->
-  <section class="slide" data-title="Key Terms Before We Begin & 6 Limits" data-notes="Before any technical acronym appears, define the 5 physical building blocks in everyday words: a chip (GPU), fast chip memory (SRAM) vs big slow memory (HBM), cable speed inside a box (NVLink) vs between boxes (InfiniBand), splitting work, and trading messages. Then show the 6 Fundamental Limits.">
+  <section class="slide" data-title="Five Hardware Realities &amp; Six Limits" data-notes="Before any technical acronym appears, define the 5 physical building blocks in everyday words: a chip (GPU), fast chip memory (SRAM) vs big slow memory (HBM), cable speed inside a box (NVLink) vs between boxes (InfiniBand), splitting work, and trading messages. Then show the 6 Fundamental Limits.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Core Concepts · Slide 02</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Key Terms Before We Begin &amp; Six Fundamental Limits</span></h2>
+        <p class="eyebrow">Hardware Realities &amp; Limits · Slide 02</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Five Hardware Realities and Six Limits Govern Every Cluster Split</span></h2>
         <p class="dek">Five plain-word building blocks plus the six physical, information, or incentive limits every lab solves.</p>
       </div>
       <span class="limit-pill">Primer + 6 Limits</span>
     </div>
     <div class="card card--teal" style="padding:12px 14px;">
-      <h3 style="margin-bottom:6px;">5 Building Blocks in Plain Words</h3>
+      <h3 style="margin-bottom:6px;">Five Physical Constraints That Force Every Split</h3>
       <ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 16px;margin:0;padding-left:16px;font-size:0.84rem;line-height:1.42;">
         <li><strong>1. A Chip (GPU):</strong> A graphics chip with thousands of small math units that multiply and add number tables together.</li>
         <li><strong>2. Fast vs. Big Slow Memory:</strong> Tiny fast on-chip workspace (<code>SRAM</code>, tens of MB) vs. large slower main chip memory (<code>HBM</code>, <code>80 GB</code> at <code>3.35 TB/s</code>).</li>
@@ -612,9 +612,9 @@
         <div class="xr-bar"><span style="width:100%"></span></div>
         <p style="font-size:0.82rem;line-height:1.4;margin:0;"><strong>Labs 01, 03, 05, 07, 11:</strong> Math units wait for bytes from chip memory (0.999 steps/B), slow cross-box cables (19.29x), or straggler chips.</p>
       </div>
-      <div class="xr-card navy">
+      <div class="xr-card umber">
         <div class="xr-top"><code>boundary_constraint</code><span class="xr-count">3 / 12 Labs</span></div>
-        <div class="xr-bar"><span style="width:60%;background:var(--navy)"></span></div>
+        <div class="xr-bar"><span style="width:60%;background:var(--umber)"></span></div>
         <p style="font-size:0.82rem;line-height:1.4;margin:0;"><strong>Labs 02, 08, 09:</strong> Hard limits: 4K turn-angle boundary, earlier-words-only skew (4.0x), and 5-axis chip grid divisibility rules.</p>
       </div>
       <div class="xr-card">
@@ -648,8 +648,8 @@
   <section class="slide" data-title="Math Steps vs Memory Wire Speed" data-notes="Lab 01 checks math steps per byte moved (FLOP/byte) from main chip memory (HBM) to on-chip workspace (SRAM). At M=1 decode, it is 0.999 steps/byte—far below H100's 295.22 balance point. At M=4096 training, it hits 1213.89 steps/byte and keeps math units busy.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 01 · Math Steps &amp; Wire Movement · Slide 03</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>Math Steps vs. Memory Wire Speed</span></h2>
+        <p class="eyebrow">Mechanism 01 · Memory Wires · Slide 03</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>One-Word Decode Stalls on Memory Wires (0.999 Steps/Byte) While Batching Hits 1213.89</span></h2>
         <p class="dek">Why a fast chip sits mostly idle writing one word at a time (0.999 math steps per byte, or <code>FLOP/B</code>), yet stays busy during batched training.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -694,11 +694,11 @@
   <section class="slide" data-title="Long Inputs — Word-Order Dials (RoPE) & Dial Stretching (YaRN)" data-notes="Lab 02 shows why uniform speed scaling fails. Rotary Position Embedding (RoPE) turns number pairs by an angle in radians (rad, where a full circle is 6.2832 rad). Fast pairs track nearby words; slowing them blurs local order. YaRN splits bands between indices 10 and 23, keeping fast pairs at 1.0x and slow pairs at 0.025x so 16K slow angle (0.0546 rad) stays inside the 4K limit (0.5462 rad).">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 02 · Word-Order Dials (RoPE) &amp; Dial Stretching (YaRN) · Slide 04</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>Long Inputs: Word-Order Dials (RoPE) &amp; Stretching (YaRN)</span></h2>
+        <p class="eyebrow">Mechanism 02 · Position Angles · Slide 04</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>Selective Angle Slowing Stretches 4K Inputs to 16K Without Blurring Nearby Words</span></h2>
         <p class="dek">Turning number pairs by an angle (in radians, rad) marks word order (RoPE). Selective slowing (YaRN) stretches 4K inputs to 16K+ without blurring nearby words.</p>
       </div>
-      <span class="limit-pill limit-pill--navy">boundary_constraint</span>
+      <span class="limit-pill limit-pill--umber">boundary_constraint</span>
     </div>
     <div class="grid-2">
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -708,7 +708,7 @@
           <div class="kpi"><span>16K Slow Angle</span><strong class="teal">0.0546 rad</strong></div>
           <div class="kpi"><span>Score Focus (mscale)</span><strong>1.3689</strong></div>
         </div>
-        <div class="card card--navy">
+        <div class="card card--umber">
           <h3>Why Uniform Scaling Breaks</h3>
           <ul>
             <li><strong>Angle Limit Failure:</strong> Unscaled 16K slow pairs reach <strong>2.1848 rad</strong> — 4x past the 4K trained limit (<strong>0.5462 rad</strong>), breaking word-matching scores.</li>
@@ -755,8 +755,8 @@
   <section class="slide" data-title="Compressed Past Lists (MLA) & The Laga Training Memory Trap" data-notes="Lab 03 shows a key difference between decode and training: Query (Q) is what a word asks for, Key (K) is the label earlier words offer, and Value (V) is the copied answer. Saving full K and V lists (the KV cache) takes 32,768 numbers per word. Multi-Head Latent Attention (MLA) shrinks saved lists 56.89x (32,768 -> 576 numbers/word) with 3.33e-16 error. But merging tables in training widens saved inputs per head 4.0x (512 vs 128), causing a 20-34% (9.2 GB) memory jump. Laga fixes this by sharing the small summary and expanding locally.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 03 · Compressed Past Lists (MLA) &amp; Laga · Slide 05</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>Compressed Past Lists (MLA) &amp; The Laga Training Trap</span></h2>
+        <p class="eyebrow">Mechanism 03 · Compressed Memory · Slide 05</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>Compressed Past Lists Cut Decode 56.89x—and Break Training Without Summary Sharing</span></h2>
         <p class="dek">Compressing saved past-word notes (the <strong>KV cache</strong>) cuts decode memory 56.89x — yet widens training memory 4.0x per head if merged directly.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -804,8 +804,8 @@
   <section class="slide" data-title="Distributed Backward Pass & Sum Exchanges" data-notes="Lab 04 checks that distributed sum exchanges match single-chip backward math (8.88e-16 max error) via sum-and-split (ReduceScatter) + gather-pieces (AllGather, 150.0 MB/chip) instead of full sum-and-share (AllReduce). It also shows a hidden bug: skipping the pipeline chip group sum inside clip_grad_norm_ shifts Stage 0 nudge scaling from 0.500 to 0.8333.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 04 · Distributed Backward Pass &amp; Sums · Slide 06</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>Distributed Backward Pass &amp; Sum Exchanges</span></h2>
+        <p class="eyebrow">Mechanism 04 · Backward Sums · Slide 06</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>Skipping Stage Sums Skews Nudge Scaling (0.8333 vs. 0.500); Split-and-Sum Matches 1-Chip Math</span></h2>
         <p class="dek">How many chips rebuild exact single-chip weight nudges — and how one missed sum breaks nudge-size scaling.</p>
       </div>
       <span class="limit-pill">information</span>
@@ -859,8 +859,8 @@
   <section class="slide" data-title="Data Splitting: Split-and-Borrow (FSDP) & Box-First (HSDP)" data-notes="Lab 05 measures the 64-chip memory vs cable-wait tradeoff. Full-copy training (DDP) needs 112.0 GB and crashes 80GB chips. 64-way split-and-borrow (FSDP) fits in 1.75 GB/chip but waits 840.0 ms on slow cross-box cables (InfiniBand). 8x8 box-first splitting (HSDP) keeps weight swaps inside 8-chip boxes (NVLink, 14.0 GB/chip) and cuts wait time to 116.67 ms — 7.2x faster.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 05 · Split-and-Borrow (FSDP) &amp; Box-First Splitting (HSDP) · Slide 07</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>Split-and-Borrow (FSDP) &amp; Box-First Splitting (HSDP)</span></h2>
+        <p class="eyebrow">Mechanism 05 · Box-First Splitting · Slide 07</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>Box-First Weight Splitting (HSDP) Cuts Cable Wait 7.20x Over 64-Way Splitting</span></h2>
         <p class="dek">Why splitting weights across all 64 chips (FSDP) waits on slow cross-box cables, and how 8×8 box-first splitting (HSDP) cuts wait time 7.2x.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -915,8 +915,8 @@
   <section class="slide" data-title="Staged Layers — Wait-First (GPipe), Alternating (1F1B) & Split-Backward" data-notes="Lab 06 models P=4 layer stages and M=8 batch slices. Wait-first scheduling (GPipe) runs all forward slices first (33 slots, 27.27% idle, 8 saved inputs). Alternating forward-backward (1F1B) cuts saved inputs to 4 without shrinking the 27.27% idle gap. Split-backward (Zero Bubble) splits backward into B (urgent error signal) and W (local weight nudge), packing W into idle gaps to drop slots to 25 (4.0% idle).">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 06 · Staged Layers: Wait-First, Alternating &amp; Split-Backward · Slide 08</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>Staged Layers: Wait-First (GPipe), Alternating (1F1B) &amp; Split-Backward</span></h2>
+        <p class="eyebrow">Mechanism 06 · Staged Layers · Slide 08</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>Splitting Backward Error Signals from Weight Nudges Drops Idle Time to 4.0%</span></h2>
         <p class="dek">Splitting backward into urgent input error signals (B) and local weight nudges (W) cuts idle time from 27.27% to 4.0%.</p>
       </div>
       <span class="limit-pill">feedback_or_delay</span>
@@ -965,8 +965,8 @@
   <section class="slide" data-title="Layer-Width Splitting (TP) — Why It Stops at Box Boundaries" data-notes="Lab 07 checks column-split + row-split matrix math (Tensor Parallelism, TP) to 0.0 error (2.22e-16 across the block). Because TP waits on a blocking sync on every layer, crossing cross-box InfiniBand at TP=16 slows per-layer wait from 0.0652 ms (NVLink TP=8) to 1.2583 ms — 19.29x slower.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 07 · Layer-Width Splitting (Tensor Parallelism) · Slide 09</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>Layer-Width Splitting (TP): Why It Stops at Box Boundaries</span></h2>
+        <p class="eyebrow">Mechanism 07 · Layer-Width Splitting · Slide 09</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>Layer-Width Splitting Stalls 19.29x Across Boxes—Keep It Inside Fast 8-Chip Boxes</span></h2>
         <p class="dek">Column-split + row-split pairing (Tensor Parallelism, <code>TP</code>) halves syncs per block, but per-layer syncs make crossing cross-box cables 19.29x slower.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -1020,11 +1020,11 @@
   <section class="slide" data-title="Long-Document Splitting (CP) — Ring Attention vs LiquidCP" data-notes="Lab 08 checks Ring Attention's step-by-step scoring (online softmax rescaling) to 3.33e-16 error, and shows causal skew: contiguous splitting gives blocks [1,2,3,4], a 4.0x skew and 62.5% active use. LiquidCP balances tasks to 1.0x (100% active) and scales past Ulysses's n_kv=8 head limit.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 08 · Long-Document Splitting, Ring &amp; LiquidCP · Slide 10</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>Long-Document Splitting (CP): Ring Attention vs. LiquidCP</span></h2>
+        <p class="eyebrow">Mechanism 08 · Long-Document Splitting · Slide 10</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>Dynamic Task Splitting Removes 4.0x Causal Skew on Long Documents</span></h2>
         <p class="dek">Earlier words cannot look at future words (causal masking), creating a 4.0x work skew across chips; task scheduling restores 100% active use.</p>
       </div>
-      <span class="limit-pill limit-pill--navy">boundary_constraint</span>
+      <span class="limit-pill limit-pill--umber">boundary_constraint</span>
     </div>
     <div class="grid-2">
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1034,7 +1034,7 @@
           <div class="kpi"><span>LiquidCP Skew</span><strong class="teal">1.0x (100% active)</strong></div>
           <div class="kpi"><span>Ulysses at 16 Chips, 8 KV heads</span><strong class="copper">Invalid</strong></div>
         </div>
-        <div class="card card--navy">
+        <div class="card card--umber">
           <h3>Mechanism &amp; Tradeoff</h3>
           <ul>
             <li><strong>Ring Attention:</strong> Passes <code>K, V</code> word chunks around a ring using step-by-step scoring (online softmax rescaling, <code>err &lt; 1e-12</code>).</li>
@@ -1073,11 +1073,11 @@
   <section class="slide" data-title="5-Axis Chip Grid (DeviceMesh) — Matching Splits to Wires" data-notes="Lab 09 checks 5-axis DeviceMesh coordinate grids on 64 chips. Dense and sparse products must both equal the inner pool: dp_shard * cp * tp == efsdp * ep * etp, while seq_len % (tp * 2 * cp) == 0.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 09 · Chip Grids &amp; 5-Axis Splitting · Slide 11</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>5-Axis Chip Grid (DeviceMesh): Matching Splits to Wires</span></h2>
+        <p class="eyebrow">Mechanism 09 · 5-Axis GPU Grid · Slide 11</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>5-Axis GPU Grids Enforce Product Alignment and Word-Count Divisibility</span></h2>
         <p class="dek">Shaping 64 chips into dense and sparse coordinate grid views while enforcing strict integer divisibility rules.</p>
       </div>
-      <span class="limit-pill limit-pill--navy">boundary_constraint</span>
+      <span class="limit-pill limit-pill--umber">boundary_constraint</span>
     </div>
     <div class="grid-2">
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1087,7 +1087,7 @@
           <div class="kpi"><span>Seq Divisor</span><strong class="copper">16 (tp·2·cp)</strong></div>
           <div class="kpi"><span>Expert Shard (ETP 1→4)</span><strong>2 → 1</strong></div>
         </div>
-        <div class="card card--navy">
+        <div class="card card--umber">
           <h3>Exact Grid Rules</h3>
           <ul>
             <li><strong>Product Rule:</strong> <strong>data-shard × document-split × width-split = expert-shard × expert-split × expert-width</strong> keeps dense and sparse specialist layers aligned on the same 64 chips.</li>
@@ -1114,8 +1114,8 @@
   <section class="slide" data-title="Specialist Routing (MoE) & DeepSeek-V3 No-Penalty Balancing" data-notes="Lab 10 shows why auxiliary balance penalties create a proxy gap: their nudges fight next-word accuracy. DeepSeek-V3 updates expert_bias outside the error-nudging math using sign(mean - load), cutting skew from 4.0x (0-word unused experts) to 1.688x (min 19 words) while keeping gate weights unshifted.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 10 · Specialist Tables (MoE) &amp; No-Penalty Balancing · Slide 12</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>Specialist Routing (MoE) &amp; No-Penalty Balancing</span></h2>
+        <p class="eyebrow">Mechanism 10 · Specialist Routing · Slide 12</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Penalty Loss</span></h2>
         <p class="dek">Picking top specialist tables per word (Mixture of Experts, <code>MoE</code>). Moving load nudges outside error-nudging math cuts skew from 4.0x to 1.688x.</p>
       </div>
       <span class="limit-pill limit-pill--copper">incentive_or_proxy_gap</span>
@@ -1167,8 +1167,8 @@
   <section class="slide" data-title="Specialist Shipping (EP), Direct-Swap (AllToAll) & Align-8 Padding" data-notes="Lab 11 traces word shipping across 4 EP chips via direct-swap (AllToAll, sending each word to the chip owning its chosen specialist). Even when each chip sends 32 words ([8, 8, 10, 6]), skewed routing leaves chip 2 with 35 words (9.38% extra wait). Also, align-8 padding (padding to multiples of 8 rows for fast matrix hardware) expands chip 0 from 31 words to 48 rows — 54.84% extra padded rows.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 11 · Specialist Shipping (Direct-Swap &amp; ETP) · Slide 13</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>Specialist Shipping (EP), Direct-Swap &amp; Align-8 Padding</span></h2>
+        <p class="eyebrow">Mechanism 11 · Specialist Shipping · Slide 13</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>Specialist Shipping Pays +9.38% Straggler Wait and +54.84% Multiple-of-8 Padding</span></h2>
         <p class="dek">Why balanced 32-word sends still cause 9.38% straggler waits and 54.84% extra padded matrix rows.</p>
       </div>
       <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
@@ -1207,8 +1207,8 @@
   <section class="slide" data-title="Training Loop, WSD Schedules & Background Disk Saves" data-notes="Lab 12 covers the training loop: Warmup-Stable-Decay (WSD) holds the step-size multiplier (LR) at 1.0 (step 500) before decaying to 0.1 (step 999). Post-step staged word-count division matches single-stage pre-backward division to 0.0 diff. Background Distributed Checkpointing (Async DCP) copies sharded snapshots to CPU memory and writes to disk on a background CPU gloo thread, cutting stall time from 7.5% to 0.13%.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Chapter 12 · Training Loop, Step Size &amp; Background Saves · Slide 14</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>Training Loop, WSD Schedules &amp; Background Disk Saves</span></h2>
+        <p class="eyebrow">Mechanism 12 · Training Loop &amp; Saves · Slide 14</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>Background Disk Saves Cut Checkpoint Stall 7.5% → 0.13% While Matching 1-Stage Math</span></h2>
         <p class="dek">Keeping 64+ chips busy over multi-week runs with flexible step-size schedules, exact error scaling, and background disk saves.</p>
       </div>
       <span class="limit-pill">feedback_or_delay</span>
@@ -1260,8 +1260,8 @@
   <section class="slide" data-title="Before vs After Summary Table" data-notes="Slide 15 summarizes all 12 verified labs, pairing each failure or slow step with its first-principles fix and measured number.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Summary Table · All 12 Mechanisms · Slide 15</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Before vs. After Summary Table</span></h2>
+        <p class="eyebrow">Verification Ledger · All 12 Mechanisms · Slide 15</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Twelve Verified Fixes Across Memory, Wires, Staged Layers, and Specialists</span></h2>
         <p class="dek">Each bottleneck paired with its architectural fix and measured system impact.</p>
       </div>
       <span class="limit-pill">12 / 12 Verified</span>
@@ -1297,8 +1297,8 @@
   <section class="slide" data-title="Related Courses & Workbench Links" data-notes="Close by linking this codebase to six related university courses: Stanford CS336, CMU 10-714, Stanford CS149, Berkeley EE290, MIT 6.5940, and MIT 6.5840.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Academic Context · Related Courses · Slide 16</p>
-        <h2>Related Courses &amp; Next Steps</h2>
+        <p class="eyebrow">Cross-Course Foundations · Slide 16</p>
+        <h2>Six University Courses That Ground These Cluster Mechanisms</h2>
         <p class="dek">How Umar Jamil's distributed training codebase connects to six university courses.</p>
       </div>
       <span class="limit-pill">6 Companion Courses</span>
@@ -1312,11 +1312,11 @@
         <h3><code>cmu-10714</code> (DL Systems)</h3>
         <p>Backward-pass saved memory, selective recomputation tradeoffs, and cache-tiled matrix math.</p>
       </div>
-      <div class="card card--navy">
+      <div class="card card--umber">
         <h3><code>stanford-cs149</code> (Parallel Computing)</h3>
         <p>Cable-to-compute ratios, serial stage delays, latency hiding, and dynamic work balance.</p>
       </div>
-      <div class="card card--navy">
+      <div class="card card--umber">
         <h3><code>berkeley-ee290</code></h3>
         <p>DeepSeek-V3 compressed attention/experts, 5-axis chip splits, and matrix optimizers.</p>
       </div>
@@ -1331,7 +1331,7 @@
     </div>
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:var(--surface-alt);">
       <div>
-        <h3 style="margin-bottom:3px;">Explore the Full Repository</h3>
+        <h3 style="margin-bottom:3px;">Explore the Full Interactive Suite</h3>
         <p>Every slide links back to local source files, step-by-step causal chains, and reproducible benchmarks.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1341,7 +1341,7 @@
       </div>
     </div>
     <div class="slide-foot">
-      <span>Related University Courses</span>
+      <span>Cross-Course Foundations · Six Companion Courses</span>
       <span>Slide 16 / 18</span>
     </div>
   </section>
@@ -1350,27 +1350,27 @@
   <section class="slide" data-title="Where the Field Is Headed: Next 3–5 Years (2027–2030)" data-notes="Slide 17 explains in plain everyday words what breaks next from 2027 to 2030: memory-wire waiting during one-word reply writing (decode), slow cross-box cables, splitting prompt reading from reply writing and moving disk saves off the wait path, and co-designing specialist routing with hardware tiles.">
     <div class="slide-head">
       <div>
-        <p class="eyebrow">Horizon Scan · 2027–2030 · Slide 17</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>Where the Field Is Headed: Next 3–5 Years (2027–2030)</span></h2>
+        <p class="eyebrow">2027–2030 Outlook · Slide 17</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>Memory-Wire Limits, Box-Bound Cables, and Split Serving Shape 2027–2030</span></h2>
         <p class="dek">What breaks next as models and chip clusters scale, written without chip-architecture jargon.</p>
       </div>
       <span class="limit-pill limit-pill--copper">2027–2030 Outlook</span>
     </div>
     <div class="grid-2-eq">
       <div class="card card--accent">
-        <h3>1. Memory-Wire Dominance During Reply Writing</h3>
+        <h3>1. Reply Writing Hits Memory-Wire Walls (0.999 Steps/Byte)</h3>
         <p>Batch training reuses each weight table to reach <strong>1,213.89 math steps/byte</strong>. Writing replies one word at a time (<strong>decode</strong>) uses each copied weight once (<strong>0.999 steps/byte</strong>). As chip math speeds outpace memory-wire speeds and long chats grow saved past-word notes, chips spend most of their time waiting on memory wires—driving <strong>56.89x</strong> note compression and fewer-bit weights.</p>
       </div>
       <div class="card card--teal">
-        <h3>2. Inter-Box Cable Bottlenecks</h3>
+        <h3>2. Slow Cross-Box Cables Force Dense Syncs Inside Boxes</h3>
         <p>Wires inside an 8-chip server box move <strong>900 GB/s</strong> per chip, while cables between boxes move <strong>50 GB/s</strong> (<strong>18x</strong> slower, causing a <strong>19.29x</strong> layer-width slowdown). Across tens of thousands of chips, slow cross-box cables cap tight coordination—forcing dense syncs to stay inside each box while cross-box links handle larger, overlapped transfers.</p>
       </div>
       <div class="card card--teal">
-        <h3>3. Asynchronous &amp; Split Training and Serving</h3>
+        <h3>3. Split Prompt/Reply Pools and Background Saves Cut Stalls</h3>
         <p>Prompt reading is math-bound (<strong>394.82 steps/byte</strong>), while reply writing is wire-bound (<strong>0.999</strong>). Serving splits these jobs onto separate chip pools and ships compressed notes between them. Training moves disk saves (<strong>7.5% &rarr; 0.13%</strong> stall) and error sums off the main compute path.</p>
       </div>
       <div class="card card--accent">
-        <h3>4. Routing &amp; Hardware Co-Design</h3>
+        <h3>4. Routers and Hardware Co-Design Against Straggler Skew</h3>
         <p>Specialist models cut math per word, but uneven word routing creates straggler chips (<strong>+9.38%</strong> wait) and multiple-of-8 hardware padding adds <strong>+54.84%</strong> extra rows. Future routers balance chip load outside the error graph (<strong>4.0x &rarr; 1.688x</strong> skew) while chips add smaller tiles and direct word shipping.</p>
       </div>
     </div>
@@ -1385,34 +1385,34 @@
     <div class="slide-head">
       <div>
         <p class="eyebrow">Market Map · Proxy Traps &amp; Moat Erosion · Slide 18</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2M3 11h18" stroke="#9a4a22"/></svg><span>Commercial &amp; Product Opportunities</span></h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 6V4h8v2M3 11h18" stroke="#9a4a22"/></svg><span>Five Commercial Product Wedges—and Where Proxy Traps Erode Thin Wrappers</span></h2>
         <p class="dek">Five product wedges built on physical limits, paired with where proxy traps and moat erosion sit.</p>
       </div>
       <span class="limit-pill">5 Product Wedges</span>
     </div>
     <div class="grid-3">
       <div class="card card--accent">
-        <h3>1. Inference-Cost Compression</h3>
+        <h3>1. Inference-Cost Compression (56.89x Smaller Notes)</h3>
         <p><strong>Opportunity:</strong> Serving engines shrinking saved past-word notes (<strong>56.89x</strong>), merging decode tables, and packing weights into fewer bits.</p>
         <p style="margin-top:6px;color:var(--muted);"><strong>Trap &amp; Moat:</strong> Short-prompt speed hides long-document errors; open-source engines erode thin wrappers.</p>
       </div>
       <div class="card card--teal">
-        <h3>2. Disaggregated Schedulers</h3>
+        <h3>2. Disaggregated Schedulers (Box-Bound Syncs)</h3>
         <p><strong>Opportunity:</strong> Schedulers separating prompt-reading and reply-writing pools and keeping tight splits inside fast server boxes.</p>
         <p style="margin-top:6px;color:var(--muted);"><strong>Trap &amp; Moat:</strong> Chasing 100% math busy time can hurt user reply latency; clouds bundle basic placement tools.</p>
       </div>
       <div class="card card--teal">
-        <h3>3. Compiler &amp; Kernel Automation</h3>
+        <h3>3. Compiler &amp; Kernel Automation (Adaptive Tiles)</h3>
         <p><strong>Opportunity:</strong> Automated code generators fusing memory reads into fast on-chip workspace (<code>SRAM</code>) for variable shapes.</p>
         <p style="margin-top:6px;color:var(--muted);"><strong>Trap &amp; Moat:</strong> Fixed-shape kernels break on sparse routing; chip vendors ship free standard kernel libraries.</p>
       </div>
       <div class="card card--accent">
-        <h3>4. Fault-Tolerance &amp; Async Saves</h3>
+        <h3>4. Fault-Tolerance &amp; Async Saves (0.13% Stall)</h3>
         <p><strong>Opportunity:</strong> Background CPU snapshots (<strong>7.5% &rarr; 0.13%</strong> stall), bad-chip isolation, and exact replay (<strong>0.0</strong> diff) after resets.</p>
         <p style="margin-top:6px;color:var(--muted);"><strong>Trap &amp; Moat:</strong> Snapshot write speed alone misses silent math errors and slow multi-terabyte cluster reloads.</p>
       </div>
       <div class="card card--accent" style="grid-column: span 2;">
-        <h3>5. Sparse Routing &amp; Balance Tooling</h3>
+        <h3>5. Sparse Routing &amp; Balance Tooling (1.688x Skew)</h3>
         <p><strong>Opportunity:</strong> Out-of-graph load balancers and padding-aware dispatchers cutting straggler waits (<strong>+9.38%</strong>) and multiple-of-8 padding waste (<strong>+54.84%</strong>) without distorting training error.</p>
         <p style="margin-top:6px;color:var(--muted);"><strong>Trap &amp; Moat:</strong> Forcing flat <code>1.0x</code> counts via training penalties hurts accuracy; native routing hardware absorbs simple dispatchers.</p>
       </div>

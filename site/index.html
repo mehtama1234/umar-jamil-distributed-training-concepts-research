@@ -11,7 +11,7 @@
     --surface-alt: #ece4d5;
     --ink: #2b2622;
     --espresso: #3a2e26;
-    --navy: #3a2e26;
+    --umber: #3a2e26;
     --muted: #5C5149;
     --line: #E2D8CC;
     --line-strong: #C8BBAE;
@@ -20,7 +20,7 @@
     --teal: #8f7d69;
     --accent-soft: rgba(154, 74, 34, 0.10);
     --teal-soft: rgba(143, 125, 105, 0.10);
-    --navy-soft: rgba(58, 46, 38, 0.08);
+    --umber-soft: rgba(58, 46, 38, 0.08);
     --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -139,11 +139,11 @@
     transition: transform 120ms ease, border-color 120ms ease;
   }
   .launch-card.copper { border-left-color: var(--accent); }
-  .launch-card.navy { border-left-color: var(--navy); }
+  .launch-card.umber { border-left-color: var(--umber); }
   .launch-card:hover { transform: translateY(-2px); border-color: var(--accent); }
   .launch-card small { font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: var(--teal); }
   .launch-card.copper small { color: var(--copper); }
-  .launch-card.navy small { color: var(--navy); }
+  .launch-card.umber small { color: var(--umber); }
   .launch-card strong { font: 700 1.05rem/1.25 var(--font-display); color: var(--espresso); }
   .launch-card span { font-size: 0.86rem; color: var(--muted); }
 
@@ -194,7 +194,7 @@
     transition: border-color 120ms ease, background 120ms ease;
   }
   .xr-btn.copper { border-top-color: var(--accent); }
-  .xr-btn.navy { border-top-color: var(--navy); }
+  .xr-btn.umber { border-top-color: var(--umber); }
   .xr-btn[aria-pressed="true"] {
     background: var(--surface-alt);
     border-color: var(--espresso);
@@ -344,10 +344,10 @@
     color: var(--copper);
     border-color: var(--copper);
   }
-  .limit-badge.navy {
-    background: var(--navy-soft);
-    color: var(--navy);
-    border-color: var(--navy);
+  .limit-badge.umber {
+    background: var(--umber-soft);
+    color: var(--umber);
+    border-color: var(--umber);
   }
   .topic-card h3 { font-size: 1.02rem; line-height: 1.25; }
   .topic-takeaway { margin: 0; font-size: 0.86rem; color: var(--ink); line-height: 1.45; }
@@ -375,13 +375,13 @@
   .course-card {
     background: var(--bg);
     border: 1px solid var(--line-strong);
-    border-left: 4px solid var(--navy);
+    border-left: 4px solid var(--umber);
     border-radius: 8px;
     padding: 13px 15px;
   }
   .course-card code {
     font: 700 12px/1 var(--font-mono);
-    color: var(--navy);
+    color: var(--umber);
   }
   .course-card p { margin: 6px 0 0; font-size: 0.86rem; color: var(--muted); }
 
@@ -420,12 +420,12 @@
   <!-- OpeningBand -->
   <section class="sd-opening-band">
     <p class="eyebrow">Umar Jamil's 20-Hour torchfeather Framework</p>
-    <h1>Building a Distributed Training Framework from First Principles</h1>
+    <h1>Splitting Language-Model Training Across 64 GPUs Without Stalling on Wires or Memory</h1>
     <p class="dek">
       A <strong>language model</strong> is a stack of giant tables of learned numbers that turn input words into next-word guesses.
       <strong>Training</strong> means making a guess, measuring the error, and nudging every number slightly to shrink that error.
-      One graphics chip (GPU) runs out of memory storing billions of weights and nudge histories, and takes too long doing trillions of math steps alone—so we split the work across many wired GPUs.
-      Below is a 12-part guide to Umar Jamil's <code>torchfeather</code> codebase, grounded in the local source files and verified with reproducible quantitative benchmarks.
+      One graphics chip (GPU) overflows its 80 GB memory storing billions of weights and nudge histories, and takes too long doing trillions of math steps alone—so we split work across 64 wired GPUs while keeping slow cross-box cables out of frequent layer syncs.
+      Below is a 12-part guide to Umar Jamil's <code>torchfeather</code> codebase, verified with reproducible benchmarks.
     </p>
     <div class="launch-grid">
       <a class="launch-card copper" href="deck.html">
@@ -438,7 +438,7 @@
         <strong>Interactive Study Cards</strong>
         <span>Step-by-step causal chains, plain-word explanations, practice puzzles, and worked examples.</span>
       </a>
-      <a class="launch-card navy" href="whitepaper.html">
+      <a class="launch-card umber" href="whitepaper.html">
         <small>Whitepaper · 12 Topics</small>
         <strong>Technical Whitepaper</strong>
         <span>Full written guide covering 5-axis GPU grids, compressed memory, staged layers, and expert splitting.</span>
@@ -450,8 +450,8 @@
   <section class="panel" id="limits-board">
     <div class="panel-head">
       <div>
-        <p class="eyebrow">First-Principles Bottleneck Distribution</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Six Fundamental Limits Across 12 Systems Topics</span></h2>
+        <p class="eyebrow">Root-Cause Bottleneck Distribution</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Every Cluster Slowdown Bottoms Out in One of Six Physical or Routing Limits</span></h2>
       </div>
       <span style="font:600 12px/1 var(--font-mono);color:var(--muted);">Click any limit to filter the 12 topics below</span>
     </div>
@@ -461,9 +461,9 @@
         <div class="xr-bar"><span style="width:100%"></span></div>
         <p class="xr-desc">Topics 01, 03, 05, 07, 11 — Math units wait on chip memory wires (0.999 math steps/byte in decode), slow inter-box cables (19.29x slowdown), and straggler GPUs.</p>
       </button>
-      <button type="button" class="xr-btn navy" data-limit-filter="boundary_constraint" aria-pressed="false">
+      <button type="button" class="xr-btn umber" data-limit-filter="boundary_constraint" aria-pressed="false">
         <div class="xr-top"><code>boundary_constraint</code><span class="xr-count">3 / 12</span></div>
-        <div class="xr-bar"><span style="width:60%;background:var(--navy)"></span></div>
+        <div class="xr-bar"><span style="width:60%;background:var(--umber)"></span></div>
         <p class="xr-desc">Topics 02, 08, 09 — Hard limits: 4K turn-angle boundary, causal word-matching skew (4.0x), and 5-axis GPU grid divisibility rules.</p>
       </button>
       <button type="button" class="xr-btn" data-limit-filter="feedback_or_delay" aria-pressed="false">
@@ -494,13 +494,13 @@
     <div class="panel-head">
       <div>
         <p class="eyebrow">Measured System Tradeoffs</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16" stroke="#3a2e26"/><rect x="6" y="11" width="3" height="6" rx="0.5"/><rect x="11" y="7" width="3" height="10" rx="0.5"/><rect x="16" y="4" width="3" height="13" rx="0.5" stroke="#8f7d69"/></svg><span>Cause-and-Effect Speedup Charts</span></h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16" stroke="#3a2e26"/><rect x="6" y="11" width="3" height="6" rx="0.5"/><rect x="11" y="7" width="3" height="10" rx="0.5"/><rect x="16" y="4" width="3" height="13" rx="0.5" stroke="#8f7d69"/></svg><span>Three Structural Fixes That Cut Wire Wait 7.2x, Idle Time 6.8x, and Skew 2.4x</span></h2>
       </div>
       <span style="font:600 12px/1 var(--font-mono);color:var(--muted);">Each chart pairs the bottleneck with the measured system change</span>
     </div>
     <div class="charts-grid">
       <div class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>Hybrid Box Splitting vs. 64-Way Splitting (7.2x Faster)</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>Box-First Weight Splitting Cuts Cable Wait 7.2x Over 64-Way Splitting</span></h3>
         <svg viewBox="0 0 360 175" role="img" aria-label="64-way full split 840ms vs 8x8 box split 116.67ms">
           <rect x="30" y="15" width="310" height="125" fill="#f3ede2" stroke="#E2D8CC"/>
           <line x1="30" y1="140" x2="340" y2="140" stroke="#3a2e26" stroke-width="1.5"/>
@@ -520,7 +520,7 @@
       </div>
 
       <div class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>Zero-Bubble Backward Split (27.27% → 4.0% Idle)</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>Splitting Backward Error Signals from Weight Nudges Cuts Idle Time 27.27% → 4.0%</span></h3>
         <svg viewBox="0 0 360 175" role="img" aria-label="All-forward and Alternating 27.27% idle vs Zero-Bubble V 4.0%">
           <rect x="30" y="15" width="310" height="125" fill="#f3ede2" stroke="#E2D8CC"/>
           <text x="42" y="42" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#2b2622">All-forward (8 saved)</text>
@@ -542,7 +542,7 @@
       </div>
 
       <div class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>Specialist Routing Balance (4.0x → 1.688x Skew)</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Hurting Accuracy</span></h3>
         <svg viewBox="0 0 360 175" role="img" aria-label="No bias 4.0x skew vs Bias-only 1.688x skew">
           <rect x="30" y="15" width="310" height="125" fill="#f3ede2" stroke="#E2D8CC"/>
           <line x1="30" y1="140" x2="340" y2="140" stroke="#3a2e26" stroke-width="1.5"/>
@@ -565,14 +565,14 @@
   <section class="panel">
     <div class="panel-head">
       <div>
-        <p class="eyebrow">2.5D Architectural Plates · Causal Callouts</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1" stroke="#9a4a22"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="8.5" y="14" width="7" height="6" rx="1" stroke="#8f7d69"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg><span>Four Core Mechanisms Illustrated</span></h2>
+        <p class="eyebrow">System Architecture Plates</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1" stroke="#9a4a22"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="8.5" y="14" width="7" height="6" rx="1" stroke="#8f7d69"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg><span>Four Mechanisms That Eliminate Wire Stalls, Pipeline Bubbles, and Straggler Skew</span></h2>
       </div>
-      <a href="deck.html" style="font:600 12px/1 var(--font-mono);color:var(--copper);text-decoration:none;">View in 16-Slide Deck →</a>
+      <a href="deck.html" style="font:600 12px/1 var(--font-mono);color:var(--copper);text-decoration:none;">View in 18-Slide Deck →</a>
     </div>
     <div class="gallery-grid">
       <article class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. Wire-Speed Limit &amp; Compressed Memory</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>1. Compressing Saved Past Lists Cuts Decode Wire Wait 56.89x</span></h3>
         <img src="assets/diagrams/diag_01_roofline_mla.svg" alt="2.5D illustration of GPU wire-speed limit and compressed word memory">
         <ol class="callout-list">
           <li><span class="cnum cnum--copper">1</span><span><strong>One-Word Decode Wait (0.999 steps/byte):</strong> Writing 1 word at a time sits 295x below an H100 chip's 295.22 balance point, waiting on memory wires.</span></li>
@@ -582,7 +582,7 @@
       </article>
 
       <article class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>2. Zero Bubble Staged Layers &amp; Backward Split</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>2. Splitting Backward Passes Cuts Staged-Layer Idle Time to 4.0%</span></h3>
         <img src="assets/diagrams/diag_03_zero_bubble_pipeline.svg" alt="2.5D illustration of Zero Bubble pipeline scheduling">
         <ol class="callout-list">
           <li><span class="cnum cnum--copper">1</span><span><strong>Round-Trip Wait (27.27%):</strong> Running all forward slices first or alternating one-for-one still leaves earlier stages waiting on backward signals.</span></li>
@@ -592,7 +592,7 @@
       </article>
 
       <article class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>3. 5-Axis GPU Grid &amp; Cable Speeds</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>3. Matching 5-Axis Splits to Cable Speeds Avoids 19.29x Inter-Box Stalls</span></h3>
         <img src="assets/diagrams/diag_02_5d_device_mesh.svg" alt="2.5D illustration of 5-axis GPU grid mapped to fast box wires and slower inter-box cables">
         <ol class="callout-list">
           <li><span class="cnum cnum--teal">1</span><span><strong>Fast Box Wires (0.0652 ms):</strong> Frequent per-layer syncs (8-way width split, sequence split, and data-sharded weights) stay inside fast 8-GPU box wires.</span></li>
@@ -602,7 +602,7 @@
       </article>
 
       <article class="visual-card">
-        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>4. Specialist Shipping &amp; Multiple-of-8 Padding</span></h3>
+        <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>4. Specialist Shipping Faces +9.38% Stragglers and +54.84% Multiple-of-8 Padding</span></h3>
         <img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="2.5D illustration of specialist all-to-all dispatch and multiple-of-8 padding">
         <ol class="callout-list">
           <li><span class="cnum">1</span><span><strong>Straggler Wait (+9.38%):</strong> Even when each GPU sends 32 words to specialist owners, GPU 2 receives 35 words and makes all GPUs wait.</span></li>
@@ -617,8 +617,8 @@
   <section class="panel" id="curriculum">
     <div class="panel-head">
       <div>
-        <p class="eyebrow">Course Curriculum · 12 Topics</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Curriculum &amp; System Benchmarks</span></h2>
+        <p class="eyebrow">12 Verified Systems Benchmarks</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>How Memory Compression, Box-First Splitting, and Bias Nudges Remove Cluster Stalls</span></h2>
       </div>
       <div class="filter-bar" role="group" aria-label="Filter topics by fundamental limit">
         <button type="button" class="pill" data-reset-filter aria-pressed="true">All (12)</button>
@@ -634,17 +634,17 @@
       <article class="topic-card" data-limit="waiting_or_movement">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part I · Foundations</span><span class="limit-badge copper">waiting_or_movement</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>01. Math Steps &amp; Wire Movement</span></h3>
-          <p class="topic-takeaway">Writing 1 word at a time does <strong>0.999 math steps/byte</strong> (below an H100 chip's 295.22 balance point), waiting on memory wires; 4096-word training hits <strong>1213.89 steps/byte</strong>.</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="#8f7d69"/></svg><span>01. One-Word Decode Stalls on Memory Wires (0.999 Steps/Byte)</span></h3>
+          <p class="topic-takeaway">Writing 1 word at a time sits 295x below an H100 chip's 295.22 balance point, waiting on memory wires; 4096-word batches hit <strong>1213.89 steps/byte</strong>.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-3">Slide 03 →</a><a href="learn.html">Study Card →</a></div>
       </article>
 
       <article class="topic-card" data-limit="boundary_constraint">
         <div>
-          <div class="topic-meta"><span class="wave-tag">Part I · Foundations</span><span class="limit-badge navy">boundary_constraint</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>02. Word-Position Angles for Longer Inputs</span></h3>
-          <p class="topic-takeaway">Selective angle scaling keeps fast word-position clocks at <strong>1.0x</strong> and slows slow clocks to <strong>0.025x</strong>, holding 16K turn angles (0.0546 rad) inside the 4K training limit.</p>
+          <div class="topic-meta"><span class="wave-tag">Part I · Foundations</span><span class="limit-badge umber">boundary_constraint</span></div>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#3a2e26"/><path d="M12 12l4-4M8 12h8"/></svg><span>02. Selective Angle Slowing Stretches 4K Inputs to 16K Without Blurring</span></h3>
+          <p class="topic-takeaway">Uniform scaling blurs nearby words; keeping fast clocks at <strong>1.0x</strong> and slowing slow clocks to <strong>0.025x</strong> holds 16K angles (0.0546 rad) inside the 4K limit.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-4">Slide 04 →</a><a href="learn.html">Study Card →</a></div>
       </article>
@@ -652,8 +652,8 @@
       <article class="topic-card" data-limit="waiting_or_movement">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part I · Foundations</span><span class="limit-badge copper">waiting_or_movement</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>03. Compressed Past Lists &amp; Summary Sharing</span></h3>
-          <p class="topic-takeaway">Merging tables cuts saved decode lists <strong>56.89x</strong> (32,768 → 576 numbers/word), but widens training inputs <strong>4.0x</strong>; sharing the small summary cuts wire traffic <strong>1.98x</strong>.</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h6V4M20 8h-6V4M4 16h6v4M20 16h-6v4"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="#3a2e26"/></svg><span>03. Compressed Past Lists Cut Decode 56.89x; Summary Sharing Cuts Training Wire 1.98x</span></h3>
+          <p class="topic-takeaway">Merging tables shrinks decode lists (32,768 → 576 numbers/word) but widens training inputs <strong>4.0x</strong>; sharing the small summary fixes the training trap.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-5">Slide 05 →</a><a href="learn.html">Study Card →</a></div>
       </article>
@@ -661,7 +661,7 @@
       <article class="topic-card" data-limit="information">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part I · Foundations</span><span class="limit-badge">information</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>04. Distributed Backward Pass &amp; Sums</span></h3>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.7M20 12a8 8 0 0 1-13.5 5.7" stroke="#9a4a22"/><path d="M17 3v4h-4M7 21v-4h4"/></svg><span>04. Skipping Stage Sums Breaks Nudge Scaling; Split-and-Sum Matches 1-GPU Math</span></h3>
           <p class="topic-takeaway">Split-and-sum plus share-out (150 MB/GPU) matches 1-GPU math to <strong>8.88e-16</strong>; skipping the stage sum skews nudge scaling from 0.500 to 0.8333.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-6">Slide 06 →</a><a href="learn.html">Study Card →</a></div>
@@ -670,8 +670,8 @@
       <article class="topic-card" data-limit="waiting_or_movement">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part II · Scaling</span><span class="limit-badge copper">waiting_or_movement</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>05. Full vs. Hybrid Box Weight Splitting</span></h3>
-          <p class="topic-takeaway">Full model copies (112 GB) overflow 80 GB chips; 8×8 hybrid box splitting (14 GB) cuts wire wait from 840.0 ms to <strong>116.67 ms</strong> (<strong>7.2x</strong> faster than 64-way splitting).</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"/><rect x="13" y="4" width="8" height="7" rx="1" stroke="#8f7d69"/><rect x="3" y="13" width="8" height="7" rx="1" stroke="#3a2e26"/><rect x="13" y="13" width="8" height="7" rx="1"/></svg><span>05. Box-First Weight Splitting Cuts Cable Wait 7.2x Over 64-Way Splitting</span></h3>
+          <p class="topic-takeaway">Full model copies (112 GB) overflow 80 GB chips; 8×8 hybrid box splitting (14 GB) cuts wire wait from 840.0 ms to <strong>116.67 ms</strong>.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-7">Slide 07 →</a><a href="learn.html">Study Card →</a></div>
       </article>
@@ -679,8 +679,8 @@
       <article class="topic-card" data-limit="feedback_or_delay">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part II · Scaling</span><span class="limit-badge">feedback_or_delay</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>06. Staged Layers &amp; Zero-Bubble Schedules</span></h3>
-          <p class="topic-takeaway">Alternating forward and backward halves saved inputs (8 → 4) at 27.27% idle; splitting backward into error signals and weight nudges drops idle time to <strong>4.0%</strong> (25 slots).</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="4" height="12" rx="1" stroke="#9a4a22"/><rect x="10" y="6" width="4" height="12" rx="1"/><rect x="17" y="6" width="4" height="12" rx="1" stroke="#8f7d69"/><path d="M7 12h3M14 12h3"/></svg><span>06. Splitting Backward Error Signals from Weight Nudges Drops Idle Time to 4.0%</span></h3>
+          <p class="topic-takeaway">Alternating forward and backward halves saved inputs (8 → 4) at 27.27% idle; splitting backward into error signals and weight nudges fills gaps (<strong>4.0%</strong> idle).</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-8">Slide 08 →</a><a href="learn.html">Study Card →</a></div>
       </article>
@@ -688,16 +688,16 @@
       <article class="topic-card" data-limit="waiting_or_movement">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part II · Scaling</span><span class="limit-badge copper">waiting_or_movement</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>07. Layer-Width Splitting Across GPUs</span></h3>
-          <p class="topic-takeaway">Column-plus-row table pairing matches 1-GPU math (<strong>0.0 err</strong>), but crossing inter-box cables (16-way split) slows wait <strong>19.29x</strong> compared to inside-box wires.</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#3a2e26"/><path d="M12 5v14M7 12h10"/></svg><span>07. Layer-Width Splitting Must Stay Inside Fast 8-GPU Boxes to Avoid 19.29x Stalls</span></h3>
+          <p class="topic-takeaway">Column-plus-row table pairing matches 1-GPU math (<strong>0.0 err</strong>), but crossing inter-box cables (16-way split) slows wait <strong>19.29x</strong> over inside-box wires.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-9">Slide 09 →</a><a href="learn.html">Study Card →</a></div>
       </article>
 
       <article class="topic-card" data-limit="boundary_constraint">
         <div>
-          <div class="topic-meta"><span class="wave-tag">Part II · Scaling</span><span class="limit-badge navy">boundary_constraint</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>08. Long-Document Ring &amp; Task Splitting</span></h3>
+          <div class="topic-meta"><span class="wave-tag">Part II · Scaling</span><span class="limit-badge umber">boundary_constraint</span></div>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#8f7d69"/><circle cx="12" cy="5" r="2" fill="#9a4a22"/><circle cx="19" cy="12" r="2" fill="#3a2e26"/><circle cx="12" cy="19" r="2" fill="#9a4a22"/><circle cx="5" cy="12" r="2" fill="#3a2e26"/></svg><span>08. Dynamic Task Splitting Removes 4.0x Causal Skew on Long Documents</span></h3>
           <p class="topic-takeaway">Ring step-by-step scoring is exact (3.33e-16), but contiguous causal splitting skews work <strong>4.0x</strong>; dynamic task splitting restores <strong>1.0x</strong> balance.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-10">Slide 10 →</a><a href="learn.html">Study Card →</a></div>
@@ -705,8 +705,8 @@
 
       <article class="topic-card" data-limit="boundary_constraint">
         <div>
-          <div class="topic-meta"><span class="wave-tag">Part III · Frontier</span><span class="limit-badge navy">boundary_constraint</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>09. 5-Axis GPU Grid Composition</span></h3>
+          <div class="topic-meta"><span class="wave-tag">Part III · Frontier</span><span class="limit-badge umber">boundary_constraint</span></div>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" stroke="#8f7d69"/><rect x="4" y="4" width="16" height="16" rx="2" stroke="#9a4a22"/></svg><span>09. 5-Axis GPU Grids Require Exact Product Alignment and Word-Count Divisibility</span></h3>
           <p class="topic-takeaway">Maps 64 GPUs into a 5-axis grid where both standard-layer and specialist-layer splits multiply to 64, while enforcing word count divisible by 16.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-11">Slide 11 →</a><a href="learn.html">Study Card →</a></div>
@@ -715,8 +715,8 @@
       <article class="topic-card" data-limit="incentive_or_proxy_gap">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part III · Frontier</span><span class="limit-badge copper">incentive_or_proxy_gap</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>10. Specialist Tables &amp; Penalty-Free Balance</span></h3>
-          <p class="topic-takeaway">Out-of-graph routing bias nudges cut specialist skew from <strong>4.0x → 1.688x</strong> (min 19 words) without fighting next-word error nudges.</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M5 8h14" stroke="#3a2e26"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/></svg><span>10. Out-of-Graph Bias Nudges Cut Specialist Skew 4.0x → 1.688x Without Penalty Loss</span></h3>
+          <p class="topic-takeaway">Penalty terms in the loss fight next-word accuracy; out-of-graph bias nudges cut skew to <strong>1.688x</strong> (min 19 words) with zero accuracy penalty.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-12">Slide 12 →</a><a href="learn.html">Study Card →</a></div>
       </article>
@@ -724,8 +724,8 @@
       <article class="topic-card" data-limit="waiting_or_movement">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part III · Frontier</span><span class="limit-badge copper">waiting_or_movement</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>11. Specialist Shipping &amp; Expert Width Split</span></h3>
-          <p class="topic-takeaway">Routing skew creates a 35-word straggler (<strong>+9.38%</strong>) and multiple-of-8 padding expands GPU 0 from 31 to 48 rows (<strong>+54.84%</strong>).</p>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2" stroke="#3a2e26"/><circle cx="19" cy="12" r="2" stroke="#8f7d69"/><path d="M7 6l10 5M7 18l10-5"/></svg><span>11. Specialist Shipping Pays +9.38% Straggler Wait and +54.84% Multiple-of-8 Padding</span></h3>
+          <p class="topic-takeaway">Routing skew creates a 35-word straggler (<strong>+9.38%</strong> wait) and fast matrix hardware pads GPU 0 from 31 to 48 rows (<strong>+54.84%</strong>).</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-13">Slide 13 →</a><a href="learn.html">Study Card →</a></div>
       </article>
@@ -733,7 +733,7 @@
       <article class="topic-card" data-limit="feedback_or_delay">
         <div>
           <div class="topic-meta"><span class="wave-tag">Part III · Frontier</span><span class="limit-badge">feedback_or_delay</span></div>
-          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>12. Training Loop, Step Size &amp; Async Saves</span></h3>
+          <h3 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" stroke="#9a4a22"/><path d="M12 8v4l3 2" stroke="#8f7d69"/></svg><span>12. Background Disk Saves Cut Checkpoint Stall from 7.5% Down to 0.13%</span></h3>
           <p class="topic-takeaway">Warmup-stable-decay holds step size at 1.0 before a 0.1 decay; stage word scaling matches 1-stage (<strong>0.0 diff</strong>); background saves cut stall <strong>7.5% → 0.13%</strong>.</p>
         </div>
         <div class="topic-links"><a href="deck.html#slide-14">Slide 14 →</a><a href="learn.html">Study Card →</a></div>
@@ -746,8 +746,8 @@
   <section class="panel">
     <div class="panel-head">
       <div>
-        <p class="eyebrow">Academic Context</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" stroke="#3a2e26"/></svg><span>Related University Courses</span></h2>
+        <p class="eyebrow">Cross-Course Foundations</p>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" stroke="#3a2e26"/></svg><span>Six University Courses That Ground These Cluster Mechanisms</span></h2>
       </div>
       <a href="whitepaper.html" style="font:600 12px/1 var(--font-mono);color:var(--copper);text-decoration:none;">Read Full Whitepaper →</a>
     </div>
@@ -766,14 +766,14 @@
     <div class="panel-head">
       <div>
         <p class="eyebrow">2027–2030 Horizon &amp; Market Map</p>
-        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>Where the Field Is Headed &amp; Commercial Opportunities</span></h2>
+        <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke="#3a2e26"/></svg><span>Why Memory-Wire Dominance and Inter-Box Cables Shape 2027–2030 Products</span></h2>
       </div>
       <span style="font:600 12px/1 var(--font-mono);color:var(--muted);">3–5 Year Outlook + Product Wedges</span>
     </div>
     <div class="launch-grid" style="margin-top:0;">
       <div class="launch-card copper" style="cursor:default;">
         <small>2027–2030 Horizon</small>
-        <strong>Where the Field Is Headed: Next 3–5 Years (2027–2030)</strong>
+        <strong>Memory-Wire Bottlenecks, Disaggregated Serving, and Routing Co-Design</strong>
         <span>Memory-wire waiting during reply writing (decode), slow cross-box cables, split prompt/reply serving and background saves, and routing-hardware co-design.</span>
         <div class="topic-links" style="margin-top:6px;">
           <a href="whitepaper.html#sec-13">Whitepaper §13 →</a>
@@ -782,8 +782,8 @@
       </div>
       <div class="launch-card" style="cursor:default;">
         <small>Market &amp; Moat Analysis</small>
-        <strong>Commercial &amp; Product Opportunities</strong>
-        <span>Five product wedges—inference-cost compression, disaggregated schedulers, kernel automation, async fault tolerance, and sparse routing—with proxy traps and moat erosion.</span>
+        <strong>Five Product Wedges Built Around Wire, Cable, and Skew Limits</strong>
+        <span>Inference-cost compression, disaggregated schedulers, kernel automation, async fault tolerance, and sparse routing—with proxy traps and moat erosion.</span>
         <div class="topic-links" style="margin-top:6px;">
           <a href="whitepaper.html#sec-14">Whitepaper §14 →</a>
           <a href="deck.html#slide-18">Slide 18 →</a>
