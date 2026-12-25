@@ -791,14 +791,14 @@
         <strong>8&times;8 box-first splitting</strong>—called <strong>8×8 Box-First Splitting</strong>—keeps split-and-borrow inside fast 8-chip boxes (intra-box <code>NVLink</code> wires, <code>14.0 GB/chip</code> static state) and syncs nudges across boxes once per step, cutting wait time to <code>116.67 ms</code>—a <strong>7.20x speedup</strong>. When staged layer splitting is active, keeping weights until backward (<code>reshard_after_forward = False</code>) avoids extra slice gathers (<code>14.0 GB</code> vs. <code>56.0 GB</code>).
       </p>
 
-      <!-- SVG CHART 2: HSDP vs FSDP -->
+      <!-- SVG CHART 2: Box-First vs FSDP -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">Inline Causal Chart &middot; Hybrid Box Splitting</span>
           <p class="visual-title">Full-Copy Overflow vs. 64-Way Split-and-Borrow Wait vs. 8&times;8 Box-First (7.20x Faster)</p>
         </div>
         <div class="visual-media">
-          <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Box-First HSDP vs 64-Way FSDP Memory and Wire Wait Chart">
+          <svg viewBox="0 0 820 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Box-First vs 64-Way FSDP Memory and Wire Wait Chart">
             <rect x="0" y="0" width="820" height="240" fill="#fbf8f2"/>
             <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Static Memory per Chip (80 GB Limit)</text>
             <line x1="283" y1="42" x2="283" y2="195" stroke="#9b4019" stroke-width="2" stroke-dasharray="5,4"/>
@@ -984,14 +984,14 @@
         When specialist tables are split across chips—called <strong>Expert Parallelism (EP)</strong> (<code>lab11</code>)—a tiny count exchange precedes a variable-split <strong>direct-swap</strong> (<code>AllToAll</code> / <code>all_to_all_single_autograd</code>, where each chip ships words directly to the chip owning its chosen expert) so zero words drop. Even with <code>32</code> words sent per chip, routing skew leaves chips receiving <code>[31, 29, 35, 33]</code> words—forcing all chips to wait on chip 2's <code>35</code> words (<strong>9.38% extra wait</strong>). Meanwhile, <strong>align-8</strong> padding (adding blank zero-rows so each local expert's row count is a multiple of <code>8</code> for fast matrix hardware) expands chip 0 from <code>31</code> words to <code>48</code> matrix rows (<strong>54.84% extra padded rows</strong>). Oversized experts add 2D <strong>Expert Width Splitting (ETP)</strong> splitting across <code>(ep, etp)</code>.
       </p>
 
-      <!-- ILLUSTRATION 4: ISO MOE ALL-TO-ALL -->
+      <!-- ILLUSTRATION 4: ISO SPECIALIST ALL-TO-ALL -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">2.5D Isometric Architecture &middot; Pillars 10 &amp; 11</span>
           <p class="visual-title">Out-of-Graph Bias Nudge, Direct-Swap Shipping (AllToAll) &amp; Align-8 Padding</p>
         </div>
         <div class="visual-media">
-          <img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="Isometric diagram of MoE Aux-Free Balancing and Direct-Swap Expert Parallelism" loading="lazy" />
+          <img src="assets/diagrams/diag_04_moe_aux_free_ep.svg" alt="Isometric diagram of Specialist Aux-Free Balancing and Direct-Swap Expert Parallelism" loading="lazy" />
         </div>
         <figcaption class="callout-panel">
           <div class="callout-lead">Inside Sparse Routing, Word Shipping, and Straggler Waits:</div>
@@ -1003,14 +1003,14 @@
         </figcaption>
       </figure>
 
-      <!-- SVG CHART 4: MOE SKEW & EP STRAGGLER -->
+      <!-- SVG CHART 4: SPECIALIST SKEW & EP STRAGGLER -->
       <figure class="visual-block">
         <div class="visual-header">
           <span class="visual-tag">Inline Causal Chart &middot; Expert Routing &amp; Padding</span>
           <p class="visual-title">No-Penalty Skew Drop &amp; Specialist Straggler / Align-8 Padding</p>
         </div>
         <div class="visual-media">
-          <svg viewBox="0 0 820 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MoE Skew and EP Straggler Chart">
+          <svg viewBox="0 0 820 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Specialist Skew and EP Straggler Chart">
             <rect x="0" y="0" width="820" height="225" fill="#fbf8f2"/>
             <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Router Max/Mean Skew</text>
 

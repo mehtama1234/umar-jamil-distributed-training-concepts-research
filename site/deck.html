@@ -564,7 +564,7 @@
 <main class="stage" id="deck-stage">
 
   <!-- SLIDE 1 -->
-  <section class="slide active" data-title="Title & End-to-End Big Picture" data-notes="Open with first-principles basics: a language model is giant tables of learned numbers that turn input words into next-word guesses. Training means making a guess, measuring the error, and nudging every number slightly to shrink the error. One chip runs out of memory and time, so we split the work across wired chips.">
+  <section class="slide active" data-title="Title & Full-System Big Picture" data-notes="Open with first-principles basics: a language model is giant tables of learned numbers that turn input words into next-word guesses. Training means making a guess, measuring the error, and nudging every number slightly to shrink the error. One chip runs out of memory and time, so we split the work across wired chips.">
     <div class="slide-head">
       <div>
         <p class="eyebrow">Core Thesis · Slide 01</p>
@@ -634,7 +634,7 @@
   </section>
 
   <!-- SLIDE 2 -->
-  <section class="slide" data-title="Five Hardware Realities &amp; Six Limits" data-notes="Before any technical acronym appears, define the 5 physical building blocks in everyday words: a chip (GPU), fast chip memory (SRAM) vs big slow memory (HBM), cable speed inside a box (NVLink) vs between boxes (InfiniBand), splitting work, and trading messages. Then show the 6 Fundamental Limits.">
+  <section class="slide" data-title="Five Hardware Realities &amp; Six Limits" data-notes="Before any technical acronym appears, define the 5 physical building blocks in everyday words: a chip (GPU), fast chip memory vs big slow memory, cable speed inside a box (NVLink) vs between boxes (InfiniBand), splitting work, and trading messages. Then show the 6 Fundamental Limits.">
     <div class="slide-head">
       <div>
         <p class="eyebrow">Hardware Realities &amp; Limits · Slide 02</p>
@@ -692,7 +692,7 @@
   </section>
 
   <!-- SLIDE 3 -->
-  <section class="slide" data-title="Math Steps vs Memory Wire Speed" data-notes="Lab 01 checks math steps per byte moved (FLOP/byte) from main chip memory (HBM) to on-chip workspace (SRAM). At M=1 decode, it is 0.999 steps/byte—far below H100's 295.22 balance point. At M=4096 training, it hits 1213.89 steps/byte and keeps math units busy.">
+  <section class="slide" data-title="Math Steps vs Memory Wire Speed" data-notes="Lab 01 checks math steps per byte moved (FLOP/byte) from main chip memory to on-chip workspace. At M=1 decode, it is 0.999 steps/byte—far below H100's 295.22 balance point. At M=4096 training, it hits 1213.89 steps/byte and keeps math units busy.">
     <div class="slide-head">
       <div>
         <p class="eyebrow">Mechanism 01 · Memory Wires · Slide 03</p>
@@ -903,7 +903,7 @@
   </section>
 
   <!-- SLIDE 7 -->
-  <section class="slide" data-title="Data Splitting: Split-and-Borrow (FSDP) & Box-First (HSDP)" data-notes="Lab 05 measures the 64-chip memory vs cable-wait tradeoff. Full-copy training (DDP) needs 112.0 GB and crashes 80GB chips. 64-way split-and-borrow (FSDP) fits in 1.75 GB/chip but waits 840.0 ms on slow cross-box cables (InfiniBand). 8x8 box-first splitting keeps weight swaps inside 8-chip boxes (NVLink, 14.0 GB/chip) and cuts wait time to 116.67 ms — 7.2x faster.">
+  <section class="slide" data-title="Data Splitting: Split-and-Borrow (FSDP) & Box-First" data-notes="Lab 05 measures the 64-chip memory vs cable-wait tradeoff. Full-copy training (DDP) needs 112.0 GB and crashes 80GB chips. 64-way split-and-borrow (FSDP) fits in 1.75 GB/chip but waits 840.0 ms on slow cross-box cables (InfiniBand). 8x8 box-first splitting keeps weight swaps inside 8-chip boxes (NVLink, 14.0 GB/chip) and cuts wait time to 116.67 ms — 7.2x faster.">
     <div class="slide-head">
       <div>
         <p class="eyebrow">Mechanism 05 · Box-First Splitting · Slide 07</p>
@@ -1009,7 +1009,7 @@
   </section>
 
   <!-- SLIDE 9 -->
-  <section class="slide" data-title="Layer-Width Splitting (TP) — Why It Stops at Box Boundaries" data-notes="Lab 07 checks column-split + row-split matrix math (Tensor Parallelism, TP) to 0.0 error (2.22e-16 across the block). Because TP waits on a blocking sync on every layer, crossing cross-box InfiniBand at TP=16 slows per-layer wait from 0.0652 ms (NVLink TP=8) to 1.2583 ms — 19.29x slower.">
+  <section class="slide" data-title="Layer-Width Splitting (TP) — Why It Stops at Box Boundaries" data-notes="Lab 07 checks column-split + row-split matrix math (Layer-Width Splitting, TP) to 0.0 error (2.22e-16 across the block). Because TP waits on a blocking sync on every layer, crossing cross-box InfiniBand at TP=16 slows per-layer wait from 0.0652 ms (NVLink TP=8) to 1.2583 ms — 19.29x slower.">
     <div class="slide-head">
       <div>
         <p class="eyebrow">Mechanism 07 · Layer-Width Splitting · Slide 09</p>
