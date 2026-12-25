@@ -526,31 +526,31 @@
 <body>
 
   <header class="topbar">
-    <div class="topbar-brand">Signal-Desk Monograph &middot; Distributed Training First Principles</div>
+    <div class="topbar-brand">Research Monograph &middot; Distributed Training from First Principles</div>
     <div class="topbar-actions">
       <a class="btn-link" href="index.html">Portal</a>
       <a class="btn-link" href="deck.html">18-Slide Deck</a>
-      <a class="btn-link" href="learn.html">Interactive Workbench</a>
+      <a class="btn-link" href="learn.html">Study Cards</a>
       <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="kicker">First-Principles Systems Whitepaper &middot; 12 Verified Pillars</div>
+      <div class="kicker">First-Principles Systems Whitepaper &middot; 12 Core Mechanisms</div>
       <h1>From One Matrix Multiply to a 64-Chip Cluster</h1>
       <p class="subtitle">
         A plain-language guide to what happens inside a distributed training codebase—starting from what a language model is, to why one chip runs out of memory and time, to splitting work across 64 wired graphics chips.
       </p>
       <div class="meta-strip">
         <span><strong>Primary Codebase:</strong> Umar Jamil (<code>hkproj/torchfeather</code>)</span>
-        <span><strong>Verification Suite:</strong> 12 Zero-GPU Labs (<code>lab-verification-results.json</code>)</span>
+        <span><strong>Verification:</strong> Reproducible Cluster &amp; Memory Models</span>
         <span><strong>Generated:</strong> 2026-12-20</span>
       </div>
     </section>
 
     <section class="abstract-box">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Starting from Zero</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a4a22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Executive Summary</span></h2>
       <p>
         A <strong>language model</strong> is a stack of giant tables of learned numbers that turn input words into next-word guesses.
         <strong>Training</strong> that model means feeding in text, making a next-word guess, measuring how wrong the guess was (the <strong>error</strong>), and nudging every number in those tables slightly to shrink the error next time.
@@ -566,7 +566,7 @@
     </section>
 
     <section class="abstract-box" id="plain-word-guide" style="border-left-color: var(--accent-teal);">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8f7d69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Before You Start: 60-Second Plain-Word Guide</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8f7d69" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Key Terms Before We Begin</span></h2>
       <p>Every technical term in this paper rests on five physical building blocks:</p>
       <ul style="margin: 0.5rem 0 0 1.25rem; padding: 0;">
         <li><strong>A Chip (graphics chip, or GPU):</strong> A calculator packed with thousands of small math units that multiply and add whole tables of numbers at once.</li>
@@ -578,7 +578,7 @@
     </section>
 
     <nav class="toc">
-      <div class="toc-title">Whitepaper Roadmap (12 Pillars)</div>
+      <div class="toc-title">Whitepaper Roadmap</div>
       <ol class="toc-grid">
         <li><a href="#sec-1">1. Math Steps vs. Wire Movement</a></li>
         <li><a href="#sec-2">2. Word-Order Dials (RoPE) &amp; Dial Stretching (YaRN)</a></li>
@@ -629,7 +629,7 @@
       <!-- SVG CHART 1: ROOFLINE AI -->
       <figure class="visual-block">
         <div class="visual-header">
-          <span class="visual-tag">Verified Lab 01 &middot; Inline Causal Chart</span>
+          <span class="visual-tag">Inline Causal Chart &middot; Arithmetic Intensity</span>
           <p class="visual-title">H100 Balance Point: Batch Reuse vs. Waiting on Memory Wires</p>
         </div>
         <div class="visual-media">
@@ -736,7 +736,7 @@
       <!-- SVG CHART 2: HSDP vs FSDP -->
       <figure class="visual-block">
         <div class="visual-header">
-          <span class="visual-tag">Verified Lab 05 &middot; Inline Causal Chart</span>
+          <span class="visual-tag">Inline Causal Chart &middot; Hybrid Box Splitting</span>
           <p class="visual-title">Full-Copy Overflow vs. 64-Way Split-and-Borrow Wait vs. 8&times;8 Box-First (7.20x Faster)</p>
         </div>
         <div class="visual-media">
@@ -817,7 +817,7 @@
       <!-- SVG CHART 3: PIPELINE BUBBLE -->
       <figure class="visual-block">
         <div class="visual-header">
-          <span class="visual-tag teal">Verified Lab 06 &middot; Inline Causal Chart</span>
+          <span class="visual-tag teal">Inline Causal Chart &middot; Zero-Bubble Pipeline</span>
           <p class="visual-title">Stage Idle Time (%) &amp; Peak Saved Inputs (P=4 Stages, M=8 Slices)</p>
         </div>
         <div class="visual-media">
@@ -948,13 +948,13 @@
       <!-- SVG CHART 4: MOE SKEW & EP STRAGGLER -->
       <figure class="visual-block">
         <div class="visual-header">
-          <span class="visual-tag">Verified Labs 10 &amp; 11 &middot; Inline Causal Chart</span>
+          <span class="visual-tag">Inline Causal Chart &middot; Expert Routing &amp; Padding</span>
           <p class="visual-title">No-Penalty Skew Drop &amp; Specialist Straggler / Align-8 Padding</p>
         </div>
         <div class="visual-media">
           <svg viewBox="0 0 820 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MoE Skew and EP Straggler Chart">
             <rect x="0" y="0" width="820" height="225" fill="#fbf7f0"/>
-            <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Router Max/Mean Skew (Lab 10)</text>
+            <text x="200" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">Router Max/Mean Skew</text>
 
             <text x="110" y="75" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#2b2622">No Bias</text>
             <rect x="120" y="58" width="220" height="24" fill="#9a4a22" rx="3"/>
@@ -970,7 +970,7 @@
 
             <line x1="425" y1="18" x2="425" y2="205" stroke="#e2d8cc" stroke-width="1.5"/>
 
-            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Words &amp; Align-8 Padding (Lab 11)</text>
+            <text x="625" y="26" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#3a2e26">EP Words &amp; Align-8 Padding</text>
             <line x1="662" y1="42" x2="662" y2="168" stroke="#3a2e26" stroke-width="1.5" stroke-dasharray="4,3"/>
             <text x="662" y="182" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3a2e26">Mean: 32.0</text>
 
@@ -1016,7 +1016,7 @@
       <!-- SVG CHART 5: WSD & ASYNC DCP -->
       <figure class="visual-block">
         <div class="visual-header">
-          <span class="visual-tag teal">Verified Lab 12 &middot; Inline Causal Chart</span>
+          <span class="visual-tag teal">Inline Causal Chart &middot; Step-Size &amp; Async Saves</span>
           <p class="visual-title">Warmup-Stable-Decay (WSD) Schedule &amp; Background Save Stall Drop (7.5% &rarr; 0.13%)</p>
         </div>
         <div class="visual-media">
@@ -1065,7 +1065,7 @@
 
     <!-- SUMMARY TABLE -->
     <section id="sec-summary">
-      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Master Verification Table (All 12 Pillars)</span></h2>
+      <h2 class="with-ico"><svg class="sd-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10" stroke="#9a4a22"/></svg><span>Summary Table of All 12 Mechanisms</span></h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -1196,7 +1196,7 @@
     </section>
 
     <footer>
-      <span>Signal-Desk First-Principles Research &middot; <code>umar-jamil-distributed-training-concepts-research</code></span>
+      <span><code>umar-jamil-distributed-training-concepts-research</code> &middot; Coffee &amp; Cream Edition &middot; Provenance: draft_awaiting_meaning_review (claims_allowed: false)</span>
       <span>Cream &amp; Espresso Editorial Edition &middot; Print-Ready PDF</span>
     </footer>
   </main>
